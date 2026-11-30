@@ -885,26 +885,6 @@
       </div>
 
       <div class="card">
-        <div class="section-title" style="margin-top: 0;">📋 Daily Tasks</div>
-
-        <div class="task-row">
-          <div>
-            <div style="font-weight: 700; font-size: 14px;">Join Utya Telegram Channel</div>
-            <div class="task-reward">+50 UTYA</div>
-          </div>
-          <button class="btn-small" id="task1Btn" onclick="completeTask('task1Btn', 50)">GO</button>
-        </div>
-
-        <div class="task-row" style="margin-bottom: 0;">
-          <div>
-            <div style="font-weight: 700; font-size: 14px;">Join Community Chat</div>
-            <div class="task-reward">+55 UTYA</div>
-          </div>
-          <button class="btn-small" id="task2Btn" onclick="completeTask('task2Btn', 55)">GO</button>
-        </div>
-      </div>
-
-      <div class="card">
         <div class="section-title" style="margin-top: 0;">🚀 Boost Rewards</div>
 
         <div class="task-row">
@@ -940,7 +920,6 @@
 
         <div style="background: rgba(0,0,0,0.28); padding: 12px; border-radius: 12px; font-size: 12px; text-align: left; color: #9ca3af; line-height: 1.5;">
           ℹ️ Реферал засчитывается после того, как друг:<br>
-          ① Подпишется на канал Utya<br>
           ② Сделает первый клейм майнинга
         </div>
 
@@ -1144,7 +1123,6 @@
       withdrawals: [],
       paidPlans: {},
       claimedUpgradeRewards: {},
-      completedTasks: {},
       dailyCheckedIn: false
     };
 
@@ -1213,7 +1191,6 @@
           return;
         }
 
-        // Выбираем пул с наибольшей ликвидностью
         pairs.sort((a, b) => Number(b.liquidity?.usd || 0) - Number(a.liquidity?.usd || 0));
         const topPair = pairs[0];
 
@@ -1252,8 +1229,7 @@
           ...parsed,
           withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
           paidPlans: parsed.paidPlans || {},
-          claimedUpgradeRewards: parsed.claimedUpgradeRewards || {},
-          completedTasks: parsed.completedTasks || {}
+          claimedUpgradeRewards: parsed.claimedUpgradeRewards || {}
         };
       } catch (e) {
         console.log('Failed to parse saved state');
@@ -1276,7 +1252,6 @@
           withdrawals: state.withdrawals,
           paidPlans: state.paidPlans,
           claimedUpgradeRewards: state.claimedUpgradeRewards,
-          completedTasks: state.completedTasks,
           dailyCheckedIn: state.dailyCheckedIn
         }));
       } catch (e) {
@@ -1412,16 +1387,6 @@
         }
       }
       document.getElementById('streakText').innerText = `${state.streak} day streak`;
-
-      Object.entries(state.completedTasks).forEach(([btnId, done]) => {
-        if (done) {
-          const btn = document.getElementById(btnId);
-          if (btn) {
-            btn.classList.add('done');
-            btn.innerText = '✓ DONE';
-          }
-        }
-      });
     }
 
     function updateUI() {
@@ -1582,18 +1547,6 @@
       btn.innerText = '✓ CLAIMED';
       saveState();
       showToast('+25 UTYA за ежедневный вход!');
-      updateUI();
-    }
-
-    function completeTask(btnId, reward) {
-      const btn = document.getElementById(btnId);
-      if (!btn || btn.classList.contains('done') || state.completedTasks[btnId]) return;
-      state.balance += reward;
-      state.completedTasks[btnId] = true;
-      btn.classList.add('done');
-      btn.innerText = '✓ DONE';
-      saveState();
-      showToast(`Задание выполнено! +${reward} UTYA`);
       updateUI();
     }
 
