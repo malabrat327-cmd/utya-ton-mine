@@ -348,11 +348,20 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       background: rgba(0, 0, 0, 0.3);
       padding: 10px 12px;
       border-radius: 12px;
       font-size: 12px;
       color: var(--text-muted);
+    }
+
+    .contract-addr-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: monospace;
+      font-size: 11px;
     }
 
     .section-title {
@@ -462,6 +471,7 @@
       cursor: pointer;
       background: var(--accent-green);
       color: #051b0d;
+      flex-shrink: 0;
     }
 
     .btn-small.done {
@@ -753,7 +763,7 @@
             <div class="mined-label">MINED</div>
             <div class="mined-amount" id="minedAmount">10</div>
             <div class="mined-ticker">UTYA</div>
-            <div class="mined-usd">≈ $<span id="minedUsd">0.23</span></div>
+            <div class="mined-usd">≈ $<span id="minedUsd">0.00</span></div>
           </div>
         </div>
 
@@ -774,40 +784,40 @@
               <svg width="34" height="34"><use href="#utya-duck"/></svg>
             </div>
             <div>
-              <div style="font-weight: 800; font-size: 16px;">Utya</div>
-              <div style="font-size: 12px; color: var(--text-muted);">$UTYA</div>
+              <div style="font-weight: 800; font-size: 16px;" id="tokenTitle">Utya</div>
+              <div style="font-size: 12px; color: var(--text-muted);" id="tokenSymbol">$UTYA</div>
             </div>
           </div>
-          <button class="btn-small" style="background: rgba(255,255,255,0.08); color: #fff;" onclick="refreshMarket()">🔄</button>
+          <button class="btn-small" style="background: rgba(255,255,255,0.08); color: #fff;" id="refreshMarketBtn" onclick="refreshMarket(true)">🔄</button>
         </div>
 
         <div class="token-price-row">
-          <div class="token-price">$0.0231</div>
-          <div class="price-change positive">+4.82%</div>
+          <div class="token-price" id="tokenPriceText">$0.0000</div>
+          <div class="price-change positive" id="tokenChangeText">+0.00%</div>
         </div>
 
         <div class="stats-grid">
           <div class="stat-box">
             <div class="stat-label">MARKET CAP</div>
-            <div class="stat-val">$1.16M</div>
+            <div class="stat-val" id="tokenMcapText">$0</div>
           </div>
           <div class="stat-box">
             <div class="stat-label">FDV</div>
-            <div class="stat-val">$1.16M</div>
+            <div class="stat-val" id="tokenFdvText">$0</div>
           </div>
           <div class="stat-box">
             <div class="stat-label">LIQUIDITY</div>
-            <div class="stat-val">$54.2K</div>
+            <div class="stat-val" id="tokenLiquidityText">$0</div>
           </div>
           <div class="stat-box">
             <div class="stat-label">VOL 24H</div>
-            <div class="stat-val">$5.2K</div>
+            <div class="stat-val" id="tokenVolText">$0</div>
           </div>
         </div>
 
         <div class="contract-row">
-          <span>📄 EQAtwo...83-X1P</span>
-          <button class="btn-small" style="padding: 5px 10px;" onclick="copyText('EQAtwoUtyaTokenContractAddress83X1P', 'Адрес контракта скопирован')">📋</button>
+          <span class="contract-addr-text" id="tokenContractShort">EQBaCgUw...taneLA</span>
+          <button class="btn-small" style="padding: 5px 10px;" onclick="copyText('EQBaCgUwOoc6gHCNln_oJzb0mVs79YG7wYoavh-o1ItaneLA', 'Адрес монеты скопирован')">📋</button>
         </div>
       </div>
 
@@ -1093,7 +1103,7 @@
     tg.ready();
     tg.expand();
 
-    const TOKEN_PRICE = 0.0231;
+    const TOKEN_CONTRACT_ADDRESS = 'EQBaCgUwOoc6gHCNln_oJzb0mVs79YG7wYoavh-o1ItaneLA';
     const BASE_REWARD = 10;
     const CYCLE_SECONDS = 3 * 60 * 60;
     const RECEIVER_TON_ADDRESS = 'UQCt4lue_6eXuVPQyOcrxWNQK-WMN_aFN-zk1uN4Af_V2LJX';
@@ -1105,6 +1115,17 @@
       localStorage.removeItem('utya_active_boost_v1');
       localStorage.removeItem('utya_last_claim_v1');
     } catch (e) {}
+
+    let tokenMarket = {
+      priceUsd: 0,
+      change24h: null,
+      marketCapUsd: null,
+      fdvUsd: null,
+      liquidityUsd: null,
+      volume24hUsd: null,
+      symbol: '$UTYA',
+      name: 'Utya'
+    };
 
     let pendingBoostOrder = null;
 
@@ -1126,6 +1147,100 @@
       completedTasks: {},
       dailyCheckedIn: false
     };
+
+    function formatCompactUsd(num) {
+      if (num === null || num === undefined || Number.isNaN(Number(num))) return '$0';
+      const val = Number(num);
+      if (val >= 1e9) return `$${(val / 1e9).toFixed(2)}B`;
+      if (val >= 1e6) return `$${(val / 1e6).toFixed(2)}M`;
+      if (val >= 1e3) return `$${(val / 1e3).toFixed(1)}K`;
+      if (val > 0 && val < 0.01) return `$${val.toFixed(6)}`;
+      return `$${val.toFixed(2)}`;
+    }
+
+    function formatTokenPrice(price) {
+      const p = Number(price || 0);
+      if (!p) return '$0.0000';
+      if (p < 0.0001) return `$${p.toFixed(7)}`;
+      if (p < 0.01) return `$${p.toFixed(6)}`;
+      if (p < 1) return `$${p.toFixed(4)}`;
+      return `$${p.toFixed(2)}`;
+    }
+
+    function formatUsdAmount(utyaAmount) {
+      const p = Number(tokenMarket.priceUsd || 0);
+      if (!p) return '0.00';
+      const total = Number(utyaAmount || 0) * p;
+      return total < 0.01 && total > 0 ? total.toFixed(4) : total.toFixed(2);
+    }
+
+    function renderTokenMarket() {
+      document.getElementById('tokenContractShort').innerText =
+        `${TOKEN_CONTRACT_ADDRESS.slice(0, 8)}...${TOKEN_CONTRACT_ADDRESS.slice(-6)}`;
+      document.getElementById('tokenTitle').innerText = tokenMarket.name || 'Utya';
+      document.getElementById('tokenSymbol').innerText = tokenMarket.symbol || '$UTYA';
+      document.getElementById('tokenPriceText').innerText = formatTokenPrice(tokenMarket.priceUsd);
+
+      const changeEl = document.getElementById('tokenChangeText');
+      if (typeof tokenMarket.change24h === 'number' && !Number.isNaN(tokenMarket.change24h)) {
+        const sign = tokenMarket.change24h >= 0 ? '+' : '';
+        changeEl.innerText = `${sign}${tokenMarket.change24h.toFixed(2)}%`;
+        changeEl.classList.toggle('positive', tokenMarket.change24h >= 0);
+      } else {
+        changeEl.innerText = '0.00%';
+        changeEl.classList.add('positive');
+      }
+
+      document.getElementById('tokenMcapText').innerText = formatCompactUsd(tokenMarket.marketCapUsd);
+      document.getElementById('tokenFdvText').innerText = formatCompactUsd(tokenMarket.fdvUsd);
+      document.getElementById('tokenLiquidityText').innerText = formatCompactUsd(tokenMarket.liquidityUsd);
+      document.getElementById('tokenVolText').innerText = formatCompactUsd(tokenMarket.volume24hUsd);
+    }
+
+    async function fetchLiveTokenPrice(showFeedback = false) {
+      try {
+        const res = await fetch(
+          `https://api.dexscreener.com/latest/dex/tokens/${encodeURIComponent(TOKEN_CONTRACT_ADDRESS)}`,
+          { cache: 'no-store' }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const pairs = Array.isArray(data.pairs) ? data.pairs : [];
+        if (!pairs.length) {
+          renderTokenMarket();
+          updateUI();
+          if (showFeedback) showToast('Пул для монеты пока не найден на DEX');
+          return;
+        }
+
+        // Выбираем пул с наибольшей ликвидностью
+        pairs.sort((a, b) => Number(b.liquidity?.usd || 0) - Number(a.liquidity?.usd || 0));
+        const topPair = pairs[0];
+
+        const baseAddr = topPair.baseToken?.address;
+        const isBase = baseAddr && baseAddr.toLowerCase() === TOKEN_CONTRACT_ADDRESS.toLowerCase();
+        const tokenMeta = isBase ? topPair.baseToken : topPair.quoteToken;
+
+        tokenMarket = {
+          priceUsd: Number(topPair.priceUsd || 0),
+          change24h: topPair.priceChange?.h24 !== undefined ? Number(topPair.priceChange.h24) : null,
+          marketCapUsd: topPair.marketCap !== undefined ? Number(topPair.marketCap) : null,
+          fdvUsd: topPair.fdv !== undefined ? Number(topPair.fdv) : null,
+          liquidityUsd: topPair.liquidity?.usd !== undefined ? Number(topPair.liquidity.usd) : null,
+          volume24hUsd: topPair.volume?.h24 !== undefined ? Number(topPair.volume.h24) : null,
+          symbol: tokenMeta?.symbol ? `$${tokenMeta.symbol.replace(/^\$+/, '')}` : '$UTYA',
+          name: tokenMeta?.name || 'Utya'
+        };
+
+        renderTokenMarket();
+        updateUI();
+        if (showFeedback) showToast('Цена монеты обновлена');
+      } catch (err) {
+        renderTokenMarket();
+        updateUI();
+        if (showFeedback) showToast('Не удалось обновить цену монеты');
+      }
+    }
 
     function loadSavedState() {
       try {
@@ -1312,7 +1427,7 @@
     function updateUI() {
       const claimReward = BASE_REWARD * state.multiplier;
       document.getElementById('headerBalance').innerText = state.balance.toLocaleString('ru-RU');
-      document.getElementById('headerUsd').innerText = (state.balance * TOKEN_PRICE).toFixed(2);
+      document.getElementById('headerUsd').innerText = formatUsdAmount(state.balance);
       document.getElementById('walletAvailable').innerText = state.balance.toLocaleString('ru-RU');
       document.getElementById('totalWithdrawn').innerText = `${state.withdrawn.toLocaleString('ru-RU')} UTYA`;
 
@@ -1325,15 +1440,15 @@
 
       if (state.readyToClaim) {
         document.getElementById('minedAmount').innerText = claimReward;
-        document.getElementById('minedUsd').innerText = (claimReward * TOKEN_PRICE).toFixed(2);
+        document.getElementById('minedUsd').innerText = formatUsdAmount(claimReward);
         document.getElementById('timerText').innerText = 'READY';
         document.getElementById('claimBtn').disabled = false;
         ring.style.strokeDashoffset = 0;
       } else {
         const progress = 1 - (state.secondsLeft / CYCLE_SECONDS);
-        const currentMined = (claimReward * progress).toFixed(2);
+        const currentMined = Number((claimReward * progress).toFixed(2));
         document.getElementById('minedAmount').innerText = currentMined;
-        document.getElementById('minedUsd').innerText = (currentMined * TOKEN_PRICE).toFixed(2);
+        document.getElementById('minedUsd').innerText = formatUsdAmount(currentMined);
         document.getElementById('timerText').innerText = formatTime(state.secondsLeft);
         document.getElementById('claimBtn').disabled = true;
         ring.style.strokeDashoffset = circumference * (1 - progress);
@@ -1548,8 +1663,8 @@
       tg.openTelegramLink(`https://t.me/share/url?url=${url}&text=${text}`);
     }
 
-    function refreshMarket() {
-      showToast('Котировки $UTYA обновлены');
+    function refreshMarket(showFeedback = false) {
+      fetchLiveTokenPrice(showFeedback);
     }
 
     setInterval(() => {
@@ -1563,7 +1678,13 @@
       }
     }, 1000);
 
+    setInterval(() => {
+      fetchLiveTokenPrice(false);
+    }, 60000);
+
+    renderTokenMarket();
     updateUI();
+    fetchLiveTokenPrice(false);
   </script>
 </body>
 </html>
