@@ -379,6 +379,11 @@
       text-align: center;
     }
 
+    .plan-card.active-plan {
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.35);
+    }
+
     .plan-name {
       font-size: 11px;
       font-weight: 700;
@@ -591,6 +596,102 @@
     .toast.show {
       opacity: 1;
     }
+
+    /* Страница / модальное окно оплаты TON */
+    .pay-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.84);
+      backdrop-filter: blur(8px);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .pay-modal.open {
+      display: flex;
+    }
+
+    .pay-sheet {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(180deg, #13281c 0%, #0a140e 100%);
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.7);
+    }
+
+    .pay-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .pay-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .pay-box {
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 12px;
+    }
+
+    .pay-address {
+      margin-top: 6px;
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--accent-bright);
+      word-break: break-all;
+      line-height: 1.4;
+    }
+
+    .pay-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .pay-link-btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .pay-cancel-btn {
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: transparent;
+      color: #d1d5db;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pay-log {
+      margin-top: 12px;
+      font-size: 12px;
+      line-height: 1.4;
+      min-height: 18px;
+      color: #9ca3af;
+    }
   </style>
 </head>
 <body>
@@ -715,16 +816,16 @@
       <div id="boostsSection">
         <div class="section-title">🚀 BOOST YOUR MINING</div>
         <div class="card" style="padding: 12px; font-size: 12px; color: #93c5fd; border-color: rgba(56, 189, 248, 0.25);">
-          🕒 <b>7-day plans</b> — увеличивают хешрейт и награду за каждый клейм
+          🕒 <b>7-day plans</b> — увеличивают хешрейт и награду за каждый клейм только после оплаты в TON
         </div>
 
         <div class="plans-grid">
-          <div class="plan-card">
+          <div class="plan-card" id="plan-card-SPARK">
             <div>🥉</div>
             <div class="plan-name">SPARK</div>
             <div class="plan-mult">3x</div>
             <div class="plan-sub">HASH POWER</div>
-            <button class="plan-price-btn" onclick="buyPlan('SPARK', 3, 3)">3 TON</button>
+            <button class="plan-price-btn" onclick="openPaymentPage('SPARK', 3, 3, 'rewardSpark', 100)">3 TON</button>
             <div class="plan-details">
               Per claim: <b>30</b><br>
               Daily (8×): <b>240</b><br>
@@ -733,12 +834,12 @@
             <div class="plan-roi">+200%</div>
           </div>
 
-          <div class="plan-card">
+          <div class="plan-card" id="plan-card-BLAZE">
             <div>🥈</div>
             <div class="plan-name">BLAZE</div>
             <div class="plan-mult">8x</div>
             <div class="plan-sub">HASH POWER</div>
-            <button class="plan-price-btn" onclick="buyPlan('BLAZE', 8, 6)">6 TON</button>
+            <button class="plan-price-btn" onclick="openPaymentPage('BLAZE', 8, 6, 'rewardBlaze', 200)">6 TON</button>
             <div class="plan-details">
               Per claim: <b>80</b><br>
               Daily (8×): <b>640</b><br>
@@ -747,12 +848,12 @@
             <div class="plan-roi">+700%</div>
           </div>
 
-          <div class="plan-card">
+          <div class="plan-card" id="plan-card-INFERNO">
             <div>🥇</div>
             <div class="plan-name">INFERNO</div>
             <div class="plan-mult">20x</div>
             <div class="plan-sub">HASH POWER</div>
-            <button class="plan-price-btn" onclick="buyPlan('INFERNO', 20, 15)">15 TON</button>
+            <button class="plan-price-btn" onclick="openPaymentPage('INFERNO', 20, 15, 'rewardInferno', 500)">15 TON</button>
             <div class="plan-details">
               Per claim: <b>200</b><br>
               Daily (8×): <b>1 600</b><br>
@@ -939,6 +1040,46 @@
 
   </main>
 
+  <!-- Страница оплаты буста -->
+  <div class="pay-modal" id="boostPayModal" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
+    <div class="pay-sheet">
+      <div class="pay-title" id="payModalTitle">Оплата буста</div>
+      <div class="pay-sub" id="payModalSub">
+        Буст начнёт работать только после подтверждения перевода TON на адрес получателя.
+      </div>
+
+      <div class="pay-box">
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <span style="color:var(--text-muted);">К оплате:</span>
+          <strong id="payModalAmount" style="color:var(--accent-gold);">3 TON</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; gap:8px; margin-top:6px;">
+          <span style="color:var(--text-muted);">Множитель:</span>
+          <strong id="payModalMult" style="color:var(--accent-bright);">3x</strong>
+        </div>
+        <div style="margin-top:8px; color:var(--text-muted);">Адрес получателя TON:</div>
+        <div class="pay-address" id="payModalAddress">UQCt4lue_6eXuVPQyOcrxWNQK-WMN_aFN-zk1uN4Af_V2LJX</div>
+        <button class="btn-small" style="margin-top:8px; padding:6px 10px; font-size:11px;" onclick="copyText('UQCt4lue_6eXuVPQyOcrxWNQK-WMN_aFN-zk1uN4Af_V2LJX', 'TON-адрес получателя скопирован')">
+          📋 Скопировать адрес
+        </button>
+      </div>
+
+      <div class="pay-actions">
+        <button class="btn-primary" id="confirmTonPayBtn" type="button" onclick="executeTonBoostPayment()">
+          💎 Оплатить через TON Connect
+        </button>
+        <a class="pay-link-btn" id="payTonDeepLink" href="#">
+          ↗ Открыть платёж в TON-кошельке
+        </a>
+        <button class="pay-cancel-btn" type="button" onclick="closePaymentPage()">
+          Отмена
+        </button>
+      </div>
+
+      <div class="pay-log" id="payModalStatus"></div>
+    </div>
+  </div>
+
   <nav class="bottom-nav">
     <div class="nav-item active" onclick="switchTab('home', this)">
       <div class="nav-icon">🏠</div>
@@ -966,6 +1107,10 @@
     const TOKEN_PRICE = 0.0231;
     const BASE_REWARD = 10;
     const CYCLE_SECONDS = 3 * 60 * 60;
+    const RECEIVER_TON_ADDRESS = 'UQCt4lue_6eXuVPQyOcrxWNQK-WMN_aFN-zk1uN4Af_V2LJX';
+    const STORAGE_KEY = 'utya_ton_mine_state_v1';
+
+    let pendingBoostOrder = null;
 
     let state = {
       balance: 580,
@@ -975,8 +1120,51 @@
       secondsLeft: 0,
       walletAddress: null,
       streak: 6,
-      withdrawn: 0
+      withdrawn: 0,
+      paidPlans: {},
+      claimedUpgradeRewards: {},
+      completedTasks: {},
+      dailyCheckedIn: false
     };
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state = {
+          ...state,
+          ...parsed,
+          paidPlans: parsed.paidPlans || {},
+          claimedUpgradeRewards: parsed.claimedUpgradeRewards || {},
+          completedTasks: parsed.completedTasks || {}
+        };
+      } catch (e) {
+        console.log('Failed to parse saved state');
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          balance: state.balance,
+          multiplier: state.multiplier,
+          planName: state.planName,
+          readyToClaim: state.readyToClaim,
+          secondsLeft: state.secondsLeft,
+          streak: state.streak,
+          withdrawn: state.withdrawn,
+          paidPlans: state.paidPlans,
+          claimedUpgradeRewards: state.claimedUpgradeRewards,
+          completedTasks: state.completedTasks,
+          dailyCheckedIn: state.dailyCheckedIn
+        }));
+      } catch (e) {
+        console.log('Failed to save state');
+      }
+    }
+
+    loadSavedState();
 
     const user = tg.initDataUnsafe?.user;
     if (user) {
@@ -1018,6 +1206,69 @@
       setTimeout(() => toast.classList.remove('show'), 2500);
     }
 
+    function applyRewardButtonStates() {
+      const configs = [
+        { plan: 'SPARK', btnId: 'rewardSpark', bonus: 100 },
+        { plan: 'BLAZE', btnId: 'rewardBlaze', bonus: 200 },
+        { plan: 'INFERNO', btnId: 'rewardInferno', bonus: 500 }
+      ];
+
+      configs.forEach(({ plan, btnId, bonus }) => {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+
+        if (state.claimedUpgradeRewards[plan]) {
+          btn.classList.remove('locked');
+          btn.classList.add('done');
+          btn.innerText = '✓ DONE';
+          btn.onclick = null;
+        } else if (state.paidPlans[plan]) {
+          btn.classList.remove('locked', 'done');
+          btn.innerText = `CLAIM +${bonus}`;
+          btn.onclick = () => {
+            if (state.claimedUpgradeRewards[plan]) return;
+            state.balance += bonus;
+            state.claimedUpgradeRewards[plan] = true;
+            btn.classList.add('done');
+            btn.innerText = '✓ DONE';
+            btn.onclick = null;
+            saveState();
+            showToast(`+${bonus} UTYA бонус за апгрейд!`);
+            updateUI();
+          };
+        } else {
+          btn.classList.remove('done');
+          btn.classList.add('locked');
+          btn.innerText = '🔒 LOCKED';
+          btn.onclick = null;
+        }
+      });
+
+      document.querySelectorAll('.plan-card').forEach(card => card.classList.remove('active-plan'));
+      if (state.multiplier === 3) document.getElementById('plan-card-SPARK')?.classList.add('active-plan');
+      if (state.multiplier === 8) document.getElementById('plan-card-BLAZE')?.classList.add('active-plan');
+      if (state.multiplier === 20) document.getElementById('plan-card-INFERNO')?.classList.add('active-plan');
+
+      if (state.dailyCheckedIn) {
+        const checkinBtn = document.getElementById('checkinBtn');
+        if (checkinBtn) {
+          checkinBtn.disabled = true;
+          checkinBtn.innerText = '✓ CLAIMED';
+        }
+      }
+      document.getElementById('streakText').innerText = `${state.streak} day streak`;
+
+      Object.entries(state.completedTasks).forEach(([btnId, done]) => {
+        if (done) {
+          const btn = document.getElementById(btnId);
+          if (btn) {
+            btn.classList.add('done');
+            btn.innerText = '✓ DONE';
+          }
+        }
+      });
+    }
+
     function updateUI() {
       const claimReward = BASE_REWARD * state.multiplier;
       document.getElementById('headerBalance').innerText = state.balance.toLocaleString('ru-RU');
@@ -1047,6 +1298,8 @@
         document.getElementById('claimBtn').disabled = true;
         ring.style.strokeDashoffset = circumference * (1 - progress);
       }
+
+      applyRewardButtonStates();
     }
 
     function formatTime(sec) {
@@ -1063,62 +1316,127 @@
       state.readyToClaim = false;
       state.secondsLeft = CYCLE_SECONDS;
 
+      saveState();
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
       showToast(`+${reward} UTYA зачислено на баланс!`);
       updateUI();
     }
 
-    async function buyPlan(name, mult, tonPrice) {
-      if (!state.walletAddress && tonConnectUI) {
-        await tonConnectUI.openModal();
+    function openPaymentPage(name, mult, tonPrice, rewardBtnId, bonus) {
+      pendingBoostOrder = { name, mult, tonPrice, rewardBtnId, bonus };
+
+      const nanoAmount = String(Math.round(tonPrice * 1e9));
+      const payloadText = encodeURIComponent(`Utya TON Mine ${name} (${mult}x)`);
+
+      document.getElementById('payModalTitle').innerText = `Оплата буста ${name}`;
+      document.getElementById('payModalSub').innerText =
+        `Переведите ${tonPrice} TON на адрес получателя. Буст ${mult}x активируется только после подтверждения оплаты.`;
+      document.getElementById('payModalAmount').innerText = `${tonPrice} TON`;
+      document.getElementById('payModalMult').innerText = `${mult}x`;
+      document.getElementById('payModalAddress').innerText = RECEIVER_TON_ADDRESS;
+      document.getElementById('payTonDeepLink').href =
+        `ton://transfer/${RECEIVER_TON_ADDRESS}?amount=${nanoAmount}&text=${payloadText}`;
+
+      const statusEl = document.getElementById('payModalStatus');
+      statusEl.style.color = '#9ca3af';
+      statusEl.innerText = 'Ожидание оплаты. Без подтверждения перевода буст не включится.';
+
+      document.getElementById('boostPayModal').classList.add('open');
+    }
+
+    function closePaymentPage() {
+      document.getElementById('boostPayModal').classList.remove('open');
+      pendingBoostOrder = null;
+    }
+
+    async function executeTonBoostPayment() {
+      if (!pendingBoostOrder) return;
+      const order = { ...pendingBoostOrder };
+      const statusEl = document.getElementById('payModalStatus');
+      const payBtn = document.getElementById('confirmTonPayBtn');
+
+      if (!tonConnectUI) {
+        statusEl.style.color = '#f87171';
+        statusEl.innerText = 'TON Connect недоступен. Откройте приложение в Telegram или используйте ссылку выше.';
         return;
       }
 
-      state.multiplier = mult;
-      state.planName = `${name} ${mult}X`;
-      if (name === 'SPARK') unlockBoostReward('rewardSpark', 100);
-      if (name === 'BLAZE') unlockBoostReward('rewardBlaze', 200);
-      if (name === 'INFERNO') unlockBoostReward('rewardInferno', 500);
+      try {
+        payBtn.disabled = true;
+        statusEl.style.color = '#7dd3fc';
+        statusEl.innerText = 'Подключение кошелька...';
 
-      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-      showToast(`Тариф ${name} (${mult}x) активирован на 7 дней!`);
-      updateUI();
-    }
+        if (!tonConnectUI.account) {
+          await tonConnectUI.openModal();
+        }
 
-    function unlockBoostReward(btnId, bonus) {
-      const btn = document.getElementById(btnId);
-      if (btn && btn.classList.contains('locked')) {
-        btn.classList.remove('locked');
-        btn.innerText = `CLAIM +${bonus}`;
-        btn.onclick = () => {
-          state.balance += bonus;
-          btn.classList.add('done');
-          btn.innerText = '✓ DONE';
-          btn.onclick = null;
-          showToast(`+${bonus} UTYA бонус за апгрейд!`);
-          updateUI();
+        if (!tonConnectUI.account) {
+          statusEl.style.color = '#f87171';
+          statusEl.innerText = 'Кошелёк не подключён. Оплата не прошла, буст не активирован.';
+          return;
+        }
+
+        statusEl.innerText = `Подтвердите перевод ${order.tonPrice} TON на ${RECEIVER_TON_ADDRESS.slice(0, 6)}...${RECEIVER_TON_ADDRESS.slice(-4)} в кошельке...`;
+
+        await tonConnectUI.sendTransaction({
+          validUntil: Math.floor(Date.now() / 1000) + 300,
+          messages: [
+            {
+              address: RECEIVER_TON_ADDRESS,
+              amount: String(Math.round(order.tonPrice * 1e9))
+            }
+          ]
+        });
+
+        state.multiplier = order.mult;
+        state.planName = `${order.name} ${order.mult}X`;
+        state.paidPlans[order.name] = {
+          tonPrice: order.tonPrice,
+          multiplier: order.mult,
+          to: RECEIVER_TON_ADDRESS,
+          paidAt: Date.now()
         };
+
+        saveState();
+        updateUI();
+
+        statusEl.style.color = '#4ade80';
+        statusEl.innerText = `Оплата подтверждена! Буст ${order.name} (${order.mult}x) активирован.`;
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        showToast(`Буст ${order.name} (${order.mult}x) активирован!`);
+
+        setTimeout(() => {
+          closePaymentPage();
+        }, 1200);
+      } catch (err) {
+        statusEl.style.color = '#f87171';
+        statusEl.innerText = 'Платёж отменён или не прошёл. Буст остался неактивным.';
+      } finally {
+        payBtn.disabled = false;
       }
     }
 
     function dailyCheckIn() {
       const btn = document.getElementById('checkinBtn');
-      if (btn.disabled) return;
+      if (btn.disabled || state.dailyCheckedIn) return;
       state.balance += 25;
       state.streak += 1;
-      document.getElementById('streakText').innerText = `${state.streak} day streak`;
+      state.dailyCheckedIn = true;
       btn.disabled = true;
       btn.innerText = '✓ CLAIMED';
+      saveState();
       showToast('+25 UTYA за ежедневный вход!');
       updateUI();
     }
 
     function completeTask(btnId, reward) {
       const btn = document.getElementById(btnId);
-      if (btn.classList.contains('done')) return;
+      if (!btn || btn.classList.contains('done') || state.completedTasks[btnId]) return;
       state.balance += reward;
+      state.completedTasks[btnId] = true;
       btn.classList.add('done');
       btn.innerText = '✓ DONE';
+      saveState();
       showToast(`Задание выполнено! +${reward} UTYA`);
       updateUI();
     }
@@ -1153,6 +1471,7 @@
       `;
       history.prepend(item);
 
+      saveState();
       showToast('Заявка на вывод создана!');
       updateUI();
     }
@@ -1183,12 +1502,12 @@
 
     function copyRefLink() {
       const uid = user?.id || '123456';
-      copyText(`https://t.me/UtyaMineBot?start=${uid}`, 'Реферальная ссылка скопирована!');
+      copyText(`https://t.me/UtyaTonMineBot?start=${uid}`, 'Реферальная ссылка скопирована!');
     }
 
     function shareRefLink() {
       const uid = user?.id || '123456';
-      const url = `https://t.me/UtyaMineBot?start=${uid}`;
+      const url = `https://t.me/UtyaTonMineBot?start=${uid}`;
       const text = encodeURIComponent('Майни $UTYA вместе со мной в Telegram! 🦆🔥');
       tg.openTelegramLink(`https://t.me/share/url?url=${url}&text=${text}`);
     }
@@ -1203,6 +1522,7 @@
         if (state.secondsLeft === 0) {
           state.readyToClaim = true;
         }
+        saveState();
         updateUI();
       }
     }, 1000);
