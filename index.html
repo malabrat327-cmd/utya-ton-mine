@@ -646,15 +646,6 @@
       font-size: 12px;
     }
 
-    .pay-address {
-      margin-top: 6px;
-      font-family: monospace;
-      font-size: 11px;
-      color: var(--accent-bright);
-      word-break: break-all;
-      line-height: 1.4;
-    }
-
     .pay-actions {
       display: flex;
       flex-direction: column;
@@ -1045,7 +1036,7 @@
     <div class="pay-sheet">
       <div class="pay-title" id="payModalTitle">Оплата буста</div>
       <div class="pay-sub" id="payModalSub">
-        Буст начнёт работать только после подтверждения перевода TON на адрес получателя.
+        Буст активируется только после подтверждения оплаты.
       </div>
 
       <div class="pay-box">
@@ -1057,11 +1048,6 @@
           <span style="color:var(--text-muted);">Множитель:</span>
           <strong id="payModalMult" style="color:var(--accent-bright);">3x</strong>
         </div>
-        <div style="margin-top:8px; color:var(--text-muted);">Адрес получателя TON:</div>
-        <div class="pay-address" id="payModalAddress">UQCt4lue_6eXuVPQyOcrxWNQK-WMN_aFN-zk1uN4Af_V2LJX</div>
-        <button class="btn-small" style="margin-top:8px; padding:6px 10px; font-size:11px;" onclick="copyText('UQCt4lue_6eXuVPQyOcrxWNQK-WMN_aFN-zk1uN4Af_V2LJX', 'TON-адрес получателя скопирован')">
-          📋 Скопировать адрес
-        </button>
       </div>
 
       <div class="pay-actions">
@@ -1330,10 +1316,9 @@
 
       document.getElementById('payModalTitle').innerText = `Оплата буста ${name}`;
       document.getElementById('payModalSub').innerText =
-        `Переведите ${tonPrice} TON на адрес получателя. Буст ${mult}x активируется только после подтверждения оплаты.`;
+        `Подтвердите перевод ${tonPrice} TON. Буст ${mult}x активируется только после подтверждения оплаты.`;
       document.getElementById('payModalAmount').innerText = `${tonPrice} TON`;
       document.getElementById('payModalMult').innerText = `${mult}x`;
-      document.getElementById('payModalAddress').innerText = RECEIVER_TON_ADDRESS;
       document.getElementById('payTonDeepLink').href =
         `ton://transfer/${RECEIVER_TON_ADDRESS}?amount=${nanoAmount}&text=${payloadText}`;
 
@@ -1376,7 +1361,7 @@
           return;
         }
 
-        statusEl.innerText = `Подтвердите перевод ${order.tonPrice} TON на ${RECEIVER_TON_ADDRESS.slice(0, 6)}...${RECEIVER_TON_ADDRESS.slice(-4)} в кошельке...`;
+        statusEl.innerText = `Подтвердите перевод ${order.tonPrice} TON в кошельке...`;
 
         await tonConnectUI.sendTransaction({
           validUntil: Math.floor(Date.now() / 1000) + 300,
