@@ -532,6 +532,13 @@
       outline: none;
     }
 
+    .empty-history {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 10px 0;
+    }
+
     .bottom-nav {
       position: fixed;
       bottom: 12px;
@@ -723,8 +730,8 @@
       <div class="wallet-pill" id="headerWalletBtn" onclick="connectWallet()">
         <span>💳</span> <span id="walletShort">Connect TON</span>
       </div>
-      <div class="top-balance"><span id="headerBalance">580</span> UTYA</div>
-      <div class="top-usd">≈ $<span id="headerUsd">13.40</span></div>
+      <div class="top-balance"><span id="headerBalance">0</span> UTYA</div>
+      <div class="top-usd">≈ $<span id="headerUsd">0.00</span></div>
     </div>
   </header>
 
@@ -860,7 +867,7 @@
       <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
         <div>
           <div style="font-weight: 800; font-size: 16px;">Daily Check-in</div>
-          <div style="font-size: 12px; color: var(--text-muted); margin-top: 3px;" id="streakText">6 day streak</div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 3px;" id="streakText">0 day streak</div>
         </div>
         <button class="btn-primary" style="width: auto; padding: 10px 18px; font-size: 13px;" id="checkinBtn" onclick="dailyCheckIn()">
           CHECK IN (+25)
@@ -936,18 +943,20 @@
       <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
         <div>
           <div style="font-size: 11px; color: var(--text-muted);">EARNED FROM REFERRALS</div>
-          <div style="font-size: 24px; font-weight: 800; color: var(--accent-bright); margin-top: 2px;">2 175 <span style="font-size: 13px; color: #fff;">UTYA</span></div>
+          <div style="font-size: 24px; font-weight: 800; color: var(--accent-bright); margin-top: 2px;">
+            <span id="refEarnedAmount">0</span> <span style="font-size: 13px; color: #fff;">UTYA</span>
+          </div>
         </div>
         <div style="font-size: 28px;">🪙</div>
       </div>
 
       <div class="stats-grid">
         <div class="card" style="text-align: center; margin-bottom: 0;">
-          <div style="font-size: 28px; font-weight: 800; color: var(--accent-bright);">29</div>
+          <div style="font-size: 28px; font-weight: 800; color: var(--accent-bright);" id="activeRefsCount">0</div>
           <div style="font-size: 11px; color: var(--text-muted);">ACTIVE</div>
         </div>
         <div class="card" style="text-align: center; margin-bottom: 0;">
-          <div style="font-size: 28px; font-weight: 800; color: #9ca3af;">0</div>
+          <div style="font-size: 28px; font-weight: 800; color: #9ca3af;" id="inactiveRefsCount">0</div>
           <div style="font-size: 11px; color: var(--text-muted);">INACTIVE</div>
         </div>
       </div>
@@ -957,18 +966,18 @@
 
         <div style="margin-bottom: 12px;">
           <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;">
-            <span>50 Referrals (29/50)</span>
+            <span id="milestone50Label">50 Referrals (0/50)</span>
             <span style="color: var(--accent-bright);">+1000 UTYA</span>
           </div>
-          <div class="milestone-bar"><div class="milestone-fill" style="width: 58%;"></div></div>
+          <div class="milestone-bar"><div class="milestone-fill" id="milestone50Bar" style="width: 0%;"></div></div>
         </div>
 
         <div>
           <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;">
-            <span>100 Referrals (29/100)</span>
+            <span id="milestone100Label">100 Referrals (0/100)</span>
             <span style="color: var(--accent-bright);">+2500 UTYA</span>
           </div>
-          <div class="milestone-bar"><div class="milestone-fill" style="width: 29%;"></div></div>
+          <div class="milestone-bar"><div class="milestone-fill" id="milestone100Bar" style="width: 0%;"></div></div>
         </div>
       </div>
     </section>
@@ -992,7 +1001,7 @@
           </div>
           <div class="stat-box" style="border: 1px solid rgba(74, 222, 128, 0.25);">
             <div class="stat-label">AVAILABLE TO WITHDRAW</div>
-            <div class="stat-val" style="color: var(--accent-bright);"><span id="walletAvailable">580</span> UTYA</div>
+            <div class="stat-val" style="color: var(--accent-bright);"><span id="walletAvailable">0</span> UTYA</div>
           </div>
         </div>
       </div>
@@ -1018,13 +1027,7 @@
       <div class="card">
         <div class="section-title" style="margin-top: 0;">🕒 Withdrawal History</div>
         <div id="withdrawHistoryList">
-          <div class="task-row" style="margin-bottom: 0;">
-            <div>
-              <div style="font-weight: 800; font-size: 15px;">2 050 UTYA</div>
-              <div style="font-size: 11px; color: var(--text-muted);">30.11.2026</div>
-            </div>
-            <span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; padding: 4px 10px; border-radius: 10px; font-size: 11px; font-weight: 700;">PENDING</span>
-          </div>
+          <div class="empty-history">Заявок на вывод пока нет</div>
         </div>
       </div>
     </section>
@@ -1094,19 +1097,30 @@
     const BASE_REWARD = 10;
     const CYCLE_SECONDS = 3 * 60 * 60;
     const RECEIVER_TON_ADDRESS = 'UQCt4lue_6eXuVPQyOcrxWNQK-WMN_aFN-zk1uN4Af_V2LJX';
-    const STORAGE_KEY = 'utya_ton_mine_state_v1';
+    const STORAGE_KEY = 'utya_ton_mine_state_v2';
+
+    try {
+      localStorage.removeItem('utya_ton_mine_state_v1');
+      localStorage.removeItem('utya_balance_v1');
+      localStorage.removeItem('utya_active_boost_v1');
+      localStorage.removeItem('utya_last_claim_v1');
+    } catch (e) {}
 
     let pendingBoostOrder = null;
 
     let state = {
-      balance: 580,
+      balance: 0,
       multiplier: 1,
       planName: 'FREE 1X',
       readyToClaim: true,
       secondsLeft: 0,
       walletAddress: null,
-      streak: 6,
+      streak: 0,
       withdrawn: 0,
+      refEarned: 0,
+      activeReferrals: 0,
+      inactiveReferrals: 0,
+      withdrawals: [],
       paidPlans: {},
       claimedUpgradeRewards: {},
       completedTasks: {},
@@ -1121,6 +1135,7 @@
         state = {
           ...state,
           ...parsed,
+          withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
           paidPlans: parsed.paidPlans || {},
           claimedUpgradeRewards: parsed.claimedUpgradeRewards || {},
           completedTasks: parsed.completedTasks || {}
@@ -1140,6 +1155,10 @@
           secondsLeft: state.secondsLeft,
           streak: state.streak,
           withdrawn: state.withdrawn,
+          refEarned: state.refEarned,
+          activeReferrals: state.activeReferrals,
+          inactiveReferrals: state.inactiveReferrals,
+          withdrawals: state.withdrawals,
           paidPlans: state.paidPlans,
           claimedUpgradeRewards: state.claimedUpgradeRewards,
           completedTasks: state.completedTasks,
@@ -1190,6 +1209,41 @@
       toast.innerText = msg;
       toast.classList.add('show');
       setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function renderWithdrawHistory() {
+      const list = document.getElementById('withdrawHistoryList');
+      if (!list) return;
+      if (!state.withdrawals || state.withdrawals.length === 0) {
+        list.innerHTML = '<div class="empty-history">Заявок на вывод пока нет</div>';
+        return;
+      }
+      list.innerHTML = state.withdrawals.map(item => `
+        <div class="task-row" style="margin-bottom: 8px;">
+          <div>
+            <div style="font-weight: 800; font-size: 15px;">${Number(item.amount).toLocaleString('ru-RU')} UTYA</div>
+            <div style="font-size: 11px; color: var(--text-muted);">${item.date}</div>
+          </div>
+          <span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; padding: 4px 10px; border-radius: 10px; font-size: 11px; font-weight: 700;">${item.status || 'PENDING'}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderReferralsUI() {
+      const activeCount = Math.max(0, Number(state.activeReferrals || 0));
+      const inactiveCount = Math.max(0, Number(state.inactiveReferrals || 0));
+      const earned = Math.max(0, Number(state.refEarned || 0));
+
+      document.getElementById('refEarnedAmount').innerText = earned.toLocaleString('ru-RU');
+      document.getElementById('activeRefsCount').innerText = activeCount.toLocaleString('ru-RU');
+      document.getElementById('inactiveRefsCount').innerText = inactiveCount.toLocaleString('ru-RU');
+
+      const pct50 = Math.min(100, (activeCount / 50) * 100);
+      const pct100 = Math.min(100, (activeCount / 100) * 100);
+      document.getElementById('milestone50Label').innerText = `50 Referrals (${activeCount}/50)`;
+      document.getElementById('milestone100Label').innerText = `100 Referrals (${activeCount}/100)`;
+      document.getElementById('milestone50Bar').style.width = `${pct50}%`;
+      document.getElementById('milestone100Bar').style.width = `${pct100}%`;
     }
 
     function applyRewardButtonStates() {
@@ -1285,6 +1339,8 @@
         ring.style.strokeDashoffset = circumference * (1 - progress);
       }
 
+      renderReferralsUI();
+      renderWithdrawHistory();
       applyRewardButtonStates();
     }
 
@@ -1444,17 +1500,12 @@
       state.withdrawn += amount;
       document.getElementById('withdrawInput').value = '';
 
-      const history = document.getElementById('withdrawHistoryList');
-      const item = document.createElement('div');
-      item.className = 'task-row';
-      item.innerHTML = `
-        <div>
-          <div style="font-weight: 800; font-size: 15px;">${amount.toLocaleString('ru-RU')} UTYA</div>
-          <div style="font-size: 11px; color: var(--text-muted);">Сегодня</div>
-        </div>
-        <span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; padding: 4px 10px; border-radius: 10px; font-size: 11px; font-weight: 700;">PENDING</span>
-      `;
-      history.prepend(item);
+      const nowStr = new Date().toLocaleDateString('ru-RU');
+      state.withdrawals.unshift({
+        amount,
+        date: nowStr,
+        status: 'PENDING'
+      });
 
       saveState();
       showToast('Заявка на вывод создана!');
