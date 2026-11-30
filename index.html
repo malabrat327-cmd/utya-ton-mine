@@ -110,6 +110,33 @@
       text-overflow: ellipsis;
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .lang-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(74, 222, 128, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      color: var(--accent-bright);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s, background 0.2s;
+    }
+
+    .lang-toggle-btn:active {
+      transform: scale(0.96);
+    }
+
     .wallet-balance-box {
       text-align: right;
       flex-shrink: 0;
@@ -800,12 +827,15 @@
       </div>
     </div>
 
-    <div class="wallet-balance-box">
-      <div class="wallet-pill" id="headerWalletBtn" onclick="connectWallet()">
-        <span>💳</span> <span id="walletShort">Connect TON</span>
+    <div class="header-actions">
+      <button class="lang-toggle-btn" id="langToggleBtn" type="button" onclick="toggleLanguage()">🌐 EN</button>
+      <div class="wallet-balance-box">
+        <div class="wallet-pill" id="headerWalletBtn" onclick="connectWallet()">
+          <span>💳</span> <span id="walletShort">Connect TON</span>
+        </div>
+        <div class="top-balance"><span id="headerBalance">0</span> UTYA</div>
+        <div class="top-usd">≈ $<span id="headerUsd">0.00</span></div>
       </div>
-      <div class="top-balance"><span id="headerBalance">0</span> UTYA</div>
-      <div class="top-usd">≈ $<span id="headerUsd">0.00</span></div>
     </div>
   </header>
 
@@ -824,7 +854,7 @@
             <circle class="progress-ring__circle" id="progressRing" r="90" cx="105" cy="105"/>
           </svg>
           <div class="circle-center">
-            <div class="mined-label">MINED</div>
+            <div class="mined-label" id="minedLabelText">MINED</div>
             <div class="mined-amount" id="minedAmount">10</div>
             <div class="mined-ticker">UTYA</div>
             <div class="mined-usd">≈ $<span id="minedUsd">0.00</span></div>
@@ -837,7 +867,7 @@
         </div>
 
         <button class="btn-primary" id="claimBtn" onclick="claimTokens()">
-          🔥 CLAIM <span id="claimBtnAmount">10</span> UTYA
+          🔥 <span id="claimBtnPrefix">CLAIM</span> <span id="claimBtnAmount">10</span> UTYA
         </button>
       </div>
 
@@ -864,32 +894,32 @@
 
         <div class="stats-grid">
           <div class="stat-box">
-            <div class="stat-label">MARKET CAP</div>
+            <div class="stat-label" id="mcapLabelText">MARKET CAP</div>
             <div class="stat-val" id="tokenMcapText">$0</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">FDV</div>
+            <div class="stat-label" id="fdvLabelText">FDV</div>
             <div class="stat-val" id="tokenFdvText">$0</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">LIQUIDITY</div>
+            <div class="stat-label" id="liqLabelText">LIQUIDITY</div>
             <div class="stat-val" id="tokenLiquidityText">$0</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">VOL 24H</div>
+            <div class="stat-label" id="volLabelText">VOL 24H</div>
             <div class="stat-val" id="tokenVolText">$0</div>
           </div>
         </div>
 
         <div class="contract-row">
           <span class="contract-addr-text" id="tokenContractShort">EQBaCgUw...taneLA</span>
-          <button class="btn-small" style="padding: 5px 10px;" onclick="copyText('EQBaCgUwOoc6gHCNln_oJzb0mVs79YG7wYoavh-o1ItaneLA', 'Адрес монеты скопирован')">📋</button>
+          <button class="btn-small" style="padding: 5px 10px;" onclick="copyContractAddress()">📋</button>
         </div>
       </div>
 
       <div id="boostsSection">
-        <div class="section-title">🚀 BOOST YOUR MINING</div>
-        <div class="card" style="padding: 12px; font-size: 12px; color: #93c5fd; border-color: rgba(56, 189, 248, 0.25);">
+        <div class="section-title" id="boostSectionTitle">🚀 BOOST YOUR MINING</div>
+        <div class="card" id="boostNoticeCard" style="padding: 12px; font-size: 12px; color: #93c5fd; border-color: rgba(56, 189, 248, 0.25);">
           🕒 <b>7-day plans</b> — увеличивают хешрейт и награду за каждый клейм только после оплаты в TON
         </div>
 
@@ -898,12 +928,12 @@
             <div>🥉</div>
             <div class="plan-name">SPARK</div>
             <div class="plan-mult">3x</div>
-            <div class="plan-sub">HASH POWER</div>
+            <div class="plan-sub hash-power-label">HASH POWER</div>
             <button class="plan-price-btn" onclick="openPaymentPage('SPARK', 3, 3, 'rewardSpark', 100)">3 TON</button>
             <div class="plan-details">
-              Per claim: <b>30</b><br>
-              Daily (8×): <b>240</b><br>
-              7 days: <b>1 680</b>
+              <span class="per-claim-label">Per claim:</span> <b>30</b><br>
+              <span class="daily-label">Daily (8×):</span> <b>240</b><br>
+              <span class="days7-label">7 days:</span> <b>1 680</b>
             </div>
             <div class="plan-roi">+200%</div>
           </div>
@@ -912,12 +942,12 @@
             <div>🥈</div>
             <div class="plan-name">BLAZE</div>
             <div class="plan-mult">8x</div>
-            <div class="plan-sub">HASH POWER</div>
+            <div class="plan-sub hash-power-label">HASH POWER</div>
             <button class="plan-price-btn" onclick="openPaymentPage('BLAZE', 8, 6, 'rewardBlaze', 200)">6 TON</button>
             <div class="plan-details">
-              Per claim: <b>80</b><br>
-              Daily (8×): <b>640</b><br>
-              7 days: <b>4 480</b>
+              <span class="per-claim-label">Per claim:</span> <b>80</b><br>
+              <span class="daily-label">Daily (8×):</span> <b>640</b><br>
+              <span class="days7-label">7 days:</span> <b>4 480</b>
             </div>
             <div class="plan-roi">+700%</div>
           </div>
@@ -926,12 +956,12 @@
             <div>🥇</div>
             <div class="plan-name">INFERNO</div>
             <div class="plan-mult">20x</div>
-            <div class="plan-sub">HASH POWER</div>
+            <div class="plan-sub hash-power-label">HASH POWER</div>
             <button class="plan-price-btn" onclick="openPaymentPage('INFERNO', 20, 15, 'rewardInferno', 500)">15 TON</button>
             <div class="plan-details">
-              Per claim: <b>200</b><br>
-              Daily (8×): <b>1 600</b><br>
-              7 days: <b>11 200</b>
+              <span class="per-claim-label">Per claim:</span> <b>200</b><br>
+              <span class="daily-label">Daily (8×):</span> <b>1 600</b><br>
+              <span class="days7-label">7 days:</span> <b>11 200</b>
             </div>
             <div class="plan-roi">+1900%</div>
           </div>
@@ -942,7 +972,7 @@
     <section id="tab-earn" class="tab-view">
       <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
         <div>
-          <div style="font-weight: 800; font-size: 16px;">Daily Check-in</div>
+          <div style="font-weight: 800; font-size: 16px;" id="checkinTitleText">Daily Check-in</div>
           <div style="font-size: 12px; color: var(--text-muted); margin-top: 3px;" id="streakText">0 day streak</div>
         </div>
         <button class="btn-primary" style="width: auto; padding: 10px 18px; font-size: 13px;" id="checkinBtn" onclick="dailyCheckIn()">
@@ -951,11 +981,11 @@
       </div>
 
       <div class="card">
-        <div class="section-title" style="margin-top: 0;">🚀 Boost Rewards</div>
+        <div class="section-title" style="margin-top: 0;" id="boostRewardsTitle">🚀 Boost Rewards</div>
 
         <div class="task-row">
           <div>
-            <div style="font-weight: 700; font-size: 14px;">Upgrade to SPARK (3x)</div>
+            <div style="font-weight: 700; font-size: 14px;" id="upgradeSparkTitle">Upgrade to SPARK (3x)</div>
             <div class="task-reward">+100 UTYA</div>
           </div>
           <button class="btn-small locked" id="rewardSpark">🔒 LOCKED</button>
@@ -963,7 +993,7 @@
 
         <div class="task-row">
           <div>
-            <div style="font-weight: 700; font-size: 14px;">Upgrade to BLAZE (8x)</div>
+            <div style="font-weight: 700; font-size: 14px;" id="upgradeBlazeTitle">Upgrade to BLAZE (8x)</div>
             <div class="task-reward">+200 UTYA</div>
           </div>
           <button class="btn-small locked" id="rewardBlaze">🔒 LOCKED</button>
@@ -971,7 +1001,7 @@
 
         <div class="task-row" style="margin-bottom: 0;">
           <div>
-            <div style="font-weight: 700; font-size: 14px;">Upgrade to INFERNO (20x)</div>
+            <div style="font-weight: 700; font-size: 14px;" id="upgradeInfernoTitle">Upgrade to INFERNO (20x)</div>
             <div class="task-reward">+500 UTYA</div>
           </div>
           <button class="btn-small locked" id="rewardInferno">🔒 LOCKED</button>
@@ -981,23 +1011,23 @@
 
     <section id="tab-invite" class="tab-view">
       <div class="card invite-hero">
-        <div style="font-size: 22px; font-weight: 800; margin-bottom: 6px;">Invite Friends,<br>Share the Duck 🦆</div>
-        <div style="font-size: 13px; color: #d1d5db; margin-bottom: 12px;">Earn <b>75 UTYA</b> per active referral</div>
+        <div style="font-size: 22px; font-weight: 800; margin-bottom: 6px;" id="inviteHeroTitle">Invite Friends,<br>Share the Duck 🦆</div>
+        <div style="font-size: 13px; color: #d1d5db; margin-bottom: 12px;" id="inviteHeroSub">Earn <b>75 UTYA</b> per active referral</div>
 
-        <div style="background: rgba(0,0,0,0.28); padding: 12px; border-radius: 12px; font-size: 12px; text-align: left; color: #9ca3af; line-height: 1.5;">
+        <div id="inviteConditionBox" style="background: rgba(0,0,0,0.28); padding: 12px; border-radius: 12px; font-size: 12px; text-align: left; color: #9ca3af; line-height: 1.5;">
           ℹ️ Реферал засчитывается после того, как друг:<br>
           ② Сделает первый клейм майнинга
         </div>
 
         <div class="invite-buttons">
-          <button class="btn-primary" style="padding: 12px; font-size: 13px;" onclick="copyRefLink()">📋 Copy Link</button>
-          <button class="btn-secondary" style="padding: 12px; font-size: 13px;" onclick="shareRefLink()">↪️ Share</button>
+          <button class="btn-primary" style="padding: 12px; font-size: 13px;" id="copyLinkBtn" onclick="copyRefLink()">📋 Copy Link</button>
+          <button class="btn-secondary" style="padding: 12px; font-size: 13px;" id="shareLinkBtn" onclick="shareRefLink()">↪️ Share</button>
         </div>
       </div>
 
       <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
         <div>
-          <div style="font-size: 11px; color: var(--text-muted);">EARNED FROM REFERRALS</div>
+          <div style="font-size: 11px; color: var(--text-muted);" id="refEarnedLabel">EARNED FROM REFERRALS</div>
           <div style="font-size: 24px; font-weight: 800; color: var(--accent-bright); margin-top: 2px;">
             <span id="refEarnedAmount">0</span> <span style="font-size: 13px; color: #fff;">UTYA</span>
           </div>
@@ -1008,16 +1038,16 @@
       <div class="stats-grid">
         <div class="card" style="text-align: center; margin-bottom: 0;">
           <div style="font-size: 28px; font-weight: 800; color: var(--accent-bright);" id="activeRefsCount">0</div>
-          <div style="font-size: 11px; color: var(--text-muted);">ACTIVE</div>
+          <div style="font-size: 11px; color: var(--text-muted);" id="activeRefsLabel">ACTIVE</div>
         </div>
         <div class="card" style="text-align: center; margin-bottom: 0;">
           <div style="font-size: 28px; font-weight: 800; color: #9ca3af;" id="inactiveRefsCount">0</div>
-          <div style="font-size: 11px; color: var(--text-muted);">INACTIVE</div>
+          <div style="font-size: 11px; color: var(--text-muted);" id="inactiveRefsLabel">INACTIVE</div>
         </div>
       </div>
 
       <div class="card" style="margin-top: 14px;">
-        <div class="section-title" style="margin-top: 0;">🏆 Milestones</div>
+        <div class="section-title" style="margin-top: 0;" id="milestonesTitle">🏆 Milestones</div>
 
         <div class="milestone-item">
           <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;">
@@ -1070,36 +1100,36 @@
 
         <div class="stats-grid" style="margin-bottom: 0;">
           <div class="stat-box">
-            <div class="stat-label">TOTAL WITHDRAWN</div>
+            <div class="stat-label" id="totalWithdrawnLabel">TOTAL WITHDRAWN</div>
             <div class="stat-val" id="totalWithdrawn">0 UTYA</div>
           </div>
           <div class="stat-box" style="border: 1px solid rgba(74, 222, 128, 0.25);">
-            <div class="stat-label">AVAILABLE TO WITHDRAW</div>
+            <div class="stat-label" id="availableWithdrawLabel">AVAILABLE TO WITHDRAW</div>
             <div class="stat-val" style="color: var(--accent-bright);"><span id="walletAvailable">0</span> UTYA</div>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <div class="section-title" style="margin-top: 0;">💸 Withdraw</div>
+        <div class="section-title" style="margin-top: 0;" id="withdrawSectionTitle">💸 Withdraw</div>
 
         <div class="input-group">
           <input type="number" class="withdraw-input" id="withdrawInput" placeholder="0" min="2000">
-          <button class="btn-small max-btn" type="button" onclick="setMaxWithdraw()">MAX</button>
+          <button class="btn-small max-btn" id="maxWithdrawBtn" type="button" onclick="setMaxWithdraw()">MAX</button>
         </div>
 
-        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">Minimum: 2 000 UTYA</div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;" id="minWithdrawHint">Minimum: 2 000 UTYA</div>
 
         <div class="contract-row" style="margin-bottom: 14px;">
           <span id="walletAddressFull">Кошелек не подключен</span>
           <button class="btn-small" style="background: rgba(56, 189, 248, 0.2); color: #7dd3fc;" id="walletActionBtn" onclick="connectWallet()">Connect</button>
         </div>
 
-        <button class="btn-primary" onclick="submitWithdraw()">🔒 WITHDRAW</button>
+        <button class="btn-primary" id="withdrawSubmitBtn" onclick="submitWithdraw()">🔒 WITHDRAW</button>
       </div>
 
       <div class="card">
-        <div class="section-title" style="margin-top: 0;">🕒 Withdrawal History</div>
+        <div class="section-title" style="margin-top: 0;" id="withdrawHistoryTitle">🕒 Withdrawal History</div>
         <div id="withdrawHistoryList">
           <div class="empty-history">Заявок на вывод пока нет</div>
         </div>
@@ -1118,11 +1148,11 @@
 
       <div class="pay-box">
         <div style="display:flex; justify-content:space-between; gap:8px;">
-          <span style="color:var(--text-muted);">К оплате:</span>
+          <span style="color:var(--text-muted);" id="payAmountLabel">К оплате:</span>
           <strong id="payModalAmount" style="color:var(--accent-gold);">3 TON</strong>
         </div>
         <div style="display:flex; justify-content:space-between; gap:8px; margin-top:6px;">
-          <span style="color:var(--text-muted);">Множитель:</span>
+          <span style="color:var(--text-muted);" id="payMultLabel">Множитель:</span>
           <strong id="payModalMult" style="color:var(--accent-bright);">3x</strong>
         </div>
       </div>
@@ -1134,7 +1164,7 @@
         <a class="pay-link-btn" id="payTonDeepLink" href="#">
           ↗ Открыть платёж в TON-кошельке
         </a>
-        <button class="pay-cancel-btn" type="button" onclick="closePaymentPage()">
+        <button class="pay-cancel-btn" id="payCancelBtn" type="button" onclick="closePaymentPage()">
           Отмена
         </button>
       </div>
@@ -1146,19 +1176,19 @@
   <nav class="bottom-nav">
     <div class="nav-item active" onclick="switchTab('home', this)">
       <div class="nav-icon">🏠</div>
-      <div>Home</div>
+      <div id="navHomeLabel">Home</div>
     </div>
     <div class="nav-item" onclick="switchTab('earn', this)">
       <div class="nav-icon">🎁</div>
-      <div>Earn</div>
+      <div id="navEarnLabel">Earn</div>
     </div>
     <div class="nav-item" onclick="switchTab('invite', this)">
       <div class="nav-icon">👥</div>
-      <div>Invite</div>
+      <div id="navInviteLabel">Invite</div>
     </div>
     <div class="nav-item" onclick="switchTab('wallet', this)">
       <div class="nav-icon">💳</div>
-      <div>Wallet</div>
+      <div id="navWalletLabel">Wallet</div>
     </div>
   </nav>
 
@@ -1172,6 +1202,7 @@
     const CYCLE_SECONDS = 3 * 60 * 60;
     const RECEIVER_TON_ADDRESS = 'UQCt4lue_6eXuVPQyOcrxWNQK-WMN_aFN-zk1uN4Af_V2LJX';
     const STORAGE_KEY = 'utya_ton_mine_state_v2';
+    const LANG_KEY = 'utya_lang_v1';
 
     try {
       localStorage.removeItem('utya_ton_mine_state_v1');
@@ -1179,6 +1210,188 @@
       localStorage.removeItem('utya_active_boost_v1');
       localStorage.removeItem('utya_last_claim_v1');
     } catch (e) {}
+
+    const TRANSLATIONS = {
+      ru: {
+        htmlLang: 'ru',
+        toggleBtn: '🌐 EN',
+        connectWallet: 'Connect TON',
+        disconnectWallet: 'Disconnect',
+        walletNotConnected: 'Кошелек не подключен',
+        minedLabel: 'MINED',
+        readyText: 'READY',
+        claimPrefix: 'CLAIM',
+        mcapLabel: 'MARKET CAP',
+        fdvLabel: 'FDV',
+        liqLabel: 'LIQUIDITY',
+        volLabel: 'VOL 24H',
+        contractCopied: 'Адрес монеты скопирован',
+        boostSectionTitle: '🚀 BOOST YOUR MINING',
+        boostNoticeHtml: '🕒 <b>7-day plans</b> — увеличивают хешрейт и награду за каждый клейм только после оплаты в TON',
+        hashPowerLabel: 'HASH POWER',
+        perClaimLabel: 'Per claim:',
+        dailyLabel: 'Daily (8×):',
+        days7Label: '7 days:',
+        checkinTitle: 'Daily Check-in',
+        streakSuffix: 'day streak',
+        checkinBtn: 'CHECK IN (+25)',
+        claimedBtn: '✓ CLAIMED',
+        boostRewardsTitle: '🚀 Boost Rewards',
+        upgradeSparkTitle: 'Upgrade to SPARK (3x)',
+        upgradeBlazeTitle: 'Upgrade to BLAZE (8x)',
+        upgradeInfernoTitle: 'Upgrade to INFERNO (20x)',
+        lockedBtn: '🔒 LOCKED',
+        doneBtn: '✓ DONE',
+        claimBonusPrefix: 'CLAIM',
+        inviteHeroTitleHtml: 'Invite Friends,<br>Share the Duck 🦆',
+        inviteHeroSubHtml: 'Earn <b>75 UTYA</b> per active referral',
+        inviteConditionHtml: 'ℹ️ Реферал засчитывается после того, как друг:<br>② Сделает первый клейм майнинга',
+        copyLinkBtn: '📋 Copy Link',
+        shareLinkBtn: '↪️ Share',
+        refEarnedLabel: 'EARNED FROM REFERRALS',
+        activeRefsLabel: 'ACTIVE',
+        inactiveRefsLabel: 'INACTIVE',
+        milestonesTitle: '🏆 Milestones',
+        referralsWord: 'Referrals',
+        totalWithdrawnLabel: 'TOTAL WITHDRAWN',
+        availableWithdrawLabel: 'AVAILABLE TO WITHDRAW',
+        withdrawSectionTitle: '💸 Withdraw',
+        maxBtn: 'MAX',
+        minWithdrawHint: 'Minimum: 2 000 UTYA',
+        withdrawSubmitBtn: '🔒 WITHDRAW',
+        withdrawHistoryTitle: '🕒 Withdrawal History',
+        emptyHistory: 'Заявок на вывод пока нет',
+        navHome: 'Home',
+        navEarn: 'Earn',
+        navInvite: 'Invite',
+        navWallet: 'Wallet',
+        payModalTitlePrefix: 'Оплата буста',
+        payModalSub: (tonPrice, mult) => `Подтвердите перевод ${tonPrice} TON. Буст ${mult}x активируется только после подтверждения оплаты.`,
+        payAmountLabel: 'К оплате:',
+        payMultLabel: 'Множитель:',
+        confirmTonPayBtn: '💎 Оплатить через TON Connect',
+        payTonDeepLink: '↗ Открыть платёж в TON-кошельке',
+        payCancelBtn: 'Отмена',
+        payWaitingStatus: 'Ожидание оплаты. Без подтверждения перевода буст не включится.',
+        payUnavailableStatus: 'TON Connect недоступен. Откройте приложение в Telegram или используйте ссылку выше.',
+        payConnectingStatus: 'Подключение кошелька...',
+        payNoWalletStatus: 'Кошелёк не подключён. Оплата не прошла, буст не активирован.',
+        payConfirmStatus: (tonPrice) => `Подтвердите перевод ${tonPrice} TON в кошельке...`,
+        paySuccessStatus: (name, mult) => `Оплата подтверждена! Буст ${name} (${mult}x) активирован.`,
+        payCancelledStatus: 'Платёж отменён или не прошёл. Буст остался неактивным.',
+        toastClaimed: (reward) => `+${reward} UTYA зачислено на баланс!`,
+        toastBoostActivated: (name, mult) => `Буст ${name} (${mult}x) активирован!`,
+        toastCheckin: '+25 UTYA за ежедневный вход!',
+        toastBonus: (bonus) => `+${bonus} UTYA бонус за апгрейд!`,
+        toastMinWithdraw: 'Минимальная сумма вывода — 2 000 UTYA',
+        toastNoFunds: 'Недостаточно UTYA на балансе',
+        toastWithdrawCreated: 'Заявка на вывод создана!',
+        toastRefCopied: 'Реферальная ссылка скопирована!',
+        toastShareText: 'Майни $UTYA вместе со мной в Telegram! 🦆🔥',
+        toastMarketUpdated: 'Цена монеты обновлена',
+        toastMarketNoPool: 'Пул для монеты пока не найден на DEX',
+        toastMarketError: 'Не удалось обновить цену монеты',
+        toastOpenInTg: 'Откройте приложение внутри Telegram для подключения TON',
+        toastLangSwitched: 'Язык переключён на русский'
+      },
+      en: {
+        htmlLang: 'en',
+        toggleBtn: '🌐 RU',
+        connectWallet: 'Connect TON',
+        disconnectWallet: 'Disconnect',
+        walletNotConnected: 'Wallet not connected',
+        minedLabel: 'MINED',
+        readyText: 'READY',
+        claimPrefix: 'CLAIM',
+        mcapLabel: 'MARKET CAP',
+        fdvLabel: 'FDV',
+        liqLabel: 'LIQUIDITY',
+        volLabel: 'VOL 24H',
+        contractCopied: 'Token address copied',
+        boostSectionTitle: '🚀 BOOST YOUR MINING',
+        boostNoticeHtml: '🕒 <b>7-day plans</b> — boost hash power and claim rewards only after TON payment confirmation',
+        hashPowerLabel: 'HASH POWER',
+        perClaimLabel: 'Per claim:',
+        dailyLabel: 'Daily (8×):',
+        days7Label: '7 days:',
+        checkinTitle: 'Daily Check-in',
+        streakSuffix: 'day streak',
+        checkinBtn: 'CHECK IN (+25)',
+        claimedBtn: '✓ CLAIMED',
+        boostRewardsTitle: '🚀 Boost Rewards',
+        upgradeSparkTitle: 'Upgrade to SPARK (3x)',
+        upgradeBlazeTitle: 'Upgrade to BLAZE (8x)',
+        upgradeInfernoTitle: 'Upgrade to INFERNO (20x)',
+        lockedBtn: '🔒 LOCKED',
+        doneBtn: '✓ DONE',
+        claimBonusPrefix: 'CLAIM',
+        inviteHeroTitleHtml: 'Invite Friends,<br>Share the Duck 🦆',
+        inviteHeroSubHtml: 'Earn <b>75 UTYA</b> per active referral',
+        inviteConditionHtml: 'ℹ️ A referral counts once your friend:<br>② Completes their first mining claim',
+        copyLinkBtn: '📋 Copy Link',
+        shareLinkBtn: '↪️ Share',
+        refEarnedLabel: 'EARNED FROM REFERRALS',
+        activeRefsLabel: 'ACTIVE',
+        inactiveRefsLabel: 'INACTIVE',
+        milestonesTitle: '🏆 Milestones',
+        referralsWord: 'Referrals',
+        totalWithdrawnLabel: 'TOTAL WITHDRAWN',
+        availableWithdrawLabel: 'AVAILABLE TO WITHDRAW',
+        withdrawSectionTitle: '💸 Withdraw',
+        maxBtn: 'MAX',
+        minWithdrawHint: 'Minimum: 2 000 UTYA',
+        withdrawSubmitBtn: '🔒 WITHDRAW',
+        withdrawHistoryTitle: '🕒 Withdrawal History',
+        emptyHistory: 'No withdrawal requests yet',
+        navHome: 'Home',
+        navEarn: 'Earn',
+        navInvite: 'Invite',
+        navWallet: 'Wallet',
+        payModalTitlePrefix: 'Boost Payment',
+        payModalSub: (tonPrice, mult) => `Confirm transfer of ${tonPrice} TON. The ${mult}x boost activates only after payment confirmation.`,
+        payAmountLabel: 'Amount due:',
+        payMultLabel: 'Multiplier:',
+        confirmTonPayBtn: '💎 Pay with TON Connect',
+        payTonDeepLink: '↗ Open payment in TON wallet',
+        payCancelBtn: 'Cancel',
+        payWaitingStatus: 'Waiting for payment. Boost stays inactive until transfer confirmation.',
+        payUnavailableStatus: 'TON Connect is unavailable. Open the mini app in Telegram or use the link above.',
+        payConnectingStatus: 'Connecting wallet...',
+        payNoWalletStatus: 'Wallet is not connected. Payment failed, boost not activated.',
+        payConfirmStatus: (tonPrice) => `Confirm transfer of ${tonPrice} TON in your wallet...`,
+        paySuccessStatus: (name, mult) => `Payment confirmed! ${name} (${mult}x) boost activated.`,
+        payCancelledStatus: 'Payment cancelled or failed. Boost remains inactive.',
+        toastClaimed: (reward) => `+${reward} UTYA added to balance!`,
+        toastBoostActivated: (name, mult) => `${name} (${mult}x) boost activated!`,
+        toastCheckin: '+25 UTYA daily check-in reward!',
+        toastBonus: (bonus) => `+${bonus} UTYA upgrade bonus!`,
+        toastMinWithdraw: 'Minimum withdrawal is 2,000 UTYA',
+        toastNoFunds: 'Insufficient UTYA balance',
+        toastWithdrawCreated: 'Withdrawal request created!',
+        toastRefCopied: 'Referral link copied!',
+        toastShareText: 'Mine $UTYA with me on Telegram! 🦆🔥',
+        toastMarketUpdated: 'Token price updated',
+        toastMarketNoPool: 'No liquidity pool found for this token on DEX',
+        toastMarketError: 'Failed to update token price',
+        toastOpenInTg: 'Open the app inside Telegram to connect TON',
+        toastLangSwitched: 'Language switched to English'
+      }
+    };
+
+    function loadSavedLanguage() {
+      try {
+        const saved = localStorage.getItem(LANG_KEY);
+        if (saved === 'en' || saved === 'ru') return saved;
+      } catch (e) {}
+      const tgLang = (window.Telegram?.WebApp?.initDataUnsafe?.user?.language_code || '').toLowerCase();
+      return tgLang.startsWith('en') ? 'en' : 'ru';
+    }
+
+    let currentLang = loadSavedLanguage();
+
+    function t() {
+      return TRANSLATIONS[currentLang] || TRANSLATIONS.ru;
+    }
 
     let tokenMarket = {
       priceUsd: 0,
@@ -1210,6 +1423,89 @@
       claimedUpgradeRewards: {},
       dailyCheckedIn: false
     };
+
+    function applyStaticTranslations() {
+      const tr = t();
+      document.documentElement.lang = tr.htmlLang;
+      document.getElementById('langToggleBtn').innerText = tr.toggleBtn;
+
+      document.getElementById('minedLabelText').innerText = tr.minedLabel;
+      document.getElementById('claimBtnPrefix').innerText = tr.claimPrefix;
+
+      document.getElementById('mcapLabelText').innerText = tr.mcapLabel;
+      document.getElementById('fdvLabelText').innerText = tr.fdvLabel;
+      document.getElementById('liqLabelText').innerText = tr.liqLabel;
+      document.getElementById('volLabelText').innerText = tr.volLabel;
+
+      document.getElementById('boostSectionTitle').innerText = tr.boostSectionTitle;
+      document.getElementById('boostNoticeCard').innerHTML = tr.boostNoticeHtml;
+
+      document.querySelectorAll('.hash-power-label').forEach(el => { el.innerText = tr.hashPowerLabel; });
+      document.querySelectorAll('.per-claim-label').forEach(el => { el.innerText = tr.perClaimLabel; });
+      document.querySelectorAll('.daily-label').forEach(el => { el.innerText = tr.dailyLabel; });
+      document.querySelectorAll('.days7-label').forEach(el => { el.innerText = tr.days7Label; });
+
+      document.getElementById('checkinTitleText').innerText = tr.checkinTitle;
+      document.getElementById('boostRewardsTitle').innerText = tr.boostRewardsTitle;
+      document.getElementById('upgradeSparkTitle').innerText = tr.upgradeSparkTitle;
+      document.getElementById('upgradeBlazeTitle').innerText = tr.upgradeBlazeTitle;
+      document.getElementById('upgradeInfernoTitle').innerText = tr.upgradeInfernoTitle;
+
+      document.getElementById('inviteHeroTitle').innerHTML = tr.inviteHeroTitleHtml;
+      document.getElementById('inviteHeroSub').innerHTML = tr.inviteHeroSubHtml;
+      document.getElementById('inviteConditionBox').innerHTML = tr.inviteConditionHtml;
+      document.getElementById('copyLinkBtn').innerText = tr.copyLinkBtn;
+      document.getElementById('shareLinkBtn').innerText = tr.shareLinkBtn;
+      document.getElementById('refEarnedLabel').innerText = tr.refEarnedLabel;
+      document.getElementById('activeRefsLabel').innerText = tr.activeRefsLabel;
+      document.getElementById('inactiveRefsLabel').innerText = tr.inactiveRefsLabel;
+      document.getElementById('milestonesTitle').innerText = tr.milestonesTitle;
+
+      document.getElementById('totalWithdrawnLabel').innerText = tr.totalWithdrawnLabel;
+      document.getElementById('availableWithdrawLabel').innerText = tr.availableWithdrawLabel;
+      document.getElementById('withdrawSectionTitle').innerText = tr.withdrawSectionTitle;
+      document.getElementById('maxWithdrawBtn').innerText = tr.maxBtn;
+      document.getElementById('minWithdrawHint').innerText = tr.minWithdrawHint;
+      document.getElementById('withdrawSubmitBtn').innerText = tr.withdrawSubmitBtn;
+      document.getElementById('withdrawHistoryTitle').innerText = tr.withdrawHistoryTitle;
+
+      document.getElementById('navHomeLabel').innerText = tr.navHome;
+      document.getElementById('navEarnLabel').innerText = tr.navEarn;
+      document.getElementById('navInviteLabel').innerText = tr.navInvite;
+      document.getElementById('navWalletLabel').innerText = tr.navWallet;
+
+      document.getElementById('payAmountLabel').innerText = tr.payAmountLabel;
+      document.getElementById('payMultLabel').innerText = tr.payMultLabel;
+      document.getElementById('confirmTonPayBtn').innerText = tr.confirmTonPayBtn;
+      document.getElementById('payTonDeepLink').innerText = tr.payTonDeepLink;
+      document.getElementById('payCancelBtn').innerText = tr.payCancelBtn;
+
+      if (state.walletAddress) {
+        const shortAddr = state.walletAddress.slice(0, 4) + '...' + state.walletAddress.slice(-4);
+        document.getElementById('walletShort').innerText = shortAddr;
+        document.getElementById('walletAddressFull').innerText = shortAddr;
+        document.getElementById('walletActionBtn').innerText = tr.disconnectWallet;
+      } else {
+        document.getElementById('walletShort').innerText = tr.connectWallet;
+        document.getElementById('walletAddressFull').innerText = tr.walletNotConnected;
+        document.getElementById('walletActionBtn').innerText = 'Connect';
+      }
+
+      if (pendingBoostOrder) {
+        document.getElementById('payModalTitle').innerText = `${tr.payModalTitlePrefix} ${pendingBoostOrder.name}`;
+        document.getElementById('payModalSub').innerText = tr.payModalSub(pendingBoostOrder.tonPrice, pendingBoostOrder.mult);
+      }
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'ru' ? 'en' : 'ru';
+      try {
+        localStorage.setItem(LANG_KEY, currentLang);
+      } catch (e) {}
+      applyStaticTranslations();
+      updateUI();
+      showToast(t().toastLangSwitched);
+    }
 
     function applyUserProfile(tgUser) {
       if (!tgUser) return;
@@ -1293,6 +1589,7 @@
     }
 
     async function fetchLiveTokenPrice(showFeedback = false) {
+      const tr = t();
       try {
         const res = await fetch(
           `https://api.dexscreener.com/latest/dex/tokens/${encodeURIComponent(TOKEN_CONTRACT_ADDRESS)}`,
@@ -1304,7 +1601,7 @@
         if (!pairs.length) {
           renderTokenMarket();
           updateUI();
-          if (showFeedback) showToast('Пул для монеты пока не найден на DEX');
+          if (showFeedback) showToast(tr.toastMarketNoPool);
           return;
         }
 
@@ -1328,11 +1625,11 @@
 
         renderTokenMarket();
         updateUI();
-        if (showFeedback) showToast('Цена монеты обновлена');
+        if (showFeedback) showToast(tr.toastMarketUpdated);
       } catch (err) {
         renderTokenMarket();
         updateUI();
-        if (showFeedback) showToast('Не удалось обновить цену монеты');
+        if (showFeedback) showToast(tr.toastMarketError);
       }
     }
 
@@ -1387,17 +1684,18 @@
         manifestUrl: 'https://malabrat327-cmd.github.io/utya-ton-mine/tonconnect-manifest.json'
       });
       tonConnectUI.onStatusChange(wallet => {
+        const tr = t();
         if (wallet) {
           const raw = wallet.account.address;
           state.walletAddress = raw;
           const shortAddr = raw.slice(0, 4) + '...' + raw.slice(-4);
           document.getElementById('walletShort').innerText = shortAddr;
           document.getElementById('walletAddressFull').innerText = shortAddr;
-          document.getElementById('walletActionBtn').innerText = 'Disconnect';
+          document.getElementById('walletActionBtn').innerText = tr.disconnectWallet;
         } else {
           state.walletAddress = null;
-          document.getElementById('walletShort').innerText = 'Connect TON';
-          document.getElementById('walletAddressFull').innerText = 'Кошелек не подключен';
+          document.getElementById('walletShort').innerText = tr.connectWallet;
+          document.getElementById('walletAddressFull').innerText = tr.walletNotConnected;
           document.getElementById('walletActionBtn').innerText = 'Connect';
         }
       });
@@ -1413,10 +1711,11 @@
     }
 
     function renderWithdrawHistory() {
+      const tr = t();
       const list = document.getElementById('withdrawHistoryList');
       if (!list) return;
       if (!state.withdrawals || state.withdrawals.length === 0) {
-        list.innerHTML = '<div class="empty-history">Заявок на вывод пока нет</div>';
+        list.innerHTML = `<div class="empty-history">${tr.emptyHistory}</div>`;
         return;
       }
       list.innerHTML = state.withdrawals.map(item => `
@@ -1431,6 +1730,7 @@
     }
 
     function renderReferralsUI() {
+      const tr = t();
       const activeCount = Math.max(0, Number(state.activeReferrals || 0));
       const inactiveCount = Math.max(0, Number(state.inactiveReferrals || 0));
       const earned = Math.max(0, Number(state.refEarned || 0));
@@ -1449,12 +1749,13 @@
       milestones.forEach(({ target, labelId, barId }) => {
         const capped = Math.min(target, activeCount);
         const pct = Math.min(100, (activeCount / target) * 100);
-        document.getElementById(labelId).innerText = `${target} Referrals (${capped}/${target})`;
+        document.getElementById(labelId).innerText = `${target} ${tr.referralsWord} (${capped}/${target})`;
         document.getElementById(barId).style.width = `${pct}%`;
       });
     }
 
     function applyRewardButtonStates() {
+      const tr = t();
       const configs = [
         { plan: 'SPARK', btnId: 'rewardSpark', bonus: 100 },
         { plan: 'BLAZE', btnId: 'rewardBlaze', bonus: 200 },
@@ -1468,26 +1769,26 @@
         if (state.claimedUpgradeRewards[plan]) {
           btn.classList.remove('locked');
           btn.classList.add('done');
-          btn.innerText = '✓ DONE';
+          btn.innerText = tr.doneBtn;
           btn.onclick = null;
         } else if (state.paidPlans[plan]) {
           btn.classList.remove('locked', 'done');
-          btn.innerText = `CLAIM +${bonus}`;
+          btn.innerText = `${tr.claimBonusPrefix} +${bonus}`;
           btn.onclick = () => {
             if (state.claimedUpgradeRewards[plan]) return;
             state.balance += bonus;
             state.claimedUpgradeRewards[plan] = true;
             btn.classList.add('done');
-            btn.innerText = '✓ DONE';
+            btn.innerText = tr.doneBtn;
             btn.onclick = null;
             saveState();
-            showToast(`+${bonus} UTYA бонус за апгрейд!`);
+            showToast(tr.toastBonus(bonus));
             updateUI();
           };
         } else {
           btn.classList.remove('done');
           btn.classList.add('locked');
-          btn.innerText = '🔒 LOCKED';
+          btn.innerText = tr.lockedBtn;
           btn.onclick = null;
         }
       });
@@ -1497,17 +1798,21 @@
       if (state.multiplier === 8) document.getElementById('plan-card-BLAZE')?.classList.add('active-plan');
       if (state.multiplier === 20) document.getElementById('plan-card-INFERNO')?.classList.add('active-plan');
 
-      if (state.dailyCheckedIn) {
-        const checkinBtn = document.getElementById('checkinBtn');
-        if (checkinBtn) {
+      const checkinBtn = document.getElementById('checkinBtn');
+      if (checkinBtn) {
+        if (state.dailyCheckedIn) {
           checkinBtn.disabled = true;
-          checkinBtn.innerText = '✓ CLAIMED';
+          checkinBtn.innerText = tr.claimedBtn;
+        } else {
+          checkinBtn.disabled = false;
+          checkinBtn.innerText = tr.checkinBtn;
         }
       }
-      document.getElementById('streakText').innerText = `${state.streak} day streak`;
+      document.getElementById('streakText').innerText = `${state.streak} ${tr.streakSuffix}`;
     }
 
     function updateUI() {
+      const tr = t();
       const claimReward = BASE_REWARD * state.multiplier;
       document.getElementById('headerBalance').innerText = state.balance.toLocaleString('ru-RU');
       document.getElementById('headerUsd').innerText = formatUsdAmount(state.balance);
@@ -1524,7 +1829,7 @@
       if (state.readyToClaim) {
         document.getElementById('minedAmount').innerText = claimReward;
         document.getElementById('minedUsd').innerText = formatUsdAmount(claimReward);
-        document.getElementById('timerText').innerText = 'READY';
+        document.getElementById('timerText').innerText = tr.readyText;
         document.getElementById('claimBtn').disabled = false;
         ring.style.strokeDashoffset = 0;
       } else {
@@ -1551,6 +1856,7 @@
 
     function claimTokens() {
       if (!state.readyToClaim) return;
+      const tr = t();
       const reward = BASE_REWARD * state.multiplier;
       state.balance += reward;
       state.readyToClaim = false;
@@ -1558,19 +1864,19 @@
 
       saveState();
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-      showToast(`+${reward} UTYA зачислено на баланс!`);
+      showToast(tr.toastClaimed(reward));
       updateUI();
     }
 
     function openPaymentPage(name, mult, tonPrice, rewardBtnId, bonus) {
+      const tr = t();
       pendingBoostOrder = { name, mult, tonPrice, rewardBtnId, bonus };
 
       const nanoAmount = String(Math.round(tonPrice * 1e9));
       const payloadText = encodeURIComponent(`Utya TON Mine ${name} (${mult}x)`);
 
-      document.getElementById('payModalTitle').innerText = `Оплата буста ${name}`;
-      document.getElementById('payModalSub').innerText =
-        `Подтвердите перевод ${tonPrice} TON. Буст ${mult}x активируется только после подтверждения оплаты.`;
+      document.getElementById('payModalTitle').innerText = `${tr.payModalTitlePrefix} ${name}`;
+      document.getElementById('payModalSub').innerText = tr.payModalSub(tonPrice, mult);
       document.getElementById('payModalAmount').innerText = `${tonPrice} TON`;
       document.getElementById('payModalMult').innerText = `${mult}x`;
       document.getElementById('payTonDeepLink').href =
@@ -1578,7 +1884,7 @@
 
       const statusEl = document.getElementById('payModalStatus');
       statusEl.style.color = '#9ca3af';
-      statusEl.innerText = 'Ожидание оплаты. Без подтверждения перевода буст не включится.';
+      statusEl.innerText = tr.payWaitingStatus;
 
       document.getElementById('boostPayModal').classList.add('open');
     }
@@ -1590,20 +1896,21 @@
 
     async function executeTonBoostPayment() {
       if (!pendingBoostOrder) return;
+      const tr = t();
       const order = { ...pendingBoostOrder };
       const statusEl = document.getElementById('payModalStatus');
       const payBtn = document.getElementById('confirmTonPayBtn');
 
       if (!tonConnectUI) {
         statusEl.style.color = '#f87171';
-        statusEl.innerText = 'TON Connect недоступен. Откройте приложение в Telegram или используйте ссылку выше.';
+        statusEl.innerText = tr.payUnavailableStatus;
         return;
       }
 
       try {
         payBtn.disabled = true;
         statusEl.style.color = '#7dd3fc';
-        statusEl.innerText = 'Подключение кошелька...';
+        statusEl.innerText = tr.payConnectingStatus;
 
         if (!tonConnectUI.account) {
           await tonConnectUI.openModal();
@@ -1611,11 +1918,11 @@
 
         if (!tonConnectUI.account) {
           statusEl.style.color = '#f87171';
-          statusEl.innerText = 'Кошелёк не подключён. Оплата не прошла, буст не активирован.';
+          statusEl.innerText = tr.payNoWalletStatus;
           return;
         }
 
-        statusEl.innerText = `Подтвердите перевод ${order.tonPrice} TON в кошельке...`;
+        statusEl.innerText = tr.payConfirmStatus(order.tonPrice);
 
         await tonConnectUI.sendTransaction({
           validUntil: Math.floor(Date.now() / 1000) + 300,
@@ -1640,31 +1947,32 @@
         updateUI();
 
         statusEl.style.color = '#4ade80';
-        statusEl.innerText = `Оплата подтверждена! Буст ${order.name} (${order.mult}x) активирован.`;
+        statusEl.innerText = tr.paySuccessStatus(order.name, order.mult);
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-        showToast(`Буст ${order.name} (${order.mult}x) активирован!`);
+        showToast(tr.toastBoostActivated(order.name, order.mult));
 
         setTimeout(() => {
           closePaymentPage();
         }, 1200);
       } catch (err) {
         statusEl.style.color = '#f87171';
-        statusEl.innerText = 'Платёж отменён или не прошёл. Буст остался неактивным.';
+        statusEl.innerText = tr.payCancelledStatus;
       } finally {
         payBtn.disabled = false;
       }
     }
 
     function dailyCheckIn() {
+      const tr = t();
       const btn = document.getElementById('checkinBtn');
       if (btn.disabled || state.dailyCheckedIn) return;
       state.balance += 25;
       state.streak += 1;
       state.dailyCheckedIn = true;
       btn.disabled = true;
-      btn.innerText = '✓ CLAIMED';
+      btn.innerText = tr.claimedBtn;
       saveState();
-      showToast('+25 UTYA за ежедневный вход!');
+      showToast(tr.toastCheckin);
       updateUI();
     }
 
@@ -1673,13 +1981,14 @@
     }
 
     function submitWithdraw() {
+      const tr = t();
       const amount = Number(document.getElementById('withdrawInput').value);
       if (amount < 2000) {
-        showToast('Минимальная сумма вывода — 2 000 UTYA');
+        showToast(tr.toastMinWithdraw);
         return;
       }
       if (amount > state.balance) {
-        showToast('Недостаточно UTYA на балансе');
+        showToast(tr.toastNoFunds);
         return;
       }
       state.balance -= amount;
@@ -1694,7 +2003,7 @@
       });
 
       saveState();
-      showToast('Заявка на вывод создана!');
+      showToast(tr.toastWithdrawCreated);
       updateUI();
     }
 
@@ -1710,10 +2019,11 @@
     }
 
     function connectWallet() {
+      const tr = t();
       if (tonConnectUI) {
         state.walletAddress ? tonConnectUI.disconnect() : tonConnectUI.openModal();
       } else {
-        showToast('Откройте приложение внутри Telegram для подключения TON');
+        showToast(tr.toastOpenInTg);
       }
     }
 
@@ -1722,15 +2032,19 @@
       showToast(msg);
     }
 
+    function copyContractAddress() {
+      copyText(TOKEN_CONTRACT_ADDRESS, t().contractCopied);
+    }
+
     function copyRefLink() {
       const uid = user?.id || '123456';
-      copyText(`https://t.me/UtyaTonMineBot?start=${uid}`, 'Реферальная ссылка скопирована!');
+      copyText(`https://t.me/UtyaTonMineBot?start=${uid}`, t().toastRefCopied);
     }
 
     function shareRefLink() {
       const uid = user?.id || '123456';
       const url = `https://t.me/UtyaTonMineBot?start=${uid}`;
-      const text = encodeURIComponent('Майни $UTYA вместе со мной в Telegram! 🦆🔥');
+      const text = encodeURIComponent(t().toastShareText);
       tg.openTelegramLink(`https://t.me/share/url?url=${url}&text=${text}`);
     }
 
@@ -1753,6 +2067,7 @@
       fetchLiveTokenPrice(false);
     }, 60000);
 
+    applyStaticTranslations();
     renderTokenMarket();
     updateUI();
     fetchLiveTokenPrice(false);
