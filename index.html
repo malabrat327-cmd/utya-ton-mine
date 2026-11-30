@@ -1,701 +1,1213 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Utya TON Mine</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
   <style>
     :root {
-      --bg: #06100d;
-      --card: #0c1d17;
-      --card-2: #10261e;
-      --border: #1d3f32;
-      --accent: #18b878;
-      --accent-2: #0098ea;
-      --text: #f3fff9;
-      --muted: #93b5a6;
+      --bg-dark: #070d09;
+      --card-bg: rgba(18, 28, 22, 0.85);
+      --card-border: rgba(52, 211, 153, 0.14);
+      --accent-green: #22c55e;
+      --accent-bright: #4ade80;
+      --accent-gold: #facc15;
+      --text-main: #ffffff;
+      --text-muted: #9ca3af;
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      margin: 0;
-      padding: 16px 14px 96px;
-      background: radial-gradient(circle at top, #102a20 0%, var(--bg) 65%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #153622 0%, #09130d 45%, #050806 100%);
+      color: var(--text-main);
       min-height: 100vh;
+      padding-bottom: 95px;
+      user-select: none;
+      overflow-x: hidden;
     }
 
-    .container {
-      max-width: 460px;
-      margin: 0 auto;
-    }
-
-    .top-banner {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
+    .header {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: rgba(7, 13, 9, 0.8);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .user-info {
+      display: flex;
       align-items: center;
       gap: 10px;
     }
 
-    .balance-box .label {
-      font-size: 12px;
-      color: var(--muted);
+    .avatar-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #14261c;
+      border: 2px solid var(--accent-gold);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
     }
 
-    .balance-box .value {
-      font-size: 20px;
-      font-weight: 800;
-      color: #69f0ae;
-    }
-
-    .active-boost-badge {
-      background: rgba(24, 184, 120, 0.14);
-      border: 1px solid rgba(24, 184, 120, 0.45);
-      color: #9ef0c8;
-      border-radius: 12px;
-      padding: 6px 10px;
-      font-size: 12px;
+    .user-name {
       font-weight: 700;
+      font-size: 15px;
+    }
+
+    .user-handle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .wallet-balance-box {
       text-align: right;
     }
 
-    .claim-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 14px;
+    .wallet-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(14, 116, 144, 0.25);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 20px;
+      cursor: pointer;
+      margin-bottom: 3px;
+    }
+
+    .top-balance {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent-gold);
+    }
+
+    .top-usd {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .container {
+      padding: 14px 16px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .tab-view {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 16px;
       margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .mining-card {
+      background: linear-gradient(180deg, rgba(22, 42, 29, 0.9) 0%, rgba(12, 22, 16, 0.95) 100%);
+      border: 1px solid rgba(250, 204, 21, 0.22);
+      position: relative;
+    }
+
+    .mining-badges {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .badge {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      gap: 4px;
     }
 
-    .claim-info .title {
-      font-size: 14px;
+    .badge-free {
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      color: var(--accent-gold);
+    }
+
+    .badge-boost {
+      background: rgba(250, 204, 21, 0.18);
+      border: 1px solid rgba(250, 204, 21, 0.5);
+      color: #fde047;
+      cursor: pointer;
+    }
+
+    .circle-wrapper {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      margin: 0 auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .progress-ring {
+      transform: rotate(-90deg);
+      width: 210px;
+      height: 210px;
+    }
+
+    .progress-ring__circle-bg {
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 12;
+      fill: rgba(10, 16, 12, 0.65);
+    }
+
+    .progress-ring__circle {
+      stroke: url(#goldGradient);
+      stroke-width: 12;
+      stroke-linecap: round;
+      fill: transparent;
+      stroke-dasharray: 565.48;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.5s linear;
+    }
+
+    .circle-center {
+      position: absolute;
+      text-align: center;
+    }
+
+    .mined-label {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .mined-amount {
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--accent-bright);
+      line-height: 1.1;
+      margin: 4px 0;
+      text-shadow: 0 0 18px rgba(74, 222, 128, 0.35);
+    }
+
+    .mined-ticker {
+      font-size: 13px;
       font-weight: 700;
+      color: #d1d5db;
     }
 
-    .claim-info .sub {
+    .mined-usd {
       font-size: 12px;
-      color: var(--muted);
+      color: var(--text-muted);
       margin-top: 2px;
     }
 
-    .claim-btn {
-      border: none;
-      border-radius: 12px;
-      padding: 10px 14px;
-      background: var(--accent);
-      color: #04150e;
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-      white-space: nowrap;
+    .status-pills {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
     }
 
-    .claim-btn:disabled {
-      opacity: 0.45;
+    .status-pill {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #22c55e 0%, #4ade80 100%);
+      color: #051b0d;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(34, 197, 94, 0.35);
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      background: #1f2937;
+      color: #6b7280;
+      box-shadow: none;
       cursor: not-allowed;
     }
 
-    .boosts-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    .token-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .token-title-wrap {
+      display: flex;
+      align-items: center;
       gap: 10px;
     }
 
-    .boost-card {
-      background: linear-gradient(180deg, var(--card-2) 0%, var(--card) 100%);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 12px 8px;
-      text-align: center;
+    .token-price-row {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .token-price {
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .price-change {
+      background: rgba(239, 68, 68, 0.18);
+      color: #f87171;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .price-change.positive {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 12px;
+      border-radius: 12px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .contract-row {
+      display: flex;
       justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      margin: 18px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
 
-    .boost-card.active {
-      border-color: #69f0ae;
-      box-shadow: 0 0 0 1px rgba(105, 240, 174, 0.35);
-    }
-
-    .medal {
-      font-size: 20px;
-      line-height: 1;
+    .plan-card {
+      background: linear-gradient(180deg, rgba(22, 46, 32, 0.8) 0%, rgba(12, 22, 16, 0.9) 100%);
+      border: 1px solid rgba(52, 211, 153, 0.2);
+      border-radius: 16px;
+      padding: 12px 8px;
+      text-align: center;
     }
 
     .plan-name {
       font-size: 11px;
-      letter-spacing: 0.06em;
-      color: var(--muted);
       font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 6px;
     }
 
-    .multiplier {
-      font-size: 24px;
-      font-weight: 900;
-      color: #45e39c;
-      line-height: 1.1;
-    }
-
-    .hash-label {
-      font-size: 10px;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-    }
-
-    .buy-btn {
-      width: 100%;
-      border: 1px solid #2b6650;
-      border-radius: 12px;
-      padding: 9px 6px;
-      background: #123126;
-      color: #ffffff;
+    .plan-mult {
+      font-size: 22px;
       font-weight: 800;
-      font-size: 13px;
+      color: var(--accent-bright);
+      margin: 2px 0;
+    }
+
+    .plan-sub {
+      font-size: 9px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .plan-price-btn {
+      width: 100%;
+      background: rgba(14, 116, 144, 0.35);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 6px 0;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .plan-details {
+      font-size: 10px;
+      color: #d1d5db;
+      text-align: left;
+      line-height: 1.5;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 6px;
+    }
+
+    .plan-roi {
+      margin-top: 8px;
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px;
+      border-radius: 6px;
+    }
+
+    .task-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 12px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+
+    .task-reward {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-bright);
+      margin-top: 2px;
+    }
+
+    .btn-small {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent-green);
+      color: #051b0d;
+    }
+
+    .btn-small.done {
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      cursor: default;
+    }
+
+    .btn-small.locked {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .invite-hero {
+      text-align: center;
+      background: linear-gradient(180deg, rgba(22, 56, 36, 0.85) 0%, rgba(12, 24, 17, 0.9) 100%);
+    }
+
+    .invite-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-secondary {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
       cursor: pointer;
     }
 
-    .buy-btn:hover {
-      background: #184233;
+    .milestone-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      margin-top: 8px;
+      overflow: hidden;
     }
 
-    .stats-list {
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.45;
-      text-align: left;
-      padding: 0 2px;
+    .milestone-fill {
+      height: 100%;
+      background: var(--accent-bright);
+      border-radius: 6px;
     }
 
-    .stats-list strong {
-      color: var(--text);
+    .input-group {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0 8px;
     }
 
-    .bonus-pill {
-      background: #112920;
-      border: 1px solid #1f4738;
-      color: #55e6a5;
-      border-radius: 10px;
-      padding: 6px 4px;
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .tab-panel {
-      display: none;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
-
-    .info-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      font-size: 14px;
-      line-height: 1.5;
+    .withdraw-input {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      outline: none;
     }
 
     .bottom-nav {
       position: fixed;
-      left: 50%;
       bottom: 12px;
-      transform: translateX(-50%);
-      width: calc(100% - 24px);
-      max-width: 440px;
-      background: rgba(11, 26, 20, 0.95);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 6px;
+      left: 16px;
+      right: 16px;
+      max-width: 448px;
+      margin: 0 auto;
+      background: rgba(14, 24, 18, 0.94);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 26px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
+      padding: 6px;
       z-index: 100;
-      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
     }
 
-    .nav-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      border-radius: 15px;
-      padding: 8px 4px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+    .nav-item {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .nav-btn.active {
-      background: #17382b;
-      color: var(--text);
-      font-weight: 700;
-    }
-
-    /* Модальное окно оплаты */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.82);
-      z-index: 9999;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 8px 4px;
+      border-radius: 20px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
     }
 
-    .modal-backdrop.open {
-      display: flex;
+    .nav-item.active {
+      background: rgba(34, 197, 94, 0.18);
+      color: var(--accent-bright);
+      border: 1px solid rgba(74, 222, 128, 0.3);
     }
 
-    .modal-card {
-      background: #0f221b;
-      color: #ffffff;
-      border: 1px solid #295745;
-      border-radius: 18px;
-      max-width: 390px;
-      width: 100%;
-      padding: 20px;
-    }
-
-    .modal-card h3 {
-      margin: 0 0 8px;
+    .nav-icon {
       font-size: 18px;
+      margin-bottom: 3px;
     }
 
-    .modal-card p {
-      margin: 0 0 12px;
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-
-    .addr-box {
-      background: #081410;
-      border: 1px solid #1d3f32;
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 12px;
-      word-break: break-all;
-      margin-bottom: 14px;
-    }
-
-    .addr-box strong {
-      display: block;
-      margin-top: 4px;
-      color: #69f0ae;
-      font-size: 12px;
-    }
-
-    .modal-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .btn-ton {
-      padding: 12px;
-      border: none;
-      border-radius: 12px;
-      background: var(--accent-2);
+    .toast {
+      position: fixed;
+      top: 75px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #14532d;
+      border: 1px solid #4ade80;
       color: #fff;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
     }
 
-    .btn-link {
-      text-align: center;
-      padding: 10px;
-      border-radius: 12px;
-      background: #17362a;
-      color: #9ef0c8;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .btn-cancel {
-      padding: 9px;
-      border: 1px solid #2b4c3f;
-      border-radius: 12px;
-      background: transparent;
-      color: #c8ded4;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .pay-status {
-      margin-top: 12px;
-      font-size: 13px;
-      min-height: 18px;
-      line-height: 1.4;
+    .toast.show {
+      opacity: 1;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="top-banner">
-      <div class="balance-box">
-        <div class="label">Баланс $UTYA</div>
-        <div class="value" id="utya-balance">0</div>
+
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#facc15" />
+        <stop offset="50%" stop-color="#f59e0b" />
+        <stop offset="100%" stop-color="#ea580c" />
+      </linearGradient>
+      <symbol id="utya-duck" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="30" fill="#172a1e"/>
+        <ellipse cx="33" cy="43" rx="14" ry="11" fill="#facc15"/>
+        <ellipse cx="18" cy="37" rx="6" ry="3.5" transform="rotate(-35 18 37)" fill="#fde047"/>
+        <circle cx="32" cy="24" r="11" fill="#facc15"/>
+        <circle cx="28" cy="22" r="1.8" fill="#111827"/>
+        <circle cx="36" cy="22" r="1.8" fill="#111827"/>
+        <ellipse cx="32" cy="27" rx="5.5" ry="2.8" fill="#ea580c"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="toast" id="toast">Уведомление</div>
+
+  <header class="header">
+    <div class="user-info">
+      <div class="avatar-box">
+        <svg width="38" height="38"><use href="#utya-duck"/></svg>
       </div>
-      <div class="active-boost-badge" id="active-boost-badge">
-        Буст: не активен (1x)
+      <div>
+        <div class="user-name" id="tgName">Crypto</div>
+        <div class="user-handle" id="tgHandle">@username</div>
       </div>
     </div>
 
-    <div id="tab-home" class="tab-panel active">
-      <div class="claim-card">
-        <div class="claim-info">
-          <div class="title">Клейм каждые 3 часа</div>
-          <div class="sub" id="claim-reward-label">Награда за клейм: 10 $UTYA</div>
-        </div>
-        <button class="claim-btn" id="claim-btn" type="button">Забрать</button>
+    <div class="wallet-balance-box">
+      <div class="wallet-pill" id="headerWalletBtn" onclick="connectWallet()">
+        <span>💳</span> <span id="walletShort">Connect TON</span>
       </div>
+      <div class="top-balance"><span id="headerBalance">580</span> UTYA</div>
+      <div class="top-usd">≈ $<span id="headerUsd">13.40</span></div>
+    </div>
+  </header>
 
-      <div class="boosts-grid">
-        <!-- SPARK -->
-        <div class="boost-card" id="card-spark">
-          <div class="medal">🥉</div>
-          <div class="plan-name">SPARK</div>
-          <div class="multiplier">3x</div>
-          <div class="hash-label">HASH POWER</div>
-          <button class="buy-btn" type="button" onclick="openBoostCheckout('spark')">3 TON</button>
-          <div class="stats-list">
-            Per claim: <strong>30</strong><br />
-            Daily (8x): <strong>240</strong><br />
-            7 days: <strong>1 680</strong>
+  <main class="container">
+
+    <section id="tab-home" class="tab-view active">
+      <div class="card mining-card">
+        <div class="mining-badges">
+          <div class="badge badge-free" id="currentPlanBadge">⚡ FREE 1X</div>
+          <div class="badge badge-boost" onclick="scrollToBoosts()">⚡ BOOST ×120</div>
+        </div>
+
+        <div class="circle-wrapper">
+          <svg class="progress-ring">
+            <circle class="progress-ring__circle-bg" r="90" cx="105" cy="105"/>
+            <circle class="progress-ring__circle" id="progressRing" r="90" cx="105" cy="105"/>
+          </svg>
+          <div class="circle-center">
+            <div class="mined-label">MINED</div>
+            <div class="mined-amount" id="minedAmount">10</div>
+            <div class="mined-ticker">UTYA</div>
+            <div class="mined-usd">≈ $<span id="minedUsd">0.23</span></div>
           </div>
-          <div class="bonus-pill">+200%</div>
         </div>
 
-        <!-- BLAZE -->
-        <div class="boost-card" id="card-blaze">
-          <div class="medal">🥈</div>
-          <div class="plan-name">BLAZE</div>
-          <div class="multiplier">8x</div>
-          <div class="hash-label">HASH POWER</div>
-          <button class="buy-btn" type="button" onclick="openBoostCheckout('blaze')">6 TON</button>
-          <div class="stats-list">
-            Per claim: <strong>80</strong><br />
-            Daily (8x): <strong>640</strong><br />
-            7 days: <strong>4 480</strong>
+        <div class="status-pills">
+          <div class="status-pill" style="color: #4ade80;">⚡ <span id="multiplierText">1x</span></div>
+          <div class="status-pill" id="timerPill">🕒 <span id="timerText">READY</span></div>
+        </div>
+
+        <button class="btn-primary" id="claimBtn" onclick="claimTokens()">
+          🔥 CLAIM <span id="claimBtnAmount">10</span> UTYA
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="token-header">
+          <div class="token-title-wrap">
+            <div class="avatar-box" style="width: 38px; height: 38px;">
+              <svg width="34" height="34"><use href="#utya-duck"/></svg>
+            </div>
+            <div>
+              <div style="font-weight: 800; font-size: 16px;">Utya</div>
+              <div style="font-size: 12px; color: var(--text-muted);">$UTYA</div>
+            </div>
           </div>
-          <div class="bonus-pill">+700%</div>
+          <button class="btn-small" style="background: rgba(255,255,255,0.08); color: #fff;" onclick="refreshMarket()">🔄</button>
         </div>
 
-        <!-- INFERNO -->
-        <div class="boost-card" id="card-inferno">
-          <div class="medal">🥇</div>
-          <div class="plan-name">INFERNO</div>
-          <div class="multiplier">20x</div>
-          <div class="hash-label">HASH POWER</div>
-          <button class="buy-btn" type="button" onclick="openBoostCheckout('inferno')">15 TON</button>
-          <div class="stats-list">
-            Per claim: <strong>200</strong><br />
-            Daily (8x): <strong>1 600</strong><br />
-            7 days: <strong>11 200</strong>
+        <div class="token-price-row">
+          <div class="token-price">$0.0231</div>
+          <div class="price-change positive">+4.82%</div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">MARKET CAP</div>
+            <div class="stat-val">$1.16M</div>
           </div>
-          <div class="bonus-pill">+1900%</div>
+          <div class="stat-box">
+            <div class="stat-label">FDV</div>
+            <div class="stat-val">$1.16M</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">LIQUIDITY</div>
+            <div class="stat-val">$54.2K</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">VOL 24H</div>
+            <div class="stat-val">$5.2K</div>
+          </div>
+        </div>
+
+        <div class="contract-row">
+          <span>📄 EQAtwo...83-X1P</span>
+          <button class="btn-small" style="padding: 5px 10px;" onclick="copyText('EQAtwoUtyaTokenContractAddress83X1P', 'Адрес контракта скопирован')">📋</button>
         </div>
       </div>
-    </div>
 
-    <div id="tab-earn" class="tab-panel">
-      <div class="info-box">
-        <strong>Задания и клейм</strong><br />
-        Забирайте награду каждые 3 часа. Активный буст (SPARK, BLAZE или INFERNO) увеличивает награду за клейм сразу после подтверждения оплаты в TON.
+      <div id="boostsSection">
+        <div class="section-title">🚀 BOOST YOUR MINING</div>
+        <div class="card" style="padding: 12px; font-size: 12px; color: #93c5fd; border-color: rgba(56, 189, 248, 0.25);">
+          🕒 <b>7-day plans</b> — увеличивают хешрейт и награду за каждый клейм
+        </div>
+
+        <div class="plans-grid">
+          <div class="plan-card">
+            <div>🥉</div>
+            <div class="plan-name">SPARK</div>
+            <div class="plan-mult">3x</div>
+            <div class="plan-sub">HASH POWER</div>
+            <button class="plan-price-btn" onclick="buyPlan('SPARK', 3, 3)">3 TON</button>
+            <div class="plan-details">
+              Per claim: <b>30</b><br>
+              Daily (8×): <b>240</b><br>
+              7 days: <b>1 680</b>
+            </div>
+            <div class="plan-roi">+200%</div>
+          </div>
+
+          <div class="plan-card">
+            <div>🥈</div>
+            <div class="plan-name">BLAZE</div>
+            <div class="plan-mult">8x</div>
+            <div class="plan-sub">HASH POWER</div>
+            <button class="plan-price-btn" onclick="buyPlan('BLAZE', 8, 6)">6 TON</button>
+            <div class="plan-details">
+              Per claim: <b>80</b><br>
+              Daily (8×): <b>640</b><br>
+              7 days: <b>4 480</b>
+            </div>
+            <div class="plan-roi">+700%</div>
+          </div>
+
+          <div class="plan-card">
+            <div>🥇</div>
+            <div class="plan-name">INFERNO</div>
+            <div class="plan-mult">20x</div>
+            <div class="plan-sub">HASH POWER</div>
+            <button class="plan-price-btn" onclick="buyPlan('INFERNO', 20, 15)">15 TON</button>
+            <div class="plan-details">
+              Per claim: <b>200</b><br>
+              Daily (8×): <b>1 600</b><br>
+              7 days: <b>11 200</b>
+            </div>
+            <div class="plan-roi">+1900%</div>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <div id="tab-invite" class="tab-panel">
-      <div class="info-box">
-        <strong>Реферальная программа</strong><br />
-        Приглашайте друзей через бота <code>@UtyaTonMineBot</code> и получайте бонусы за их активность.
+    <section id="tab-earn" class="tab-view">
+      <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <div style="font-weight: 800; font-size: 16px;">Daily Check-in</div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 3px;" id="streakText">6 day streak</div>
+        </div>
+        <button class="btn-primary" style="width: auto; padding: 10px 18px; font-size: 13px;" id="checkinBtn" onclick="dailyCheckIn()">
+          CHECK IN (+25)
+        </button>
       </div>
-    </div>
 
-    <div id="tab-wallet" class="tab-panel">
-      <div class="info-box">
-        <strong>TON Кошелёк</strong><br />
-        Адрес для оплаты бустов: <code>UQCt4lue_6eXuVPQyOcrxWNQK-WMN_aFN-zk1uN4Af_V2LJX</code><br /><br />
-        <div id="tonconnect-button-slot"></div>
+      <div class="card">
+        <div class="section-title" style="margin-top: 0;">📋 Daily Tasks</div>
+
+        <div class="task-row">
+          <div>
+            <div style="font-weight: 700; font-size: 14px;">Join Utya Telegram Channel</div>
+            <div class="task-reward">+50 UTYA</div>
+          </div>
+          <button class="btn-small" id="task1Btn" onclick="completeTask('task1Btn', 50)">GO</button>
+        </div>
+
+        <div class="task-row" style="margin-bottom: 0;">
+          <div>
+            <div style="font-weight: 700; font-size: 14px;">Join Community Chat</div>
+            <div class="task-reward">+55 UTYA</div>
+          </div>
+          <button class="btn-small" id="task2Btn" onclick="completeTask('task2Btn', 55)">GO</button>
+        </div>
       </div>
-    </div>
-  </div>
 
-  <!-- Нижнее меню -->
+      <div class="card">
+        <div class="section-title" style="margin-top: 0;">🚀 Boost Rewards</div>
+
+        <div class="task-row">
+          <div>
+            <div style="font-weight: 700; font-size: 14px;">Upgrade to SPARK (3x)</div>
+            <div class="task-reward">+100 UTYA</div>
+          </div>
+          <button class="btn-small locked" id="rewardSpark">🔒 LOCKED</button>
+        </div>
+
+        <div class="task-row">
+          <div>
+            <div style="font-weight: 700; font-size: 14px;">Upgrade to BLAZE (8x)</div>
+            <div class="task-reward">+200 UTYA</div>
+          </div>
+          <button class="btn-small locked" id="rewardBlaze">🔒 LOCKED</button>
+        </div>
+
+        <div class="task-row" style="margin-bottom: 0;">
+          <div>
+            <div style="font-weight: 700; font-size: 14px;">Upgrade to INFERNO (20x)</div>
+            <div class="task-reward">+500 UTYA</div>
+          </div>
+          <button class="btn-small locked" id="rewardInferno">🔒 LOCKED</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-invite" class="tab-view">
+      <div class="card invite-hero">
+        <div style="font-size: 22px; font-weight: 800; margin-bottom: 6px;">Invite Friends,<br>Share the Duck 🦆</div>
+        <div style="font-size: 13px; color: #d1d5db; margin-bottom: 12px;">Earn <b>75 UTYA</b> per active referral</div>
+
+        <div style="background: rgba(0,0,0,0.28); padding: 12px; border-radius: 12px; font-size: 12px; text-align: left; color: #9ca3af; line-height: 1.5;">
+          ℹ️ Реферал засчитывается после того, как друг:<br>
+          ① Подпишется на канал Utya<br>
+          ② Сделает первый клейм майнинга
+        </div>
+
+        <div class="invite-buttons">
+          <button class="btn-primary" style="padding: 12px; font-size: 13px;" onclick="copyRefLink()">📋 Copy Link</button>
+          <button class="btn-secondary" style="padding: 12px; font-size: 13px;" onclick="shareRefLink()">↪️ Share</button>
+        </div>
+      </div>
+
+      <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <div style="font-size: 11px; color: var(--text-muted);">EARNED FROM REFERRALS</div>
+          <div style="font-size: 24px; font-weight: 800; color: var(--accent-bright); margin-top: 2px;">2 175 <span style="font-size: 13px; color: #fff;">UTYA</span></div>
+        </div>
+        <div style="font-size: 28px;">🪙</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="card" style="text-align: center; margin-bottom: 0;">
+          <div style="font-size: 28px; font-weight: 800; color: var(--accent-bright);">29</div>
+          <div style="font-size: 11px; color: var(--text-muted);">ACTIVE</div>
+        </div>
+        <div class="card" style="text-align: center; margin-bottom: 0;">
+          <div style="font-size: 28px; font-weight: 800; color: #9ca3af;">0</div>
+          <div style="font-size: 11px; color: var(--text-muted);">INACTIVE</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 14px;">
+        <div class="section-title" style="margin-top: 0;">🏆 Milestones</div>
+
+        <div style="margin-bottom: 12px;">
+          <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;">
+            <span>50 Referrals (29/50)</span>
+            <span style="color: var(--accent-bright);">+1000 UTYA</span>
+          </div>
+          <div class="milestone-bar"><div class="milestone-fill" style="width: 58%;"></div></div>
+        </div>
+
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;">
+            <span>100 Referrals (29/100)</span>
+            <span style="color: var(--accent-bright);">+2500 UTYA</span>
+          </div>
+          <div class="milestone-bar"><div class="milestone-fill" style="width: 29%;"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-wallet" class="tab-view">
+      <div class="card">
+        <div class="user-info" style="margin-bottom: 14px;">
+          <div class="avatar-box">
+            <svg width="38" height="38"><use href="#utya-duck"/></svg>
+          </div>
+          <div>
+            <div class="user-name" id="walletUserName">Crypto</div>
+            <div class="user-handle" id="walletUserHandle">@username</div>
+          </div>
+        </div>
+
+        <div class="stats-grid" style="margin-bottom: 0;">
+          <div class="stat-box">
+            <div class="stat-label">TOTAL WITHDRAWN</div>
+            <div class="stat-val" id="totalWithdrawn">0 UTYA</div>
+          </div>
+          <div class="stat-box" style="border: 1px solid rgba(74, 222, 128, 0.25);">
+            <div class="stat-label">AVAILABLE TO WITHDRAW</div>
+            <div class="stat-val" style="color: var(--accent-bright);"><span id="walletAvailable">580</span> UTYA</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top: 0;">💸 Withdraw</div>
+
+        <div class="input-group">
+          <input type="number" class="withdraw-input" id="withdrawInput" placeholder="0" min="2000">
+          <button class="btn-small" style="padding: 0 18px; font-size: 13px;" onclick="setMaxWithdraw()">MAX</button>
+        </div>
+
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">Minimum: 2 000 UTYA</div>
+
+        <div class="contract-row" style="margin-bottom: 14px;">
+          <span id="walletAddressFull">Кошелек не подключен</span>
+          <button class="btn-small" style="background: rgba(56, 189, 248, 0.2); color: #7dd3fc;" id="walletActionBtn" onclick="connectWallet()">Connect</button>
+        </div>
+
+        <button class="btn-primary" onclick="submitWithdraw()">🔒 WITHDRAW</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top: 0;">🕒 Withdrawal History</div>
+        <div id="withdrawHistoryList">
+          <div class="task-row" style="margin-bottom: 0;">
+            <div>
+              <div style="font-weight: 800; font-size: 15px;">2 050 UTYA</div>
+              <div style="font-size: 11px; color: var(--text-muted);">30.11.2026</div>
+            </div>
+            <span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; padding: 4px 10px; border-radius: 10px; font-size: 11px; font-weight: 700;">PENDING</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="tab-home" type="button">🏠<span>Home</span></button>
-    <button class="nav-btn" data-tab="tab-earn" type="button">🎁<span>Earn</span></button>
-    <button class="nav-btn" data-tab="tab-invite" type="button">👥<span>Invite</span></button>
-    <button class="nav-btn" data-tab="tab-wallet" type="button">💳<span>Wallet</span></button>
+    <div class="nav-item active" onclick="switchTab('home', this)">
+      <div class="nav-icon">🏠</div>
+      <div>Home</div>
+    </div>
+    <div class="nav-item" onclick="switchTab('earn', this)">
+      <div class="nav-icon">🎁</div>
+      <div>Earn</div>
+    </div>
+    <div class="nav-item" onclick="switchTab('invite', this)">
+      <div class="nav-icon">👥</div>
+      <div>Invite</div>
+    </div>
+    <div class="nav-item" onclick="switchTab('wallet', this)">
+      <div class="nav-icon">💳</div>
+      <div>Wallet</div>
+    </div>
   </nav>
 
-  <!-- Страница/окно оплаты буста -->
-  <div class="modal-backdrop" id="boost-pay-modal" role="dialog" aria-modal="true" aria-labelledby="pay-title">
-    <div class="modal-card">
-      <h3 id="pay-title">Покупка буста</h3>
-      <p id="pay-desc">Буст активируется только после подтверждения перевода TON.</p>
-      <div class="addr-box">
-        Адрес получателя TON:
-        <strong id="pay-address">UQCt4lue_6eXuVPQyOcrxWNQK-WMN_aFN-zk1uN4Af_V2LJX</strong>
-      </div>
-      <div class="modal-actions">
-        <button class="btn-ton" id="pay-tonconnect-btn" type="button">Оплатить через TON Connect</button>
-        <a class="btn-link" id="pay-deeplink-btn" href="#">Открыть перевод в TON-кошельке</a>
-        <button class="btn-cancel" id="pay-close-btn" type="button">Отмена</button>
-      </div>
-      <div class="pay-status" id="pay-status"></div>
-    </div>
-  </div>
-
   <script>
-    if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
-    }
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
 
-    const MERCHANT_TON_ADDRESS = 'UQCt4lue_6eXuVPQyOcrxWNQK-WMN_aFN-zk1uN4Af_V2LJX';
-    const MANIFEST_URL = 'https://malabrat327-cmd.github.io/utya-ton-mine/tonconnect-manifest.json';
+    const TOKEN_PRICE = 0.0231;
+    const BASE_REWARD = 10;
+    const CYCLE_SECONDS = 3 * 60 * 60;
 
-    const BOOST_PLANS = {
-      spark: {
-        id: 'spark',
-        name: 'SPARK',
-        ton: 3,
-        multiplier: 3,
-        perClaim: 30,
-        bonusText: '+200%'
-      },
-      blaze: {
-        id: 'blaze',
-        name: 'BLAZE',
-        ton: 6,
-        multiplier: 8,
-        perClaim: 80,
-        bonusText: '+700%'
-      },
-      inferno: {
-        id: 'inferno',
-        name: 'INFERNO',
-        ton: 15,
-        multiplier: 20,
-        perClaim: 200,
-        bonusText: '+1900%'
-      }
+    let state = {
+      balance: 580,
+      multiplier: 1,
+      planName: 'FREE 1X',
+      readyToClaim: true,
+      secondsLeft: 0,
+      walletAddress: null,
+      streak: 6,
+      withdrawn: 0
     };
 
-    const STORAGE_KEYS = {
-      balance: 'utya_balance_v1',
-      boost: 'utya_active_boost_v1',
-      lastClaim: 'utya_last_claim_v1'
-    };
-
-    const tonConnectUI = new TONConnectUI.TonConnectUI({
-      manifestUrl: MANIFEST_URL,
-      buttonRootId: 'tonconnect-button-slot'
-    });
-
-    let selectedPlan = null;
-
-    function getBalance() {
-      return Number(localStorage.getItem(STORAGE_KEYS.balance) || '0');
+    const user = tg.initDataUnsafe?.user;
+    if (user) {
+      document.getElementById('tgName').innerText = user.first_name;
+      document.getElementById('walletUserName').innerText = user.first_name;
+      const handle = user.username ? `@${user.username}` : `ID: ${user.id}`;
+      document.getElementById('tgHandle').innerText = handle;
+      document.getElementById('walletUserHandle').innerText = handle;
     }
 
-    function setBalance(val) {
-      const safe = Math.max(0, Math.floor(val));
-      localStorage.setItem(STORAGE_KEYS.balance, String(safe));
-      document.getElementById('utya-balance').textContent = safe.toLocaleString('ru-RU');
-    }
-
-    function getActiveBoost() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.boost) || 'null');
-      } catch (_) {
-        return null;
-      }
-    }
-
-    function renderBoostState() {
-      const boost = getActiveBoost();
-      const badge = document.getElementById('active-boost-badge');
-      const claimLabel = document.getElementById('claim-reward-label');
-
-      document.querySelectorAll('.boost-card').forEach((el) => el.classList.remove('active'));
-
-      if (boost && BOOST_PLANS[boost.id]) {
-        const plan = BOOST_PLANS[boost.id];
-        badge.textContent = `Буст: ${plan.name} (${plan.multiplier}x)`;
-        claimLabel.textContent = `Награда за клейм: ${plan.perClaim} $UTYA`;
-        window.currentHashMultiplier = plan.multiplier;
-        window.currentClaimReward = plan.perClaim;
-        const activeCard = document.getElementById(`card-${plan.id}`);
-        if (activeCard) activeCard.classList.add('active');
-      } else {
-        badge.textContent = 'Буст: не активен (1x)';
-        claimLabel.textContent = 'Награда за клейм: 10 $UTYA';
-        window.currentHashMultiplier = 1;
-        window.currentClaimReward = 10;
-      }
-    }
-
-    function activateBoostAfterConfirmedPayment(plan, txResult) {
-      const record = {
-        id: plan.id,
-        name: plan.name,
-        multiplier: plan.multiplier,
-        perClaim: plan.perClaim,
-        paidTon: plan.ton,
-        recipient: MERCHANT_TON_ADDRESS,
-        txBoc: txResult && txResult.boc ? txResult.boc : null,
-        activatedAt: Date.now()
-      };
-      localStorage.setItem(STORAGE_KEYS.boost, JSON.stringify(record));
-      renderBoostState();
-    }
-
-    function openBoostCheckout(planKey) {
-      const plan = BOOST_PLANS[planKey];
-      if (!plan) return;
-      selectedPlan = plan;
-
-      const nanoAmount = String(Math.round(plan.ton * 1e9));
-      const comment = encodeURIComponent(`Utya TON Mine ${plan.name} (${plan.ton} TON)`);
-
-      document.getElementById('pay-title').textContent = `Оплата буста ${plan.name} — ${plan.ton} TON`;
-      document.getElementById('pay-desc').textContent =
-        `Множитель ${plan.multiplier}x (${plan.bonusText}, клейм ${plan.perClaim} $UTYA) включится только после подтверждения перевода ${plan.ton} TON на адрес получателя.`;
-      document.getElementById('pay-address').textContent = MERCHANT_TON_ADDRESS;
-      document.getElementById('pay-deeplink-btn').href =
-        `ton://transfer/${MERCHANT_TON_ADDRESS}?amount=${nanoAmount}&text=${comment}`;
-
-      const statusEl = document.getElementById('pay-status');
-      statusEl.style.color = '#93b5a6';
-      statusEl.textContent = 'Выберите способ оплаты. До подтверждения транзакции буст не работает.';
-
-      document.getElementById('boost-pay-modal').classList.add('open');
-    }
-
-    function closeBoostCheckout() {
-      document.getElementById('boost-pay-modal').classList.remove('open');
-      selectedPlan = null;
-    }
-
-    document.getElementById('pay-close-btn').addEventListener('click', closeBoostCheckout);
-
-    document.getElementById('pay-tonconnect-btn').addEventListener('click', async () => {
-      if (!selectedPlan) return;
-      const planToBuy = selectedPlan;
-      const statusEl = document.getElementById('pay-status');
-
-      statusEl.style.color = '#9ef0c8';
-      statusEl.textContent = 'Проверка подключения кошелька...';
-
-      try {
-        if (!tonConnectUI.account) {
-          await tonConnectUI.openModal();
-        }
-        if (!tonConnectUI.account) {
-          statusEl.style.color = '#ff8a80';
-          statusEl.textContent = 'Кошелёк не подключён. Оплата отменена, буст не активирован.';
-          return;
-        }
-
-        statusEl.textContent = `Подтвердите перевод ${planToBuy.ton} TON в кошельке...`;
-
-        const txResult = await tonConnectUI.sendTransaction({
-          validUntil: Math.floor(Date.now() / 1000) + 300,
-          messages: [
-            {
-              address: MERCHANT_TON_ADDRESS,
-              amount: String(Math.round(planToBuy.ton * 1e9))
-            }
-          ]
-        });
-
-        // Активация происходит только после успешного возврата подтверждённой транзакции
-        activateBoostAfterConfirmedPayment(planToBuy, txResult);
-
-        statusEl.style.color = '#69f0ae';
-        statusEl.textContent = `Платёж отправлен! Буст ${planToBuy.name} (${planToBuy.multiplier}x) активирован.`;
-
-        setTimeout(() => {
-          closeBoostCheckout();
-        }, 1200);
-      } catch (err) {
-        statusEl.style.color = '#ff8a80';
-        statusEl.textContent = 'Транзакция не подтверждена или отклонена. Буст остаётся неактивным.';
-      }
-    });
-
-    // Клейм раз в 3 часа с учётом активного буста
-    const CLAIM_COOLDOWN_MS = 3 * 60 * 60 * 1000;
-
-    function updateClaimButton() {
-      const btn = document.getElementById('claim-btn');
-      const lastClaim = Number(localStorage.getItem(STORAGE_KEYS.lastClaim) || '0');
-      const remaining = CLAIM_COOLDOWN_MS - (Date.now() - lastClaim);
-
-      if (remaining <= 0) {
-        btn.disabled = false;
-        btn.textContent = 'Забрать';
-      } else {
-        btn.disabled = true;
-        const mins = Math.ceil(remaining / 60000);
-        const h = Math.floor(mins / 60);
-        const m = mins % 60;
-        btn.textContent = `${h}ч ${m}м`;
-      }
-    }
-
-    document.getElementById('claim-btn').addEventListener('click', () => {
-      const lastClaim = Number(localStorage.getItem(STORAGE_KEYS.lastClaim) || '0');
-      if (Date.now() - lastClaim < CLAIM_COOLDOWN_MS) return;
-
-      const reward = window.currentClaimReward || 10;
-      setBalance(getBalance() + reward);
-      localStorage.setItem(STORAGE_KEYS.lastClaim, String(Date.now()));
-      updateClaimButton();
-    });
-
-    // Переключение вкладок нижнего меню
-    document.querySelectorAll('.nav-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
-        btn.classList.add('active');
-        const target = document.getElementById(btn.dataset.tab);
-        if (target) target.classList.add('active');
+    let tonConnectUI = null;
+    try {
+      tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+        manifestUrl: 'https://malabrat327-cmd.github.io/utya-ton-mine/tonconnect-manifest.json'
       });
-    });
+      tonConnectUI.onStatusChange(wallet => {
+        if (wallet) {
+          const raw = wallet.account.address;
+          state.walletAddress = raw;
+          const shortAddr = raw.slice(0, 4) + '...' + raw.slice(-4);
+          document.getElementById('walletShort').innerText = shortAddr;
+          document.getElementById('walletAddressFull').innerText = shortAddr;
+          document.getElementById('walletActionBtn').innerText = 'Disconnect';
+        } else {
+          state.walletAddress = null;
+          document.getElementById('walletShort').innerText = 'Connect TON';
+          document.getElementById('walletAddressFull').innerText = 'Кошелек не подключен';
+          document.getElementById('walletActionBtn').innerText = 'Connect';
+        }
+      });
+    } catch (e) {
+      console.log('TON Connect init skipped in preview');
+    }
 
-    setBalance(getBalance());
-    renderBoostState();
-    updateClaimButton();
-    setInterval(updateClaimButton, 30000);
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function updateUI() {
+      const claimReward = BASE_REWARD * state.multiplier;
+      document.getElementById('headerBalance').innerText = state.balance.toLocaleString('ru-RU');
+      document.getElementById('headerUsd').innerText = (state.balance * TOKEN_PRICE).toFixed(2);
+      document.getElementById('walletAvailable').innerText = state.balance.toLocaleString('ru-RU');
+      document.getElementById('totalWithdrawn').innerText = `${state.withdrawn.toLocaleString('ru-RU')} UTYA`;
+
+      document.getElementById('currentPlanBadge').innerText = `⚡ ${state.planName}`;
+      document.getElementById('multiplierText').innerText = `${state.multiplier}x`;
+      document.getElementById('claimBtnAmount').innerText = claimReward;
+
+      const ring = document.getElementById('progressRing');
+      const circumference = 565.48;
+
+      if (state.readyToClaim) {
+        document.getElementById('minedAmount').innerText = claimReward;
+        document.getElementById('minedUsd').innerText = (claimReward * TOKEN_PRICE).toFixed(2);
+        document.getElementById('timerText').innerText = 'READY';
+        document.getElementById('claimBtn').disabled = false;
+        ring.style.strokeDashoffset = 0;
+      } else {
+        const progress = 1 - (state.secondsLeft / CYCLE_SECONDS);
+        const currentMined = (claimReward * progress).toFixed(2);
+        document.getElementById('minedAmount').innerText = currentMined;
+        document.getElementById('minedUsd').innerText = (currentMined * TOKEN_PRICE).toFixed(2);
+        document.getElementById('timerText').innerText = formatTime(state.secondsLeft);
+        document.getElementById('claimBtn').disabled = true;
+        ring.style.strokeDashoffset = circumference * (1 - progress);
+      }
+    }
+
+    function formatTime(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function claimTokens() {
+      if (!state.readyToClaim) return;
+      const reward = BASE_REWARD * state.multiplier;
+      state.balance += reward;
+      state.readyToClaim = false;
+      state.secondsLeft = CYCLE_SECONDS;
+
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      showToast(`+${reward} UTYA зачислено на баланс!`);
+      updateUI();
+    }
+
+    async function buyPlan(name, mult, tonPrice) {
+      if (!state.walletAddress && tonConnectUI) {
+        await tonConnectUI.openModal();
+        return;
+      }
+
+      state.multiplier = mult;
+      state.planName = `${name} ${mult}X`;
+      if (name === 'SPARK') unlockBoostReward('rewardSpark', 100);
+      if (name === 'BLAZE') unlockBoostReward('rewardBlaze', 200);
+      if (name === 'INFERNO') unlockBoostReward('rewardInferno', 500);
+
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      showToast(`Тариф ${name} (${mult}x) активирован на 7 дней!`);
+      updateUI();
+    }
+
+    function unlockBoostReward(btnId, bonus) {
+      const btn = document.getElementById(btnId);
+      if (btn && btn.classList.contains('locked')) {
+        btn.classList.remove('locked');
+        btn.innerText = `CLAIM +${bonus}`;
+        btn.onclick = () => {
+          state.balance += bonus;
+          btn.classList.add('done');
+          btn.innerText = '✓ DONE';
+          btn.onclick = null;
+          showToast(`+${bonus} UTYA бонус за апгрейд!`);
+          updateUI();
+        };
+      }
+    }
+
+    function dailyCheckIn() {
+      const btn = document.getElementById('checkinBtn');
+      if (btn.disabled) return;
+      state.balance += 25;
+      state.streak += 1;
+      document.getElementById('streakText').innerText = `${state.streak} day streak`;
+      btn.disabled = true;
+      btn.innerText = '✓ CLAIMED';
+      showToast('+25 UTYA за ежедневный вход!');
+      updateUI();
+    }
+
+    function completeTask(btnId, reward) {
+      const btn = document.getElementById(btnId);
+      if (btn.classList.contains('done')) return;
+      state.balance += reward;
+      btn.classList.add('done');
+      btn.innerText = '✓ DONE';
+      showToast(`Задание выполнено! +${reward} UTYA`);
+      updateUI();
+    }
+
+    function setMaxWithdraw() {
+      document.getElementById('withdrawInput').value = state.balance;
+    }
+
+    function submitWithdraw() {
+      const amount = Number(document.getElementById('withdrawInput').value);
+      if (amount < 2000) {
+        showToast('Минимальная сумма вывода — 2 000 UTYA');
+        return;
+      }
+      if (amount > state.balance) {
+        showToast('Недостаточно UTYA на балансе');
+        return;
+      }
+      state.balance -= amount;
+      state.withdrawn += amount;
+      document.getElementById('withdrawInput').value = '';
+
+      const history = document.getElementById('withdrawHistoryList');
+      const item = document.createElement('div');
+      item.className = 'task-row';
+      item.innerHTML = `
+        <div>
+          <div style="font-weight: 800; font-size: 15px;">${amount.toLocaleString('ru-RU')} UTYA</div>
+          <div style="font-size: 11px; color: var(--text-muted);">Сегодня</div>
+        </div>
+        <span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; padding: 4px 10px; border-radius: 10px; font-size: 11px; font-weight: 700;">PENDING</span>
+      `;
+      history.prepend(item);
+
+      showToast('Заявка на вывод создана!');
+      updateUI();
+    }
+
+    function switchTab(tabName, el) {
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      el.classList.add('active');
+    }
+
+    function scrollToBoosts() {
+      document.getElementById('boostsSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function connectWallet() {
+      if (tonConnectUI) {
+        state.walletAddress ? tonConnectUI.disconnect() : tonConnectUI.openModal();
+      } else {
+        showToast('Откройте приложение внутри Telegram для подключения TON');
+      }
+    }
+
+    function copyText(text, msg) {
+      navigator.clipboard.writeText(text);
+      showToast(msg);
+    }
+
+    function copyRefLink() {
+      const uid = user?.id || '123456';
+      copyText(`https://t.me/UtyaMineBot?start=${uid}`, 'Реферальная ссылка скопирована!');
+    }
+
+    function shareRefLink() {
+      const uid = user?.id || '123456';
+      const url = `https://t.me/UtyaMineBot?start=${uid}`;
+      const text = encodeURIComponent('Майни $UTYA вместе со мной в Telegram! 🦆🔥');
+      tg.openTelegramLink(`https://t.me/share/url?url=${url}&text=${text}`);
+    }
+
+    function refreshMarket() {
+      showToast('Котировки $UTYA обновлены');
+    }
+
+    setInterval(() => {
+      if (!state.readyToClaim && state.secondsLeft > 0) {
+        state.secondsLeft -= 1;
+        if (state.secondsLeft === 0) {
+          state.readyToClaim = true;
+        }
+        updateUI();
+      }
+    }, 1000);
+
+    updateUI();
   </script>
 </body>
 </html>
