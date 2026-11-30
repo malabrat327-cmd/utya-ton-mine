@@ -35,3 +35,12 @@ bot.onText(/\/start(?: (.+))?/, async (msg, match) => {
 });
 
 console.log('Бот Utya TON Mine запущен...');
+const http = require('http');
+
+const port = process.env.PORT || 3000;
+http.createServer((req, res) => {
+  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+  res.end('Utya TON Mine bot is running');
+}).listen(port, () => {
+  console.log(`HTTP health server listening on port ${port}`);
+});
