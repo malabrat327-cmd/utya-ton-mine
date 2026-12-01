@@ -201,6 +201,18 @@
       font-size: 15px;
       font-weight: 800;
       color: var(--ink-primary);
+      display: inline-block;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .top-balance.balance-pop {
+      animation: balancePop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+
+    @keyframes balancePop {
+      0% { transform: scale(1); color: var(--ink-primary); }
+      45% { transform: scale(1.22); color: var(--ink-bright); }
+      100% { transform: scale(1); color: var(--ink-primary); }
     }
 
     .top-usd {
@@ -301,7 +313,7 @@
       cursor: pointer;
     }
 
-    .oil-rig-stage {
+    .barrel-stage {
       background: var(--bg-pure);
       border: 1px solid var(--border-subtle);
       border-radius: 16px;
@@ -313,7 +325,7 @@
       align-items: center;
     }
 
-    .oil-rig-visual {
+    .barrel-visual {
       width: 126px;
       height: 116px;
       background: var(--surface-1);
@@ -326,32 +338,94 @@
       overflow: hidden;
     }
 
-    .oil-rig-svg {
-      width: 118px;
-      height: 108px;
+    .dropping-duck {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      width: 22px;
+      height: 22px;
+      margin-left: -11px;
+      color: var(--ink-bright);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 3;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.9));
+    }
+
+    .dropping-duck.drop-now {
+      animation: duckDropIntoBarrel 0.72s cubic-bezier(0.35, 0, 0.85, 0.45) forwards;
+    }
+
+    @keyframes duckDropIntoBarrel {
+      0% {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.75) rotate(-14deg);
+      }
+      18% {
+        opacity: 1;
+        transform: translateY(2px) scale(1) rotate(-6deg);
+      }
+      72% {
+        opacity: 1;
+        transform: translateY(24px) scale(0.95) rotate(8deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(34px) scale(0.65) rotate(14deg);
+      }
+    }
+
+    .barrel-box {
+      width: 96px;
+      height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: 50% 88%;
+      position: relative;
+      z-index: 2;
+    }
+
+    .barrel-box.is-shaking {
+      animation: barrelShake 0.42s ease-in-out;
+    }
+
+    @keyframes barrelShake {
+      0% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-6deg) scale(1.03, 0.97); }
+      40% { transform: rotate(5.5deg) scale(0.98, 1.02); }
+      60% { transform: rotate(-4deg) scale(1.01, 0.99); }
+      80% { transform: rotate(2.5deg) scale(1); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .barrel-svg {
+      width: 92px;
+      height: 92px;
       display: block;
     }
 
-    .pumpjack-beam-group {
-      transform-origin: 62px 46px;
-      transform: rotate(-8deg);
-      transition: transform 0.35s ease;
+    .flock-flight-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 250;
+      overflow: hidden;
     }
 
-    .oil-rig-stage.is-pumping .pumpjack-beam-group {
-      animation: pumpjackRock 2.4s ease-in-out infinite;
+    .flying-duck {
+      position: fixed;
+      width: 24px;
+      height: 24px;
+      margin-left: -12px;
+      margin-top: -12px;
+      color: var(--ink-bright);
+      filter: drop-shadow(0 2px 6px rgba(255, 255, 255, 0.35));
+      will-change: transform, opacity;
+      pointer-events: none;
     }
 
-    @keyframes pumpjackRock {
-      0%, 100% {
-        transform: rotate(-11deg);
-      }
-      50% {
-        transform: rotate(9deg);
-      }
-    }
-
-    .oil-rig-readout {
+    .barrel-readout {
       min-width: 0;
       display: flex;
       flex-direction: column;
@@ -1131,6 +1205,7 @@
 <body>
 
   <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+  <div class="flock-flight-layer" id="flockFlightLayer" aria-hidden="true"></div>
 
   <svg width="0" height="0" style="position:absolute">
     <defs>
@@ -1139,6 +1214,9 @@
         <circle cx="15.7" cy="5.4" r="1.1" fill="currentColor"/>
         <path d="M19.5 6.3l2.2.7-2.2.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       </symbol>
+      <clipPath id="barrelFillClip">
+        <path d="M35 28 H85 C93 47 93 73 85 92 H35 C27 73 27 47 35 28 Z"/>
+      </clipPath>
     </defs>
   </svg>
 
@@ -1158,14 +1236,14 @@
       </div>
     </div>
 
-    <div class="wallet-balance-box">
+    <div class="wallet-balance-box" id="headerBalanceTarget">
       <div class="wallet-top-controls">
         <button class="lang-toggle-btn" id="langToggleBtn" type="button" onclick="toggleLanguage()">EN</button>
         <div class="wallet-pill" id="headerWalletBtn" onclick="connectWallet()">
           <span id="walletShort">Connect TON</span>
         </div>
       </div>
-      <div class="top-balance"><span id="headerBalance">0</span> UTYA</div>
+      <div class="top-balance" id="headerBalanceWrap"><span id="headerBalance">0</span> UTYA</div>
       <div class="top-usd">≈ $<span id="headerUsd">0.00</span></div>
     </div>
   </header>
@@ -1184,29 +1262,34 @@
           <div class="badge badge-boost" onclick="scrollToBoosts()" id="topBoostBadge">БУСТ ДО 20×</div>
         </div>
 
-        <div class="oil-rig-stage" id="oilRigStage">
-          <div class="oil-rig-visual" aria-hidden="true">
-            <svg class="oil-rig-svg" viewBox="0 0 120 110" fill="none">
-              <line x1="10" y1="98" x2="110" y2="98" stroke="currentColor" stroke-width="2" opacity="0.5"/>
-              <rect x="18" y="88" width="16" height="10" rx="2" fill="#1a1a1a" stroke="#e5e5e5" stroke-width="1.6"/>
-              <line x1="26" y1="62" x2="26" y2="88" stroke="#e5e5e5" stroke-width="2"/>
+        <div class="barrel-stage" id="barrelStage">
+          <div class="barrel-visual" id="barrelVisual" aria-hidden="true">
+            <div class="dropping-duck" id="droppingDuck">
+              <svg width="22" height="22"><use href="#utya-duck"/></svg>
+            </div>
 
-              <line x1="48" y1="98" x2="62" y2="46" stroke="#e5e5e5" stroke-width="2.2" stroke-linecap="round"/>
-              <line x1="76" y1="98" x2="62" y2="46" stroke="#e5e5e5" stroke-width="2.2" stroke-linecap="round"/>
-              <line x1="53" y1="76" x2="71" y2="76" stroke="#a3a3a3" stroke-width="1.6"/>
+            <div class="barrel-box" id="barrelBox">
+              <svg class="barrel-svg" viewBox="0 0 120 112" fill="none">
+                <line x1="16" y1="100" x2="104" y2="100" stroke="#ffffff" stroke-width="1.8" opacity="0.35" stroke-linecap="round"/>
 
-              <g class="pumpjack-beam-group" id="pumpjackBeamGroup">
-                <line x1="26" y1="48" x2="96" y2="44" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
-                <path d="M26 39 C18 39, 17 57, 26 57" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-                <line x1="26" y1="39" x2="26" y2="57" stroke="#ffffff" stroke-width="1.8"/>
-                <rect x="82" y="37" width="18" height="13" rx="2" fill="#262626" stroke="#ffffff" stroke-width="1.8"/>
-              </g>
+                <g clip-path="url(#barrelFillClip)">
+                  <rect id="barrelFillRect" x="24" y="28" width="72" height="64" fill="#ffffff" opacity="0.16"/>
+                </g>
 
-              <circle cx="62" cy="46" r="4" fill="#000000" stroke="#ffffff" stroke-width="2"/>
-            </svg>
+                <path d="M35 28 H85 C93 47 93 73 85 92 H35 C27 73 27 47 35 28 Z" fill="rgba(18, 18, 18, 0.45)" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+
+                <ellipse cx="60" cy="28" rx="25" ry="5.5" fill="#090909" stroke="#ffffff" stroke-width="2"/>
+                <rect x="51" y="26.5" width="18" height="3" rx="1.5" fill="#ffffff"/>
+
+                <path d="M31 44 Q60 48 89 44" stroke="#d4d4d8" stroke-width="2.1" stroke-linecap="round"/>
+                <path d="M31 76 Q60 80 89 76" stroke="#d4d4d8" stroke-width="2.1" stroke-linecap="round"/>
+
+                <text x="60" y="67" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">$</text>
+              </svg>
+            </div>
           </div>
 
-          <div class="oil-rig-readout">
+          <div class="barrel-readout">
             <div class="mined-label" id="minedLabelText">ДОБЫТО</div>
             <div class="mined-amount-row">
               <div class="mined-amount" id="minedAmount">10</div>
@@ -1694,6 +1777,107 @@
       }
 
       layer.appendChild(frag);
+    }
+
+    function triggerBarrelDuckDrop() {
+      const timerState = syncMiningTimer();
+      if (timerState.ready) return;
+
+      const homeTab = document.getElementById('tab-home');
+      if (homeTab && !homeTab.classList.contains('active')) return;
+
+      const duck = document.getElementById('droppingDuck');
+      const barrel = document.getElementById('barrelBox');
+      if (!duck || !barrel) return;
+
+      duck.classList.remove('drop-now');
+      void duck.offsetWidth;
+      duck.classList.add('drop-now');
+
+      setTimeout(() => {
+        if (!barrel) return;
+        barrel.classList.remove('is-shaking');
+        void barrel.offsetWidth;
+        barrel.classList.add('is-shaking');
+      }, 480);
+    }
+
+    function flyDuckFlockToBalance() {
+      const layer = document.getElementById('flockFlightLayer');
+      const barrelEl = document.getElementById('barrelVisual');
+      const targetEl = document.getElementById('headerBalanceWrap') || document.getElementById('headerBalanceTarget');
+      if (!layer || !barrelEl || !targetEl) return;
+
+      const startRect = barrelEl.getBoundingClientRect();
+      const endRect = targetEl.getBoundingClientRect();
+
+      const startX = startRect.left + startRect.width * 0.5;
+      const startY = startRect.top + startRect.height * 0.36;
+      const endX = endRect.left + endRect.width * 0.55;
+      const endY = endRect.top + endRect.height * 0.5;
+
+      const flockSize = 7;
+      for (let i = 0; i < flockSize; i++) {
+        const bird = document.createElement('div');
+        bird.className = 'flying-duck';
+        bird.innerHTML = '<svg width="24" height="24"><use href="#utya-duck"/></svg>';
+
+        const spreadX = (i - (flockSize - 1) / 2) * 14;
+        const spreadY = ((i % 3) - 1) * 9;
+        const originX = startX + spreadX;
+        const originY = startY + spreadY;
+
+        const ctrlX = (originX + endX) * 0.5 - (28 + i * 7);
+        const ctrlY = Math.min(originY, endY) - (36 + (i % 3) * 18);
+
+        const delay = i * 55;
+        const duration = 660 + (i % 3) * 50;
+
+        bird.style.left = `${originX}px`;
+        bird.style.top = `${originY}px`;
+        bird.style.opacity = '0';
+        layer.appendChild(bird);
+
+        const startTime = performance.now() + delay;
+
+        function animateBird(now) {
+          if (now < startTime) {
+            requestAnimationFrame(animateBird);
+            return;
+          }
+          const tProg = Math.min(1, (now - startTime) / duration);
+          const ease = 1 - Math.pow(1 - tProg, 2.2);
+          const inv = 1 - ease;
+
+          const curX = inv * inv * originX + 2 * inv * ease * ctrlX + ease * ease * endX;
+          const curY = inv * inv * originY + 2 * inv * ease * ctrlY + ease * ease * endY;
+
+          const scale = 0.72 + Math.sin(tProg * Math.PI) * 0.42 - tProg * 0.25;
+          const tilt = -12 + Math.sin(tProg * Math.PI * 3 + i) * 10;
+          const alpha = tProg < 0.12
+            ? tProg / 0.12
+            : (tProg > 0.85 ? (1 - tProg) / 0.15 : 1);
+
+          bird.style.transform = `translate3d(${curX - originX}px, ${curY - originY}px, 0) scale(${scale.toFixed(2)}) rotate(${tilt.toFixed(1)}deg)`;
+          bird.style.opacity = String(Math.max(0, Math.min(1, alpha)));
+
+          if (tProg < 1) {
+            requestAnimationFrame(animateBird);
+          } else {
+            bird.remove();
+            if (i === flockSize - 1) {
+              const balEl = document.getElementById('headerBalanceWrap');
+              if (balEl) {
+                balEl.classList.remove('balance-pop');
+                void balEl.offsetWidth;
+                balEl.classList.add('balance-pop');
+              }
+            }
+          }
+        }
+
+        requestAnimationFrame(animateBird);
+      }
     }
 
     function getCheckinDayReward(day) {
@@ -2627,12 +2811,16 @@
       document.getElementById('hourlyRateText').innerText = `+${hourlyRate}${tr.hourlySuffix}`;
       document.getElementById('claimBtnAmount').innerText = claimReward;
 
-      const oilStage = document.getElementById('oilRigStage');
       const oilFill = document.getElementById('oilCycleFill');
+      const barrelFillRect = document.getElementById('barrelFillRect');
       const timerState = syncMiningTimer();
 
-      if (oilStage) {
-        oilStage.classList.toggle('is-pumping', !timerState.ready);
+      const fillPct = timerState.ready ? 1 : timerState.progress;
+      const barrelBodyHeight = 64;
+      const filledHeight = Math.round(barrelBodyHeight * fillPct);
+      if (barrelFillRect) {
+        barrelFillRect.setAttribute('y', String(28 + (barrelBodyHeight - filledHeight)));
+        barrelFillRect.setAttribute('height', String(filledHeight));
       }
 
       if (timerState.ready) {
@@ -2670,6 +2858,9 @@
       if (!timerState.ready) return;
       const tr = t();
       const reward = BASE_REWARD * state.multiplier;
+
+      flyDuckFlockToBalance();
+
       state.balance += reward;
       state.readyToClaim = false;
       state.cycleEndTime = Date.now() + (CYCLE_SECONDS * 1000);
@@ -2893,6 +3084,10 @@
     }, 1000);
 
     setInterval(() => {
+      triggerBarrelDuckDrop();
+    }, 2000);
+
+    setInterval(() => {
       fetchLiveTokenPrice(false);
     }, 60000);
 
@@ -2901,6 +3096,7 @@
     applyStaticTranslations();
     renderTokenMarket();
     updateUI();
+    triggerBarrelDuckDrop();
     fetchLiveTokenPrice(false);
   </script>
 </body>
