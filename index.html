@@ -9,12 +9,13 @@
   <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <style>
     :root {
-      --bg-dark: #070d09;
-      --card-bg: rgba(18, 28, 22, 0.85);
-      --card-border: rgba(52, 211, 153, 0.14);
+      --bg-dark: #060c08;
+      --card-bg: rgba(15, 26, 20, 0.88);
+      --card-border: rgba(74, 222, 128, 0.16);
       --accent-green: #22c55e;
       --accent-bright: #4ade80;
       --accent-gold: #facc15;
+      --accent-cyan: #38bdf8;
       --text-main: #ffffff;
       --text-muted: #9ca3af;
     }
@@ -28,16 +29,18 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      background: radial-gradient(circle at 50% 0%, #153622 0%, #09130d 45%, #050806 100%);
+      background:
+        radial-gradient(circle at 50% -8%, rgba(74, 222, 128, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 85% 18%, rgba(250, 204, 21, 0.1) 0%, transparent 35%),
+        linear-gradient(180deg, #0b1810 0%, #060c08 55%, #040705 100%);
       color: var(--text-main);
       min-height: 100vh;
-      padding-bottom: 95px;
+      padding-bottom: 96px;
       user-select: none;
       overflow-x: hidden;
       position: relative;
     }
 
-    /* Падающие размытые мерцающие огоньки на заднем фоне */
     .ambient-embers {
       position: fixed;
       inset: 0;
@@ -91,13 +94,13 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding: 14px 16px;
-      background: rgba(7, 13, 9, 0.8);
-      backdrop-filter: blur(10px);
+      padding: 13px 16px;
+      background: rgba(6, 12, 8, 0.84);
+      backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
       z-index: 50;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid rgba(74, 222, 128, 0.1);
     }
 
     .user-info {
@@ -114,7 +117,7 @@
       border-radius: 50%;
       background: #14261c;
       border: 2px solid var(--accent-gold);
-      box-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.3);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -227,6 +230,30 @@
       z-index: 2;
     }
 
+    .brand-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(20, 38, 27, 0.72);
+      border: 1px solid rgba(74, 222, 128, 0.18);
+      border-radius: 14px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 11px;
+    }
+
+    .brand-tag {
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--accent-bright);
+    }
+
+    .brand-meta {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
     .tab-view {
       display: none;
       animation: fadeIn 0.2s ease;
@@ -247,13 +274,13 @@
       border-radius: 20px;
       padding: 16px;
       margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
       overflow: hidden;
     }
 
     .mining-card {
-      background: linear-gradient(180deg, rgba(22, 42, 29, 0.9) 0%, rgba(12, 22, 16, 0.95) 100%);
-      border: 1px solid rgba(250, 204, 21, 0.22);
+      background: linear-gradient(180deg, rgba(22, 46, 31, 0.94) 0%, rgba(11, 21, 15, 0.97) 100%);
+      border: 1px solid rgba(250, 204, 21, 0.25);
       position: relative;
     }
 
@@ -281,9 +308,9 @@
     }
 
     .badge-boost {
-      background: rgba(250, 204, 21, 0.18);
-      border: 1px solid rgba(250, 204, 21, 0.5);
-      color: #fde047;
+      background: rgba(74, 222, 128, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      color: var(--accent-bright);
       cursor: pointer;
     }
 
@@ -291,7 +318,7 @@
       position: relative;
       width: 210px;
       height: 210px;
-      margin: 0 auto 18px;
+      margin: 0 auto 16px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -392,19 +419,20 @@
     .status-pills {
       display: flex;
       justify-content: center;
-      gap: 10px;
-      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
     }
 
     .status-pill {
       background: rgba(255, 255, 255, 0.06);
-      padding: 6px 14px;
+      padding: 6px 12px;
       border-radius: 20px;
       font-size: 12px;
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .btn-primary {
@@ -863,13 +891,14 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s;
+      max-width: 90vw;
+      text-align: center;
     }
 
     .toast.show {
       opacity: 1;
     }
 
-    /* Страница / модальное окно оплаты TON */
     .pay-modal {
       display: none;
       position: fixed;
@@ -1010,11 +1039,16 @@
 
   <main class="container">
 
+    <div class="brand-strip">
+      <span class="brand-tag" id="brandStripTag">🦆 UTYA TON MINE</span>
+      <span class="brand-meta" id="brandStripMeta">3H CYCLES • TON BOOSTS</span>
+    </div>
+
     <section id="tab-home" class="tab-view active">
       <div class="card mining-card">
         <div class="mining-badges">
           <div class="badge badge-free" id="currentPlanBadge">⚡ FREE 1X</div>
-          <div class="badge badge-boost" onclick="scrollToBoosts()">⚡ BOOST ×120</div>
+          <div class="badge badge-boost" onclick="scrollToBoosts()" id="topBoostBadge">🚀 BOOST UP TO 20×</div>
         </div>
 
         <div class="circle-wrapper" id="miningCircleWrapper">
@@ -1032,6 +1066,7 @@
 
         <div class="status-pills">
           <div class="status-pill" style="color: #4ade80;">⚡ <span id="multiplierText">1x</span></div>
+          <div class="status-pill" style="color: #fde047;">⛏️ <span id="hourlyRateText">+3.3/h</span></div>
           <div class="status-pill" id="timerPill">🕒 <span id="timerText">READY</span></div>
         </div>
 
@@ -1320,7 +1355,7 @@
         <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;" id="minWithdrawHint">Minimum: 2 000 UTYA</div>
 
         <div class="contract-row" style="margin-bottom: 14px;">
-          <span id="walletAddressFull">Кошелек не подключен</span>
+          <span class="contract-addr-text" id="walletAddressFull">Кошелек не подключен</span>
           <button class="btn-small" style="background: rgba(56, 189, 248, 0.2); color: #7dd3fc;" id="walletActionBtn" onclick="connectWallet()">Connect</button>
         </div>
 
@@ -1337,7 +1372,6 @@
 
   </main>
 
-  <!-- Страница оплаты буста -->
   <div class="pay-modal" id="boostPayModal" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
     <div class="pay-sheet">
       <div class="pay-title" id="payModalTitle">Оплата буста</div>
@@ -1406,15 +1440,6 @@
     const STORAGE_KEY = 'utya_ton_mine_state_v4';
     const LANG_KEY = 'utya_lang_v1';
 
-    try {
-      localStorage.removeItem('utya_ton_mine_state_v1');
-      localStorage.removeItem('utya_ton_mine_state_v2');
-      localStorage.removeItem('utya_ton_mine_state_v3');
-      localStorage.removeItem('utya_balance_v1');
-      localStorage.removeItem('utya_active_boost_v1');
-      localStorage.removeItem('utya_last_claim_v1');
-    } catch (e) {}
-
     function initAmbientEmbers() {
       const container = document.getElementById('ambientEmbers');
       if (!container) return;
@@ -1454,10 +1479,66 @@
       container.appendChild(frag);
     }
 
+    function crc16Ccitt(bytes) {
+      let crc = 0x0000;
+      for (let i = 0; i < bytes.length; i++) {
+        crc ^= bytes[i] << 8;
+        for (let b = 0; b < 8; b++) {
+          if (crc & 0x8000) {
+            crc = ((crc << 1) ^ 0x1021) & 0xffff;
+          } else {
+            crc = (crc << 1) & 0xffff;
+          }
+        }
+      }
+      return crc;
+    }
+
+    function toUserFriendlyTonAddress(address, bounceable = false) {
+      if (!address || typeof address !== 'string') return '';
+      const trimmed = address.trim();
+      if (/^(EQ|UQ|kQ|0Q)[A-Za-z0-9_-]{46}$/.test(trimmed)) {
+        return trimmed;
+      }
+      const match = trimmed.match(/^(-?\d+):([0-9a-fA-F]{64})$/);
+      if (!match) return trimmed;
+
+      const wc = Number(match[1]);
+      if (wc !== 0 && wc !== -1) return trimmed;
+
+      const hex = match[2];
+      const payload = new Uint8Array(36);
+      payload[0] = bounceable ? 0x11 : 0x51;
+      payload[1] = wc === -1 ? 0xff : 0x00;
+      for (let i = 0; i < 32; i++) {
+        payload[2 + i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+      }
+      const crc = crc16Ccitt(payload.subarray(0, 34));
+      payload[34] = (crc >> 8) & 0xff;
+      payload[35] = crc & 0xff;
+
+      let binary = '';
+      for (let i = 0; i < payload.length; i++) {
+        binary += String.fromCharCode(payload[i]);
+      }
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function formatFriendlyShort(address) {
+      const friendly = toUserFriendlyTonAddress(address, false);
+      if (!friendly) return '';
+      if (friendly.length <= 12) return friendly;
+      return `${friendly.slice(0, 5)}...${friendly.slice(-4)}`;
+    }
+
     const TRANSLATIONS = {
       ru: {
         htmlLang: 'ru',
         toggleBtn: '🌐 EN',
+        brandStripTag: '🦆 UTYA TON MINE',
+        brandStripMeta: 'ЦИКЛЫ 3Ч • БУСТЫ TON',
+        topBoostBadge: '🚀 БУСТ ДО 20×',
+        hourlySuffix: '/ч',
         connectWallet: 'Connect TON',
         disconnectWallet: 'Disconnect',
         walletNotConnected: 'Кошелек не подключен',
@@ -1548,6 +1629,10 @@
       en: {
         htmlLang: 'en',
         toggleBtn: '🌐 RU',
+        brandStripTag: '🦆 UTYA TON MINE',
+        brandStripMeta: '3H CYCLES • TON BOOSTS',
+        topBoostBadge: '🚀 BOOST UP TO 20×',
+        hourlySuffix: '/h',
         connectWallet: 'Connect TON',
         disconnectWallet: 'Disconnect',
         walletNotConnected: 'Wallet not connected',
@@ -1856,10 +1941,28 @@
       return { active, inactive, earned };
     }
 
+    function syncWalletLabels() {
+      const tr = t();
+      if (state.walletAddress) {
+        const friendlyFull = toUserFriendlyTonAddress(state.walletAddress, false);
+        const shortAddr = formatFriendlyShort(state.walletAddress);
+        document.getElementById('walletShort').innerText = shortAddr;
+        document.getElementById('walletAddressFull').innerText = friendlyFull;
+        document.getElementById('walletActionBtn').innerText = tr.disconnectWallet;
+      } else {
+        document.getElementById('walletShort').innerText = tr.connectWallet;
+        document.getElementById('walletAddressFull').innerText = tr.walletNotConnected;
+        document.getElementById('walletActionBtn').innerText = 'Connect';
+      }
+    }
+
     function applyStaticTranslations() {
       const tr = t();
       document.documentElement.lang = tr.htmlLang;
       document.getElementById('langToggleBtn').innerText = tr.toggleBtn;
+      document.getElementById('brandStripTag').innerText = tr.brandStripTag;
+      document.getElementById('brandStripMeta').innerText = tr.brandStripMeta;
+      document.getElementById('topBoostBadge').innerText = tr.topBoostBadge;
 
       document.getElementById('minedLabelText').innerText = tr.minedLabel;
       document.getElementById('claimBtnPrefix').innerText = tr.claimPrefix;
@@ -1912,16 +2015,7 @@
       document.getElementById('payTonDeepLink').innerText = tr.payTonDeepLink;
       document.getElementById('payCancelBtn').innerText = tr.payCancelBtn;
 
-      if (state.walletAddress) {
-        const shortAddr = state.walletAddress.slice(0, 4) + '...' + state.walletAddress.slice(-4);
-        document.getElementById('walletShort').innerText = shortAddr;
-        document.getElementById('walletAddressFull').innerText = shortAddr;
-        document.getElementById('walletActionBtn').innerText = tr.disconnectWallet;
-      } else {
-        document.getElementById('walletShort').innerText = tr.connectWallet;
-        document.getElementById('walletAddressFull').innerText = tr.walletNotConnected;
-        document.getElementById('walletActionBtn').innerText = 'Connect';
-      }
+      syncWalletLabels();
 
       if (pendingBoostOrder) {
         document.getElementById('payModalTitle').innerText = `${tr.payModalTitlePrefix} ${pendingBoostOrder.name}`;
@@ -2121,20 +2215,8 @@
         manifestUrl: 'https://malabrat327-cmd.github.io/utya-ton-mine/tonconnect-manifest.json'
       });
       tonConnectUI.onStatusChange(wallet => {
-        const tr = t();
-        if (wallet) {
-          const raw = wallet.account.address;
-          state.walletAddress = raw;
-          const shortAddr = raw.slice(0, 4) + '...' + raw.slice(-4);
-          document.getElementById('walletShort').innerText = shortAddr;
-          document.getElementById('walletAddressFull').innerText = shortAddr;
-          document.getElementById('walletActionBtn').innerText = tr.disconnectWallet;
-        } else {
-          state.walletAddress = null;
-          document.getElementById('walletShort').innerText = tr.connectWallet;
-          document.getElementById('walletAddressFull').innerText = tr.walletNotConnected;
-          document.getElementById('walletActionBtn').innerText = 'Connect';
-        }
+        state.walletAddress = wallet ? wallet.account.address : null;
+        syncWalletLabels();
       });
     } catch (e) {
       console.log('TON Connect init skipped in preview');
@@ -2249,6 +2331,8 @@
     function updateUI() {
       const tr = t();
       const claimReward = BASE_REWARD * state.multiplier;
+      const hourlyRate = Number((claimReward / 3).toFixed(1));
+
       document.getElementById('headerBalance').innerText = state.balance.toLocaleString('ru-RU');
       document.getElementById('headerUsd').innerText = formatUsdAmount(state.balance);
       document.getElementById('walletAvailable').innerText = state.balance.toLocaleString('ru-RU');
@@ -2256,6 +2340,7 @@
 
       document.getElementById('currentPlanBadge').innerText = `⚡ ${state.planName}`;
       document.getElementById('multiplierText').innerText = `${state.multiplier}x`;
+      document.getElementById('hourlyRateText').innerText = `+${hourlyRate}${tr.hourlySuffix}`;
       document.getElementById('claimBtnAmount').innerText = claimReward;
 
       const ring = document.getElementById('progressRing');
