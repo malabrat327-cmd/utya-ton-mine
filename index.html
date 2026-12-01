@@ -41,13 +41,45 @@
       position: relative;
     }
 
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -24px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(212, 212, 216, 0.45) 55%, rgba(212, 212, 216, 0) 100%);
+      filter: blur(var(--flake-blur, 2px));
+      opacity: var(--flake-opacity, 0.35);
+      will-change: transform;
+      animation: snowFall var(--flake-duration, 12s) linear var(--flake-delay, 0s) infinite;
+    }
+
+    @keyframes snowFall {
+      0% {
+        transform: translate3d(0, -16px, 0);
+      }
+      50% {
+        transform: translate3d(var(--flake-drift, 14px), 52vh, 0);
+      }
+      100% {
+        transform: translate3d(calc(var(--flake-drift, 14px) * -0.4), 108vh, 0);
+      }
+    }
+
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
       padding: 13px 16px;
-      background: var(--bg-pure);
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(8px);
       position: sticky;
       top: 0;
       z-index: 50;
@@ -189,7 +221,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      background: var(--surface-1);
+      background: rgba(9, 9, 9, 0.9);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
       padding: 8px 12px;
@@ -223,7 +255,7 @@
     }
 
     .card {
-      background: var(--surface-1);
+      background: rgba(9, 9, 9, 0.92);
       border: 1px solid var(--border-subtle);
       border-radius: 20px;
       padding: 16px;
@@ -232,7 +264,7 @@
     }
 
     .mining-card {
-      background: var(--surface-1);
+      background: rgba(9, 9, 9, 0.93);
       border: 1px solid var(--border-strong);
       position: relative;
     }
@@ -532,7 +564,7 @@
     }
 
     .plan-card {
-      background: var(--surface-1);
+      background: rgba(9, 9, 9, 0.92);
       border: 1px solid var(--border-subtle);
       border-radius: 16px;
       padding: 12px 14px;
@@ -545,7 +577,7 @@
 
     .plan-card.active-plan {
       border-color: var(--ink-bright);
-      background: var(--surface-2);
+      background: rgba(18, 18, 18, 0.96);
     }
 
     .plan-left {
@@ -598,22 +630,88 @@
     }
 
     .plan-price-btn {
-      min-width: 78px;
-      background: var(--surface-2);
-      border: 1px solid var(--border-strong);
+      position: relative;
+      overflow: hidden;
+      min-width: 82px;
+      background:
+        linear-gradient(
+          115deg,
+          #161618 0%,
+          #2a2a2e 22%,
+          #d4d4d8 48%,
+          #ffffff 52%,
+          #a1a1aa 62%,
+          #242428 84%,
+          #141416 100%
+        );
+      background-size: 240% 100%;
+      background-position: 85% 0;
+      border: 1px solid rgba(228, 228, 231, 0.55);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 0 14px rgba(212, 212, 216, 0.14);
       color: var(--ink-bright);
-      font-weight: 700;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      font-weight: 800;
       font-size: 12px;
-      padding: 8px 12px;
+      padding: 8px 13px;
       border-radius: 10px;
       cursor: pointer;
       white-space: nowrap;
+      animation: silverShimmer 3.6s ease-in-out infinite;
+      transition: transform 0.12s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .plan-price-btn::after {
+      content: '';
+      position: absolute;
+      top: -40%;
+      left: -65%;
+      width: 45%;
+      height: 180%;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.42) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: skewX(-24deg);
+      animation: silverSweep 3.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .plan-price-btn:active {
+      transform: scale(0.96);
     }
 
     .plan-card.active-plan .plan-price-btn {
-      background: var(--ink-primary);
-      color: var(--ink-inverse);
-      border-color: var(--ink-primary);
+      border-color: var(--ink-bright);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        0 0 18px rgba(255, 255, 255, 0.24);
+    }
+
+    @keyframes silverShimmer {
+      0%, 100% {
+        background-position: 90% 0;
+      }
+      50% {
+        background-position: 10% 0;
+      }
+    }
+
+    @keyframes silverSweep {
+      0%, 100% {
+        left: -65%;
+        opacity: 0;
+      }
+      45% {
+        opacity: 0.9;
+      }
+      80% {
+        left: 135%;
+        opacity: 0;
+      }
     }
 
     .plan-roi {
@@ -782,7 +880,7 @@
 
     .invite-hero {
       text-align: center;
-      background: var(--surface-1);
+      background: rgba(9, 9, 9, 0.92);
       border: 1px solid var(--border-strong);
     }
 
@@ -874,7 +972,8 @@
       right: 16px;
       max-width: 448px;
       margin: 0 auto;
-      background: var(--surface-1);
+      background: rgba(9, 9, 9, 0.94);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border-strong);
       border-radius: 26px;
       display: grid;
@@ -1030,6 +1129,8 @@
   </style>
 </head>
 <body>
+
+  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
 
   <svg width="0" height="0" style="position:absolute">
     <defs>
@@ -1560,6 +1661,40 @@
     const CLAIM_STREAK_REWARD = 50;
     const STORAGE_KEY = 'utya_ton_mine_state_v7';
     const LANG_KEY = 'utya_lang_v1';
+
+    function initBlurrySnow() {
+      const layer = document.getElementById('snowLayer');
+      if (!layer || layer.childElementCount > 0) return;
+
+      const flakesCount = 26;
+      const frag = document.createDocumentFragment();
+
+      for (let i = 0; i < flakesCount; i++) {
+        const flake = document.createElement('span');
+        flake.className = 'snowflake';
+
+        const size = 5 + ((i * 7) % 13);
+        const left = ((i * 37 + 11) % 98);
+        const duration = 9 + ((i * 5) % 9);
+        const delay = -((i * 2.3) % 12).toFixed(1);
+        const blur = (2.2 + ((i * 3) % 4) * 1.1).toFixed(1);
+        const opacity = (0.18 + ((i * 7) % 5) * 0.06).toFixed(2);
+        const drift = (i % 2 === 0 ? 1 : -1) * (10 + ((i * 6) % 18));
+
+        flake.style.width = `${size}px`;
+        flake.style.height = `${size}px`;
+        flake.style.left = `${left}%`;
+        flake.style.setProperty('--flake-duration', `${duration}s`);
+        flake.style.setProperty('--flake-delay', `${delay}s`);
+        flake.style.setProperty('--flake-blur', `${blur}px`);
+        flake.style.setProperty('--flake-opacity', opacity);
+        flake.style.setProperty('--flake-drift', `${drift}px`);
+
+        frag.appendChild(flake);
+      }
+
+      layer.appendChild(frag);
+    }
 
     function getCheckinDayReward(day) {
       return Math.max(1, Math.min(CHECKIN_MAX_DAYS, Number(day || 1))) * CHECKIN_STEP_UTYA;
@@ -2761,6 +2896,7 @@
       fetchLiveTokenPrice(false);
     }, 60000);
 
+    initBlurrySnow();
     syncAdsHiddenState();
     applyStaticTranslations();
     renderTokenMarket();
