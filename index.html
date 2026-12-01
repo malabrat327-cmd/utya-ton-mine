@@ -9,15 +9,16 @@
   <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <style>
     :root {
-      --bg-dark: #060c08;
-      --card-bg: rgba(15, 26, 20, 0.88);
-      --card-border: rgba(74, 222, 128, 0.16);
-      --accent-green: #22c55e;
-      --accent-bright: #4ade80;
-      --accent-gold: #facc15;
-      --accent-cyan: #38bdf8;
-      --text-main: #ffffff;
-      --text-muted: #9ca3af;
+      --bg-pure: #000000;
+      --surface-1: #090909;
+      --surface-2: #121212;
+      --surface-3: #1a1a1a;
+      --border-subtle: rgba(255, 255, 255, 0.14);
+      --border-strong: rgba(255, 255, 255, 0.28);
+      --ink-primary: #e5e5e5;
+      --ink-secondary: #a3a3a3;
+      --ink-muted: #737373;
+      --ink-inverse: #000000;
     }
 
     * {
@@ -29,64 +30,13 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      background:
-        radial-gradient(circle at 50% -8%, rgba(74, 222, 128, 0.22) 0%, transparent 42%),
-        radial-gradient(circle at 85% 18%, rgba(250, 204, 21, 0.1) 0%, transparent 35%),
-        linear-gradient(180deg, #0b1810 0%, #060c08 55%, #040705 100%);
-      color: var(--text-main);
+      background: var(--bg-pure);
+      color: var(--ink-primary);
       min-height: 100vh;
       padding-bottom: 96px;
       user-select: none;
       overflow-x: hidden;
       position: relative;
-    }
-
-    .ambient-embers {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 1;
-    }
-
-    .ember-dot {
-      position: absolute;
-      top: -12vh;
-      left: var(--x, 50%);
-      width: var(--size, 10px);
-      height: var(--size, 10px);
-      border-radius: 50%;
-      background: radial-gradient(circle, var(--color, rgba(74, 222, 128, 0.85)) 0%, transparent 72%);
-      filter: blur(var(--blur, 4px));
-      opacity: 0;
-      will-change: transform, opacity;
-      animation:
-        emberFall var(--fall-dur, 12s) linear var(--delay, 0s) infinite,
-        emberTwinkle var(--twinkle-dur, 2.8s) ease-in-out var(--delay, 0s) infinite;
-    }
-
-    @keyframes emberFall {
-      0% {
-        transform: translate3d(0, -10vh, 0) scale(0.85);
-      }
-      50% {
-        transform: translate3d(var(--drift, 14px), 52vh, 0) scale(1.05);
-      }
-      100% {
-        transform: translate3d(calc(var(--drift, 14px) * -0.5), 112vh, 0) scale(0.9);
-      }
-    }
-
-    @keyframes emberTwinkle {
-      0%, 100% {
-        opacity: 0.14;
-      }
-      45% {
-        opacity: var(--peak-opacity, 0.75);
-      }
-      75% {
-        opacity: 0.25;
-      }
     }
 
     .header {
@@ -95,12 +45,11 @@
       align-items: center;
       gap: 8px;
       padding: 13px 16px;
-      background: rgba(6, 12, 8, 0.84);
-      backdrop-filter: blur(12px);
+      background: var(--bg-pure);
       position: sticky;
       top: 0;
       z-index: 50;
-      border-bottom: 1px solid rgba(74, 222, 128, 0.1);
+      border-bottom: 1px solid var(--border-subtle);
     }
 
     .user-info {
@@ -115,14 +64,14 @@
       height: 42px;
       flex-shrink: 0;
       border-radius: 50%;
-      background: #14261c;
-      border: 2px solid var(--accent-gold);
-      box-shadow: 0 0 14px rgba(250, 204, 21, 0.3);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
       position: relative;
+      color: var(--ink-primary);
     }
 
     .avatar-photo {
@@ -142,6 +91,7 @@
       justify-content: center;
       width: 100%;
       height: 100%;
+      color: var(--ink-primary);
     }
 
     .avatar-fallback.hidden {
@@ -151,6 +101,7 @@
     .user-name {
       font-weight: 700;
       font-size: 15px;
+      color: var(--ink-primary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -158,7 +109,7 @@
 
     .user-handle {
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--ink-secondary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -181,29 +132,30 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: rgba(74, 222, 128, 0.14);
-      border: 1px solid rgba(74, 222, 128, 0.4);
-      color: var(--accent-bright);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 700;
       padding: 3px 8px;
       border-radius: 20px;
       cursor: pointer;
       white-space: nowrap;
-      transition: transform 0.1s, background 0.2s;
+      transition: transform 0.1s, background 0.15s;
     }
 
     .lang-toggle-btn:active {
       transform: scale(0.96);
+      background: var(--surface-3);
     }
 
     .wallet-pill {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      background: rgba(14, 116, 144, 0.25);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #7dd3fc;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
       font-size: 11px;
       font-weight: 600;
       padding: 3px 9px;
@@ -214,12 +166,12 @@
     .top-balance {
       font-size: 15px;
       font-weight: 800;
-      color: var(--accent-gold);
+      color: var(--ink-primary);
     }
 
     .top-usd {
       font-size: 11px;
-      color: var(--text-muted);
+      color: var(--ink-secondary);
     }
 
     .container {
@@ -235,8 +187,8 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      background: rgba(20, 38, 27, 0.72);
-      border: 1px solid rgba(74, 222, 128, 0.18);
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
       border-radius: 14px;
       padding: 8px 12px;
       margin-bottom: 12px;
@@ -246,11 +198,11 @@
     .brand-tag {
       font-weight: 800;
       letter-spacing: 0.6px;
-      color: var(--accent-bright);
+      color: var(--ink-primary);
     }
 
     .brand-meta {
-      color: var(--text-muted);
+      color: var(--ink-secondary);
       font-weight: 600;
     }
 
@@ -269,18 +221,17 @@
     }
 
     .card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
       border-radius: 20px;
       padding: 16px;
       margin-bottom: 14px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
       overflow: hidden;
     }
 
     .mining-card {
-      background: linear-gradient(180deg, rgba(22, 46, 31, 0.94) 0%, rgba(11, 21, 15, 0.97) 100%);
-      border: 1px solid rgba(250, 204, 21, 0.25);
+      background: var(--surface-1);
+      border: 1px solid var(--border-strong);
       position: relative;
     }
 
@@ -299,18 +250,19 @@
       display: flex;
       align-items: center;
       gap: 4px;
+      color: var(--ink-primary);
     }
 
     .badge-free {
-      background: rgba(250, 204, 21, 0.12);
-      border: 1px solid rgba(250, 204, 21, 0.4);
-      color: var(--accent-gold);
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-secondary);
     }
 
     .badge-boost {
-      background: rgba(74, 222, 128, 0.14);
-      border: 1px solid rgba(74, 222, 128, 0.4);
-      color: var(--accent-bright);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
       cursor: pointer;
     }
 
@@ -323,42 +275,6 @@
       align-items: center;
       justify-content: center;
       border-radius: 50%;
-      will-change: transform, box-shadow;
-      animation: miningCirclePulse 2.8s ease-in-out infinite;
-    }
-
-    .circle-wrapper.is-ready {
-      animation: miningCircleReadyPulse 1.9s ease-in-out infinite;
-    }
-
-    @keyframes miningCirclePulse {
-      0%, 100% {
-        transform: scale(1);
-        box-shadow:
-          0 0 18px rgba(74, 222, 128, 0.14),
-          0 0 36px rgba(250, 204, 21, 0.08);
-      }
-      50% {
-        transform: scale(1.032);
-        box-shadow:
-          0 0 28px rgba(74, 222, 128, 0.3),
-          0 0 54px rgba(250, 204, 21, 0.18);
-      }
-    }
-
-    @keyframes miningCircleReadyPulse {
-      0%, 100% {
-        transform: scale(1);
-        box-shadow:
-          0 0 24px rgba(74, 222, 128, 0.28),
-          0 0 48px rgba(250, 204, 21, 0.22);
-      }
-      50% {
-        transform: scale(1.045);
-        box-shadow:
-          0 0 38px rgba(74, 222, 128, 0.46),
-          0 0 68px rgba(250, 204, 21, 0.34);
-      }
     }
 
     .progress-ring {
@@ -368,13 +284,13 @@
     }
 
     .progress-ring__circle-bg {
-      stroke: rgba(255, 255, 255, 0.08);
+      stroke: var(--surface-3);
       stroke-width: 12;
-      fill: rgba(10, 16, 12, 0.65);
+      fill: var(--bg-pure);
     }
 
     .progress-ring__circle {
-      stroke: url(#goldGradient);
+      stroke: var(--ink-primary);
       stroke-width: 12;
       stroke-linecap: round;
       fill: transparent;
@@ -391,28 +307,27 @@
     .mined-label {
       font-size: 11px;
       letter-spacing: 1.5px;
-      color: var(--text-muted);
+      color: var(--ink-secondary);
       font-weight: 600;
     }
 
     .mined-amount {
       font-size: 40px;
       font-weight: 800;
-      color: var(--accent-bright);
+      color: var(--ink-primary);
       line-height: 1.1;
       margin: 4px 0;
-      text-shadow: 0 0 18px rgba(74, 222, 128, 0.35);
     }
 
     .mined-ticker {
       font-size: 13px;
       font-weight: 700;
-      color: #d1d5db;
+      color: var(--ink-secondary);
     }
 
     .mined-usd {
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--ink-muted);
       margin-top: 2px;
     }
 
@@ -425,7 +340,9 @@
     }
 
     .status-pill {
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-primary);
       padding: 6px 12px;
       border-radius: 20px;
       font-size: 12px;
@@ -438,26 +355,26 @@
     .btn-primary {
       width: 100%;
       padding: 15px;
-      border: none;
+      border: 1px solid var(--ink-primary);
       border-radius: 14px;
-      background: linear-gradient(90deg, #22c55e 0%, #4ade80 100%);
-      color: #051b0d;
+      background: var(--ink-primary);
+      color: var(--ink-inverse);
       font-size: 15px;
       font-weight: 800;
       letter-spacing: 0.5px;
       cursor: pointer;
-      box-shadow: 0 4px 20px rgba(34, 197, 94, 0.35);
-      transition: transform 0.1s, opacity 0.2s;
+      transition: transform 0.1s, opacity 0.2s, background 0.15s;
     }
 
     .btn-primary:active {
       transform: scale(0.98);
+      opacity: 0.9;
     }
 
     .btn-primary:disabled {
-      background: #1f2937;
-      color: #6b7280;
-      box-shadow: none;
+      background: var(--surface-2);
+      border-color: var(--border-subtle);
+      color: var(--ink-muted);
       cursor: not-allowed;
     }
 
@@ -484,11 +401,13 @@
     .token-price {
       font-size: 28px;
       font-weight: 800;
+      color: var(--ink-primary);
     }
 
     .price-change {
-      background: rgba(239, 68, 68, 0.18);
-      color: #f87171;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-secondary);
       padding: 4px 8px;
       border-radius: 8px;
       font-size: 12px;
@@ -496,8 +415,9 @@
     }
 
     .price-change.positive {
-      background: rgba(34, 197, 94, 0.18);
-      color: #4ade80;
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
     }
 
     .stats-grid {
@@ -508,20 +428,22 @@
     }
 
     .stat-box {
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
       padding: 12px;
       border-radius: 12px;
     }
 
     .stat-label {
       font-size: 11px;
-      color: var(--text-muted);
+      color: var(--ink-secondary);
       margin-bottom: 4px;
     }
 
     .stat-val {
       font-size: 16px;
       font-weight: 700;
+      color: var(--ink-primary);
     }
 
     .contract-row {
@@ -529,11 +451,12 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      background: rgba(0, 0, 0, 0.3);
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
       padding: 10px 12px;
       border-radius: 12px;
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--ink-secondary);
       min-width: 0;
     }
 
@@ -543,6 +466,7 @@
       white-space: nowrap;
       font-family: monospace;
       font-size: 11px;
+      color: var(--ink-primary);
       min-width: 0;
     }
 
@@ -550,6 +474,7 @@
       font-size: 13px;
       font-weight: 800;
       letter-spacing: 0.8px;
+      color: var(--ink-primary);
       margin: 18px 0 10px;
       display: flex;
       align-items: center;
@@ -563,43 +488,44 @@
     }
 
     .plan-card {
-      background: linear-gradient(180deg, rgba(22, 46, 32, 0.8) 0%, rgba(12, 22, 16, 0.9) 100%);
-      border: 1px solid rgba(52, 211, 153, 0.2);
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
       border-radius: 16px;
       padding: 12px 8px;
       text-align: center;
+      color: var(--ink-primary);
     }
 
     .plan-card.active-plan {
-      border-color: var(--accent-bright);
-      box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.35);
+      border-color: var(--ink-primary);
+      background: var(--surface-2);
     }
 
     .plan-name {
       font-size: 11px;
       font-weight: 700;
-      color: var(--text-muted);
+      color: var(--ink-secondary);
       margin-top: 6px;
     }
 
     .plan-mult {
       font-size: 22px;
       font-weight: 800;
-      color: var(--accent-bright);
+      color: var(--ink-primary);
       margin: 2px 0;
     }
 
     .plan-sub {
       font-size: 9px;
-      color: var(--text-muted);
+      color: var(--ink-muted);
       margin-bottom: 8px;
     }
 
     .plan-price-btn {
       width: 100%;
-      background: rgba(14, 116, 144, 0.35);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: #7dd3fc;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
       font-weight: 700;
       font-size: 12px;
       padding: 6px 0;
@@ -610,17 +536,22 @@
 
     .plan-details {
       font-size: 10px;
-      color: #d1d5db;
+      color: var(--ink-secondary);
       text-align: left;
       line-height: 1.5;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-top: 1px solid var(--border-subtle);
       padding-top: 6px;
+    }
+
+    .plan-details b {
+      color: var(--ink-primary);
     }
 
     .plan-roi {
       margin-top: 8px;
-      background: rgba(34, 197, 94, 0.15);
-      color: #4ade80;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-primary);
       font-size: 10px;
       font-weight: 700;
       padding: 4px;
@@ -628,8 +559,8 @@
     }
 
     .watch-earn-card {
-      background: linear-gradient(180deg, rgba(20, 44, 30, 0.92) 0%, rgba(11, 20, 15, 0.96) 100%);
-      border: 1px solid rgba(74, 222, 128, 0.24);
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
     }
 
     .watch-header {
@@ -643,19 +574,20 @@
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      background: rgba(34, 197, 94, 0.18);
-      border: 1px solid rgba(74, 222, 128, 0.35);
-      color: var(--accent-bright);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 15px;
+      font-size: 14px;
       flex-shrink: 0;
     }
 
     .watch-title {
       font-size: 17px;
       font-weight: 800;
+      color: var(--ink-primary);
     }
 
     .ad-steps-bar {
@@ -668,13 +600,12 @@
     .ad-step-seg {
       height: 7px;
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.12);
+      background: var(--surface-3);
       transition: background 0.25s ease;
     }
 
     .ad-step-seg.filled {
-      background: linear-gradient(90deg, #22c55e 0%, #4ade80 100%);
-      box-shadow: 0 0 8px rgba(74, 222, 128, 0.45);
+      background: var(--ink-primary);
     }
 
     .watch-stats-row {
@@ -687,14 +618,14 @@
     .watch-earned-val {
       font-size: 24px;
       font-weight: 800;
-      color: var(--accent-bright);
+      color: var(--ink-primary);
       letter-spacing: 0.4px;
     }
 
     .watch-counter-val {
       font-size: 16px;
       font-weight: 700;
-      color: var(--text-muted);
+      color: var(--ink-secondary);
     }
 
     .watch-ad-btn {
@@ -709,7 +640,8 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
       padding: 12px;
       border-radius: 14px;
       margin-bottom: 10px;
@@ -718,7 +650,7 @@
     .task-reward {
       font-size: 12px;
       font-weight: 700;
-      color: var(--accent-bright);
+      color: var(--ink-secondary);
       margin-top: 2px;
     }
 
@@ -732,42 +664,45 @@
     .streak-step-seg {
       height: 6px;
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.12);
+      background: var(--surface-3);
       transition: background 0.25s ease;
     }
 
     .streak-step-seg.filled {
-      background: linear-gradient(90deg, #f59e0b 0%, #facc15 100%);
+      background: var(--ink-primary);
     }
 
     .btn-small {
       padding: 8px 14px;
       border-radius: 10px;
-      border: none;
+      border: 1px solid var(--ink-primary);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      background: var(--accent-green);
-      color: #051b0d;
+      background: var(--ink-primary);
+      color: var(--ink-inverse);
       flex-shrink: 0;
       white-space: nowrap;
     }
 
     .btn-small.done {
-      background: rgba(34, 197, 94, 0.15);
-      color: #4ade80;
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
       cursor: default;
     }
 
     .btn-small.locked {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text-muted);
+      background: var(--surface-1);
+      border-color: var(--border-subtle);
+      color: var(--ink-muted);
       cursor: not-allowed;
     }
 
     .invite-hero {
       text-align: center;
-      background: linear-gradient(180deg, rgba(22, 56, 36, 0.85) 0%, rgba(12, 24, 17, 0.9) 100%);
+      background: var(--surface-1);
+      border: 1px solid var(--border-strong);
     }
 
     .invite-buttons {
@@ -780,9 +715,9 @@
     .btn-secondary {
       padding: 14px;
       border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: rgba(255, 255, 255, 0.06);
-      color: #fff;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--ink-primary);
       font-weight: 700;
       font-size: 14px;
       cursor: pointer;
@@ -799,7 +734,7 @@
     .milestone-bar {
       width: 100%;
       height: 6px;
-      background: rgba(255, 255, 255, 0.1);
+      background: var(--surface-3);
       border-radius: 6px;
       margin-top: 8px;
       overflow: hidden;
@@ -807,7 +742,7 @@
 
     .milestone-fill {
       height: 100%;
-      background: var(--accent-bright);
+      background: var(--ink-primary);
       border-radius: 6px;
     }
 
@@ -824,11 +759,11 @@
       flex: 1 1 auto;
       width: 100%;
       min-width: 0;
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
       border-radius: 12px;
       padding: 12px 14px;
-      color: #fff;
+      color: var(--ink-primary);
       font-size: 18px;
       font-weight: 700;
       outline: none;
@@ -846,7 +781,7 @@
 
     .empty-history {
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--ink-secondary);
       text-align: center;
       padding: 10px 0;
     }
@@ -858,15 +793,13 @@
       right: 16px;
       max-width: 448px;
       margin: 0 auto;
-      background: rgba(14, 24, 18, 0.94);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--surface-1);
+      border: 1px solid var(--border-strong);
       border-radius: 26px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       padding: 6px;
       z-index: 100;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
     }
 
     .nav-item {
@@ -876,7 +809,7 @@
       justify-content: center;
       padding: 8px 4px;
       border-radius: 20px;
-      color: var(--text-muted);
+      color: var(--ink-secondary);
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
@@ -884,9 +817,9 @@
     }
 
     .nav-item.active {
-      background: rgba(34, 197, 94, 0.18);
-      color: var(--accent-bright);
-      border: 1px solid rgba(74, 222, 128, 0.3);
+      background: var(--surface-2);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
     }
 
     .nav-icon {
@@ -910,9 +843,9 @@
       top: 75px;
       left: 50%;
       transform: translateX(-50%);
-      background: #14532d;
-      border: 1px solid #4ade80;
-      color: #fff;
+      background: var(--surface-2);
+      border: 1px solid var(--ink-primary);
+      color: var(--ink-primary);
       padding: 10px 18px;
       border-radius: 20px;
       font-size: 13px;
@@ -933,8 +866,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.84);
-      backdrop-filter: blur(8px);
+      background: rgba(0, 0, 0, 0.88);
       z-index: 300;
       align-items: center;
       justify-content: center;
@@ -948,29 +880,29 @@
     .pay-sheet {
       width: 100%;
       max-width: 400px;
-      background: linear-gradient(180deg, #13281c 0%, #0a140e 100%);
-      border: 1px solid rgba(74, 222, 128, 0.3);
+      background: var(--surface-1);
+      border: 1px solid var(--border-strong);
       border-radius: 22px;
       padding: 18px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.7);
     }
 
     .pay-title {
       font-size: 18px;
       font-weight: 800;
+      color: var(--ink-primary);
       margin-bottom: 6px;
     }
 
     .pay-sub {
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--ink-secondary);
       line-height: 1.45;
       margin-bottom: 12px;
     }
 
     .pay-box {
-      background: rgba(0, 0, 0, 0.38);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 14px;
@@ -989,9 +921,9 @@
       text-decoration: none;
       padding: 12px;
       border-radius: 12px;
-      background: rgba(56, 189, 248, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: #7dd3fc;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
       font-size: 13px;
       font-weight: 700;
     }
@@ -999,9 +931,9 @@
     .pay-cancel-btn {
       padding: 11px;
       border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: transparent;
-      color: #d1d5db;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-pure);
+      color: var(--ink-secondary);
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -1012,29 +944,19 @@
       font-size: 12px;
       line-height: 1.4;
       min-height: 18px;
-      color: #9ca3af;
+      color: var(--ink-secondary);
     }
   </style>
 </head>
 <body>
 
-  <div class="ambient-embers" id="ambientEmbers" aria-hidden="true"></div>
-
   <svg width="0" height="0" style="position:absolute">
     <defs>
-      <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#facc15" />
-        <stop offset="50%" stop-color="#f59e0b" />
-        <stop offset="100%" stop-color="#ea580c" />
-      </linearGradient>
-      <symbol id="utya-duck" viewBox="0 0 64 64">
-        <circle cx="32" cy="32" r="30" fill="#172a1e"/>
-        <ellipse cx="33" cy="43" rx="14" ry="11" fill="#facc15"/>
-        <ellipse cx="18" cy="37" rx="6" ry="3.5" transform="rotate(-35 18 37)" fill="#fde047"/>
-        <circle cx="32" cy="24" r="11" fill="#facc15"/>
-        <circle cx="28" cy="22" r="1.8" fill="#111827"/>
-        <circle cx="36" cy="22" r="1.8" fill="#111827"/>
-        <ellipse cx="32" cy="27" rx="5.5" ry="2.8" fill="#ea580c"/>
+      <symbol id="utya-duck" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="9.5" cy="10.5" r="1.2" fill="currentColor"/>
+        <circle cx="14.5" cy="10.5" r="1.2" fill="currentColor"/>
+        <path d="M9.5 14.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
       </symbol>
     </defs>
   </svg>
@@ -1046,7 +968,7 @@
       <div class="avatar-box">
         <img class="avatar-photo" id="headerAvatarPhoto" alt="Аватар игрока">
         <span class="avatar-fallback" id="headerAvatarFallback">
-          <svg width="38" height="38"><use href="#utya-duck"/></svg>
+          <svg width="20" height="20"><use href="#utya-duck"/></svg>
         </span>
       </div>
       <div style="min-width: 0;">
@@ -1057,9 +979,9 @@
 
     <div class="wallet-balance-box">
       <div class="wallet-top-controls">
-        <button class="lang-toggle-btn" id="langToggleBtn" type="button" onclick="toggleLanguage()">🌐 EN</button>
+        <button class="lang-toggle-btn" id="langToggleBtn" type="button" onclick="toggleLanguage()">EN</button>
         <div class="wallet-pill" id="headerWalletBtn" onclick="connectWallet()">
-          <span>💳</span> <span id="walletShort">Connect TON</span>
+          <span id="walletShort">Connect TON</span>
         </div>
       </div>
       <div class="top-balance"><span id="headerBalance">0</span> UTYA</div>
@@ -1070,15 +992,15 @@
   <main class="container">
 
     <div class="brand-strip">
-      <span class="brand-tag" id="brandStripTag">🦆 UTYA TON MINE</span>
+      <span class="brand-tag" id="brandStripTag">UTYA TON MINE</span>
       <span class="brand-meta" id="brandStripMeta">ЦИКЛЫ 3Ч • БУСТЫ TON</span>
     </div>
 
     <section id="tab-home" class="tab-view active">
       <div class="card mining-card">
         <div class="mining-badges">
-          <div class="badge badge-free" id="currentPlanBadge">⚡ FREE 1X</div>
-          <div class="badge badge-boost" onclick="scrollToBoosts()" id="topBoostBadge">🚀 БУСТ ДО 20×</div>
+          <div class="badge badge-free" id="currentPlanBadge">FREE 1X</div>
+          <div class="badge badge-boost" onclick="scrollToBoosts()" id="topBoostBadge">БУСТ ДО 20×</div>
         </div>
 
         <div class="circle-wrapper" id="miningCircleWrapper">
@@ -1095,13 +1017,13 @@
         </div>
 
         <div class="status-pills">
-          <div class="status-pill" style="color: #4ade80;">⚡ <span id="multiplierText">1x</span></div>
-          <div class="status-pill" style="color: #fde047;">⛏️ <span id="hourlyRateText">+3.3/ч</span></div>
-          <div class="status-pill" id="timerPill">🕒 <span id="timerText">READY</span></div>
+          <div class="status-pill"><span id="multiplierText">1x</span></div>
+          <div class="status-pill"><span id="hourlyRateText">+3.3/ч</span></div>
+          <div class="status-pill" id="timerPill"><span id="timerText">READY</span></div>
         </div>
 
         <button class="btn-primary" id="claimBtn" onclick="claimTokens()">
-          🔥 <span id="claimBtnPrefix">CLAIM</span> <span id="claimBtnAmount">10</span> UTYA
+          <span id="claimBtnPrefix">CLAIM</span> <span id="claimBtnAmount">10</span> UTYA
         </button>
       </div>
 
@@ -1110,15 +1032,15 @@
           <div class="token-title-wrap">
             <div class="avatar-box" style="width: 38px; height: 38px;">
               <span class="avatar-fallback">
-                <svg width="34" height="34"><use href="#utya-duck"/></svg>
+                <svg width="20" height="20"><use href="#utya-duck"/></svg>
               </span>
             </div>
             <div>
               <div style="font-weight: 800; font-size: 16px;" id="tokenTitle">Utya</div>
-              <div style="font-size: 12px; color: var(--text-muted);" id="tokenSymbol">$UTYA</div>
+              <div style="font-size: 12px; color: var(--ink-secondary);" id="tokenSymbol">$UTYA</div>
             </div>
           </div>
-          <button class="btn-small" style="background: rgba(255,255,255,0.08); color: #fff;" id="refreshMarketBtn" onclick="refreshMarket(true)">🔄</button>
+          <button class="btn-small" id="refreshMarketBtn" onclick="refreshMarket(true)">↻</button>
         </div>
 
         <div class="token-price-row">
@@ -1147,19 +1069,18 @@
 
         <div class="contract-row">
           <span class="contract-addr-text" id="tokenContractShort">EQBaCgUw...taneLA</span>
-          <button class="btn-small" style="padding: 5px 10px;" onclick="copyContractAddress()">📋</button>
+          <button class="btn-small" style="padding: 5px 10px;" onclick="copyContractAddress()">COPY</button>
         </div>
       </div>
 
       <div id="boostsSection">
-        <div class="section-title" id="boostSectionTitle">🚀 BOOST YOUR MINING</div>
-        <div class="card" id="boostNoticeCard" style="padding: 12px; font-size: 12px; color: #93c5fd; border-color: rgba(56, 189, 248, 0.25);">
-          🕒 <b>7-day plans</b> — увеличивают хешрейт и награду за каждый клейм только после оплаты в TON
+        <div class="section-title" id="boostSectionTitle">BOOST YOUR MINING</div>
+        <div class="card" id="boostNoticeCard" style="padding: 12px; font-size: 12px; color: var(--ink-secondary);">
+          <b>7-day plans</b> — увеличивают хешрейт и награду за каждый клейм только после оплаты в TON
         </div>
 
         <div class="plans-grid">
           <div class="plan-card" id="plan-card-SPARK">
-            <div>🥉</div>
             <div class="plan-name">SPARK</div>
             <div class="plan-mult">3x</div>
             <div class="plan-sub hash-power-label">HASH POWER</div>
@@ -1173,7 +1094,6 @@
           </div>
 
           <div class="plan-card" id="plan-card-BLAZE">
-            <div>🥈</div>
             <div class="plan-name">BLAZE</div>
             <div class="plan-mult">8x</div>
             <div class="plan-sub hash-power-label">HASH POWER</div>
@@ -1187,7 +1107,6 @@
           </div>
 
           <div class="plan-card" id="plan-card-INFERNO">
-            <div>🥇</div>
             <div class="plan-name">INFERNO</div>
             <div class="plan-mult">20x</div>
             <div class="plan-sub hash-power-label">HASH POWER</div>
@@ -1238,10 +1157,10 @@
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
           <div>
             <div style="font-weight: 800; font-size: 16px;" id="claimStreakTitleText">Серия клеймов подряд</div>
-            <div style="font-size: 12px; color: var(--text-muted); margin-top: 3px;" id="claimStreakSubText">3 клейма подряд • <span id="claimStreakCountText">0/3</span></div>
+            <div style="font-size: 12px; color: var(--ink-secondary); margin-top: 3px;" id="claimStreakSubText">3 клейма подряд • <span id="claimStreakCountText">0/3</span></div>
             <div class="task-reward">+50 UTYA</div>
           </div>
-          <button class="btn-small locked" id="claimStreakBtn" type="button">🔒 0/3</button>
+          <button class="btn-small locked" id="claimStreakBtn" type="button">0/3</button>
         </div>
         <div class="streak-steps-bar" id="claimStreakStepsBar" aria-hidden="true">
           <div class="streak-step-seg"></div>
@@ -1253,7 +1172,7 @@
       <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
         <div>
           <div style="font-weight: 800; font-size: 16px;" id="checkinTitleText">Daily Check-in</div>
-          <div style="font-size: 12px; color: var(--text-muted); margin-top: 3px;" id="streakText">0 day streak</div>
+          <div style="font-size: 12px; color: var(--ink-secondary); margin-top: 3px;" id="streakText">0 day streak</div>
         </div>
         <button class="btn-primary" style="width: auto; padding: 10px 18px; font-size: 13px;" id="checkinBtn" onclick="dailyCheckIn()">
           CHECK IN (+25)
@@ -1261,14 +1180,14 @@
       </div>
 
       <div class="card" style="margin-bottom: 0;">
-        <div class="section-title" style="margin-top: 0;" id="boostPurchasesTitle">⚡ Boost Purchase Tasks</div>
+        <div class="section-title" style="margin-top: 0;" id="boostPurchasesTitle">Задания за покупку буста</div>
 
         <div class="task-row">
           <div>
             <div style="font-weight: 700; font-size: 14px;" id="buyBoost1Title">1-й купленный буст</div>
             <div class="task-reward">+100 UTYA</div>
           </div>
-          <button class="btn-small locked" id="boostPurchase1Btn" type="button">🔒 LOCKED</button>
+          <button class="btn-small locked" id="boostPurchase1Btn" type="button">LOCKED</button>
         </div>
 
         <div class="task-row">
@@ -1276,7 +1195,7 @@
             <div style="font-weight: 700; font-size: 14px;" id="buyBoost2Title">2-й купленный буст</div>
             <div class="task-reward">+500 UTYA</div>
           </div>
-          <button class="btn-small locked" id="boostPurchase2Btn" type="button">🔒 LOCKED</button>
+          <button class="btn-small locked" id="boostPurchase2Btn" type="button">LOCKED</button>
         </div>
 
         <div class="task-row" style="margin-bottom: 0;">
@@ -1284,55 +1203,55 @@
             <div style="font-weight: 700; font-size: 14px;" id="buyBoost3Title">3-й купленный буст</div>
             <div class="task-reward">+1000 UTYA</div>
           </div>
-          <button class="btn-small locked" id="boostPurchase3Btn" type="button">🔒 LOCKED</button>
+          <button class="btn-small locked" id="boostPurchase3Btn" type="button">LOCKED</button>
         </div>
       </div>
     </section>
 
     <section id="tab-invite" class="tab-view">
       <div class="card invite-hero">
-        <div style="font-size: 22px; font-weight: 800; margin-bottom: 6px;" id="inviteHeroTitle">Invite Friends,<br>Share the Duck 🦆</div>
-        <div style="font-size: 13px; color: #d1d5db; margin-bottom: 12px;" id="inviteHeroSub">Earn <b>75 UTYA</b> per active referral</div>
+        <div style="font-size: 22px; font-weight: 800; margin-bottom: 6px;" id="inviteHeroTitle">Invite Friends,<br>Share UTYA</div>
+        <div style="font-size: 13px; color: var(--ink-secondary); margin-bottom: 12px;" id="inviteHeroSub">Earn <b>75 UTYA</b> per active referral</div>
 
-        <div id="inviteConditionBox" style="background: rgba(0,0,0,0.28); padding: 12px; border-radius: 12px; font-size: 12px; text-align: left; color: #9ca3af; line-height: 1.5;">
-          ℹ️ Реферал засчитывается после того, как друг:<br>
+        <div id="inviteConditionBox" style="background: var(--surface-2); border: 1px solid var(--border-subtle); padding: 12px; border-radius: 12px; font-size: 12px; text-align: left; color: var(--ink-secondary); line-height: 1.5;">
+          Реферал засчитывается после того, как друг:<br>
           ② Сделает первый клейм майнинга
         </div>
 
         <div class="invite-buttons">
-          <button class="btn-primary" style="padding: 12px; font-size: 13px;" id="copyLinkBtn" onclick="copyRefLink()">📋 Copy Link</button>
-          <button class="btn-secondary" style="padding: 12px; font-size: 13px;" id="shareLinkBtn" onclick="shareRefLink()">↪️ Share</button>
+          <button class="btn-primary" style="padding: 12px; font-size: 13px;" id="copyLinkBtn" onclick="copyRefLink()">Copy Link</button>
+          <button class="btn-secondary" style="padding: 12px; font-size: 13px;" id="shareLinkBtn" onclick="shareRefLink()">Share</button>
         </div>
       </div>
 
       <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
         <div>
-          <div style="font-size: 11px; color: var(--text-muted);" id="refEarnedLabel">EARNED FROM REFERRALS</div>
-          <div style="font-size: 24px; font-weight: 800; color: var(--accent-bright); margin-top: 2px;">
-            <span id="refEarnedAmount">0</span> <span style="font-size: 13px; color: #fff;">UTYA</span>
+          <div style="font-size: 11px; color: var(--ink-secondary);" id="refEarnedLabel">EARNED FROM REFERRALS</div>
+          <div style="font-size: 24px; font-weight: 800; color: var(--ink-primary); margin-top: 2px;">
+            <span id="refEarnedAmount">0</span> <span style="font-size: 13px; color: var(--ink-secondary);">UTYA</span>
           </div>
         </div>
-        <div style="font-size: 28px;">🪙</div>
+        <div style="font-size: 14px; font-weight: 800; color: var(--ink-secondary);">UTYA</div>
       </div>
 
       <div class="stats-grid">
         <div class="card" style="text-align: center; margin-bottom: 0;">
-          <div style="font-size: 28px; font-weight: 800; color: var(--accent-bright);" id="activeRefsCount">0</div>
-          <div style="font-size: 11px; color: var(--text-muted);" id="activeRefsLabel">ACTIVE</div>
+          <div style="font-size: 28px; font-weight: 800; color: var(--ink-primary);" id="activeRefsCount">0</div>
+          <div style="font-size: 11px; color: var(--ink-secondary);" id="activeRefsLabel">ACTIVE</div>
         </div>
         <div class="card" style="text-align: center; margin-bottom: 0;">
-          <div style="font-size: 28px; font-weight: 800; color: #9ca3af;" id="inactiveRefsCount">0</div>
-          <div style="font-size: 11px; color: var(--text-muted);" id="inactiveRefsLabel">INACTIVE</div>
+          <div style="font-size: 28px; font-weight: 800; color: var(--ink-muted);" id="inactiveRefsCount">0</div>
+          <div style="font-size: 11px; color: var(--ink-secondary);" id="inactiveRefsLabel">INACTIVE</div>
         </div>
       </div>
 
       <div class="card" style="margin-top: 14px;">
-        <div class="section-title" style="margin-top: 0;" id="milestonesTitle">🏆 Milestones</div>
+        <div class="section-title" style="margin-top: 0;" id="milestonesTitle">Milestones</div>
 
         <div class="milestone-item">
           <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;">
             <span id="milestone50Label">50 Referrals (0/50)</span>
-            <span style="color: var(--accent-bright);">+1000 UTYA</span>
+            <span style="color: var(--ink-primary);">+1000 UTYA</span>
           </div>
           <div class="milestone-bar"><div class="milestone-fill" id="milestone50Bar" style="width: 0%;"></div></div>
         </div>
@@ -1340,7 +1259,7 @@
         <div class="milestone-item">
           <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;">
             <span id="milestone100Label">100 Referrals (0/100)</span>
-            <span style="color: var(--accent-bright);">+2500 UTYA</span>
+            <span style="color: var(--ink-primary);">+2500 UTYA</span>
           </div>
           <div class="milestone-bar"><div class="milestone-fill" id="milestone100Bar" style="width: 0%;"></div></div>
         </div>
@@ -1348,7 +1267,7 @@
         <div class="milestone-item">
           <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;">
             <span id="milestone500Label">500 Referrals (0/500)</span>
-            <span style="color: var(--accent-bright);">+3500 UTYA</span>
+            <span style="color: var(--ink-primary);">+3500 UTYA</span>
           </div>
           <div class="milestone-bar"><div class="milestone-fill" id="milestone500Bar" style="width: 0%;"></div></div>
         </div>
@@ -1356,7 +1275,7 @@
         <div class="milestone-item">
           <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;">
             <span id="milestone1000Label">1000 Referrals (0/1000)</span>
-            <span style="color: var(--accent-bright);">+5000 UTYA</span>
+            <span style="color: var(--ink-primary);">+5000 UTYA</span>
           </div>
           <div class="milestone-bar"><div class="milestone-fill" id="milestone1000Bar" style="width: 0%;"></div></div>
         </div>
@@ -1369,7 +1288,7 @@
           <div class="avatar-box">
             <img class="avatar-photo" id="walletAvatarPhoto" alt="Аватар игрока">
             <span class="avatar-fallback" id="walletAvatarFallback">
-              <svg width="38" height="38"><use href="#utya-duck"/></svg>
+              <svg width="20" height="20"><use href="#utya-duck"/></svg>
             </span>
           </div>
           <div style="min-width: 0;">
@@ -1383,33 +1302,33 @@
             <div class="stat-label" id="totalWithdrawnLabel">TOTAL WITHDRAWN</div>
             <div class="stat-val" id="totalWithdrawn">0 UTYA</div>
           </div>
-          <div class="stat-box" style="border: 1px solid rgba(74, 222, 128, 0.25);">
+          <div class="stat-box" style="border: 1px solid var(--border-strong);">
             <div class="stat-label" id="availableWithdrawLabel">AVAILABLE TO WITHDRAW</div>
-            <div class="stat-val" style="color: var(--accent-bright);"><span id="walletAvailable">0</span> UTYA</div>
+            <div class="stat-val" style="color: var(--ink-primary);"><span id="walletAvailable">0</span> UTYA</div>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <div class="section-title" style="margin-top: 0;" id="withdrawSectionTitle">💸 Withdraw</div>
+        <div class="section-title" style="margin-top: 0;" id="withdrawSectionTitle">Withdraw</div>
 
         <div class="input-group">
           <input type="number" class="withdraw-input" id="withdrawInput" placeholder="0" min="2000">
           <button class="btn-small max-btn" id="maxWithdrawBtn" type="button" onclick="setMaxWithdraw()">MAX</button>
         </div>
 
-        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;" id="minWithdrawHint">Minimum: 2 000 UTYA</div>
+        <div style="font-size: 12px; color: var(--ink-secondary); margin-bottom: 14px;" id="minWithdrawHint">Minimum: 2 000 UTYA</div>
 
         <div class="contract-row" style="margin-bottom: 14px;">
           <span class="contract-addr-text" id="walletAddressFull">Кошелек не подключен</span>
-          <button class="btn-small" style="background: rgba(56, 189, 248, 0.2); color: #7dd3fc;" id="walletActionBtn" onclick="connectWallet()">Connect</button>
+          <button class="btn-small" id="walletActionBtn" onclick="connectWallet()">Connect</button>
         </div>
 
-        <button class="btn-primary" id="withdrawSubmitBtn" onclick="submitWithdraw()">🔒 WITHDRAW</button>
+        <button class="btn-primary" id="withdrawSubmitBtn" onclick="submitWithdraw()">WITHDRAW</button>
       </div>
 
       <div class="card">
-        <div class="section-title" style="margin-top: 0;" id="withdrawHistoryTitle">🕒 Withdrawal History</div>
+        <div class="section-title" style="margin-top: 0;" id="withdrawHistoryTitle">Withdrawal History</div>
         <div id="withdrawHistoryList">
           <div class="empty-history">Заявок на вывод пока нет</div>
         </div>
@@ -1427,21 +1346,21 @@
 
       <div class="pay-box">
         <div style="display:flex; justify-content:space-between; gap:8px;">
-          <span style="color:var(--text-muted);" id="payAmountLabel">К оплате:</span>
-          <strong id="payModalAmount" style="color:var(--accent-gold);">3 TON</strong>
+          <span style="color:var(--ink-secondary);" id="payAmountLabel">К оплате:</span>
+          <strong id="payModalAmount" style="color:var(--ink-primary);">3 TON</strong>
         </div>
         <div style="display:flex; justify-content:space-between; gap:8px; margin-top:6px;">
-          <span style="color:var(--text-muted);" id="payMultLabel">Множитель:</span>
-          <strong id="payModalMult" style="color:var(--accent-bright);">3x</strong>
+          <span style="color:var(--ink-secondary);" id="payMultLabel">Множитель:</span>
+          <strong id="payModalMult" style="color:var(--ink-primary);">3x</strong>
         </div>
       </div>
 
       <div class="pay-actions">
         <button class="btn-primary" id="confirmTonPayBtn" type="button" onclick="executeTonBoostPayment()">
-          💎 Оплатить через TON Connect
+          Оплатить через TON Connect
         </button>
         <a class="pay-link-btn" id="payTonDeepLink" href="#">
-          ↗ Открыть платёж в TON-кошельке
+          Открыть платёж в TON-кошельке
         </a>
         <button class="pay-cancel-btn" id="payCancelBtn" type="button" onclick="closePaymentPage()">
           Отмена
@@ -1514,45 +1433,6 @@
     const STORAGE_KEY = 'utya_ton_mine_state_v5';
     const LANG_KEY = 'utya_lang_v1';
 
-    function initAmbientEmbers() {
-      const container = document.getElementById('ambientEmbers');
-      if (!container) return;
-      const palette = [
-        'rgba(74, 222, 128, 0.85)',
-        'rgba(250, 204, 21, 0.8)',
-        'rgba(52, 211, 153, 0.75)',
-        'rgba(253, 224, 71, 0.7)'
-      ];
-      const count = 18;
-      const frag = document.createDocumentFragment();
-      for (let i = 0; i < count; i++) {
-        const dot = document.createElement('span');
-        dot.className = 'ember-dot';
-        const size = 8 + ((i * 7) % 14);
-        const blur = 4 + ((i * 3) % 6);
-        const x = ((i * 19 + 7) % 94) + 3;
-        const drift = ((i % 2 === 0 ? 1 : -1) * (10 + (i % 5) * 4));
-        const fallDur = 10 + (i % 7) * 2.2;
-        const twinkleDur = 2.1 + (i % 4) * 0.7;
-        const delay = -((i * 1.7) % fallDur);
-        const peakOpacity = (0.45 + (i % 4) * 0.12).toFixed(2);
-        const color = palette[i % palette.length];
-
-        dot.style.setProperty('--x', `${x}%`);
-        dot.style.setProperty('--size', `${size}px`);
-        dot.style.setProperty('--blur', `${blur}px`);
-        dot.style.setProperty('--drift', `${drift}px`);
-        dot.style.setProperty('--fall-dur', `${fallDur}s`);
-        dot.style.setProperty('--twinkle-dur', `${twinkleDur}s`);
-        dot.style.setProperty('--delay', `${delay}s`);
-        dot.style.setProperty('--peak-opacity', peakOpacity);
-        dot.style.setProperty('--color', color);
-        frag.appendChild(dot);
-      }
-      container.innerHTML = '';
-      container.appendChild(frag);
-    }
-
     function crc16Ccitt(bytes) {
       let crc = 0x0000;
       for (let i = 0; i < bytes.length; i++) {
@@ -1608,10 +1488,10 @@
     const TRANSLATIONS = {
       ru: {
         htmlLang: 'ru',
-        toggleBtn: '🌐 EN',
-        brandStripTag: '🦆 UTYA TON MINE',
+        toggleBtn: 'EN',
+        brandStripTag: 'UTYA TON MINE',
         brandStripMeta: 'ЦИКЛЫ 3Ч • БУСТЫ TON',
-        topBoostBadge: '🚀 БУСТ ДО 20×',
+        topBoostBadge: 'БУСТ ДО 20×',
         hourlySuffix: '/ч',
         connectWallet: 'Connect TON',
         disconnectWallet: 'Disconnect',
@@ -1624,8 +1504,8 @@
         liqLabel: 'LIQUIDITY',
         volLabel: 'VOL 24H',
         contractCopied: 'Адрес монеты скопирован',
-        boostSectionTitle: '🚀 BOOST YOUR MINING',
-        boostNoticeHtml: '🕒 <b>7-day plans</b> — увеличивают хешрейт и награду за каждый клейм только после оплаты в TON',
+        boostSectionTitle: 'BOOST YOUR MINING',
+        boostNoticeHtml: '<b>7-day plans</b> — увеличивают хешрейт и награду за каждый клейм только после оплаты в TON',
         hashPowerLabel: 'HASH POWER',
         perClaimLabel: 'Per claim:',
         dailyLabel: 'Daily (8×):',
@@ -1637,35 +1517,35 @@
         claimStreakTitle: 'Серия клеймов подряд',
         claimStreakSub: (cur, target) => `${target} клеймов подряд • ${cur}/${target}`,
         claimStreakClaimBtn: (reward) => `CLAIM +${reward}`,
-        claimStreakLockedBtn: (cur, target) => `🔒 ${cur}/${target}`,
+        claimStreakLockedBtn: (cur, target) => `${cur}/${target}`,
         checkinTitle: 'Daily Check-in',
         streakSuffix: 'day streak',
         checkinBtn: 'CHECK IN (+25)',
-        claimedBtn: '✓ CLAIMED',
-        boostPurchasesTitle: '⚡ Задания за покупку буста',
+        claimedBtn: 'CLAIMED',
+        boostPurchasesTitle: 'Задания за покупку буста',
         buyBoost1Title: '1-й купленный буст',
         buyBoost2Title: '2-й купленный буст',
         buyBoost3Title: '3-й купленный буст',
-        lockedBtn: '🔒 LOCKED',
-        doneBtn: '✓ DONE',
+        lockedBtn: 'LOCKED',
+        doneBtn: 'DONE',
         claimBonusPrefix: 'CLAIM',
-        inviteHeroTitleHtml: 'Invite Friends,<br>Share the Duck 🦆',
+        inviteHeroTitleHtml: 'Invite Friends,<br>Share UTYA',
         inviteHeroSubHtml: 'Earn <b>75 UTYA</b> per active referral',
-        inviteConditionHtml: 'ℹ️ Реферал засчитывается после того, как друг:<br>② Сделает первый клейм майнинга',
-        copyLinkBtn: '📋 Copy Link',
-        shareLinkBtn: '↪️ Share',
+        inviteConditionHtml: 'Реферал засчитывается после того, как друг:<br>② Сделает первый клейм майнинга',
+        copyLinkBtn: 'Copy Link',
+        shareLinkBtn: 'Share',
         refEarnedLabel: 'EARNED FROM REFERRALS',
         activeRefsLabel: 'ACTIVE',
         inactiveRefsLabel: 'INACTIVE',
-        milestonesTitle: '🏆 Milestones',
+        milestonesTitle: 'Milestones',
         referralsWord: 'Referrals',
         totalWithdrawnLabel: 'TOTAL WITHDRAWN',
         availableWithdrawLabel: 'AVAILABLE TO WITHDRAW',
-        withdrawSectionTitle: '💸 Withdraw',
+        withdrawSectionTitle: 'Withdraw',
         maxBtn: 'MAX',
         minWithdrawHint: 'Minimum: 2 000 UTYA',
-        withdrawSubmitBtn: '🔒 WITHDRAW',
-        withdrawHistoryTitle: '🕒 Withdrawal History',
+        withdrawSubmitBtn: 'WITHDRAW',
+        withdrawHistoryTitle: 'Withdrawal History',
         emptyHistory: 'Заявок на вывод пока нет',
         navHome: 'Home',
         navEarn: 'Earn',
@@ -1675,8 +1555,8 @@
         payModalSub: (tonPrice, mult) => `Подтвердите перевод ${tonPrice} TON. Буст ${mult}x активируется только после подтверждения оплаты.`,
         payAmountLabel: 'К оплате:',
         payMultLabel: 'Множитель:',
-        confirmTonPayBtn: '💎 Оплатить через TON Connect',
-        payTonDeepLink: '↗ Открыть платёж в TON-кошельке',
+        confirmTonPayBtn: 'Оплатить через TON Connect',
+        payTonDeepLink: 'Открыть платёж в TON-кошельке',
         payCancelBtn: 'Отмена',
         payWaitingStatus: 'Ожидание оплаты. Без подтверждения перевода буст не включится.',
         payUnavailableStatus: 'TON Connect недоступен. Откройте приложение в Telegram или используйте ссылку выше.',
@@ -1698,7 +1578,7 @@
         toastNoFunds: 'Недостаточно UTYA на балансе',
         toastWithdrawCreated: 'Заявка на вывод создана!',
         toastRefCopied: 'Реферальная ссылка скопирована!',
-        toastShareText: 'Майни $UTYA вместе со мной в Telegram! 🦆🔥',
+        toastShareText: 'Майни $UTYA вместе со мной в Telegram!',
         toastMarketUpdated: 'Цена монеты обновлена',
         toastMarketNoPool: 'Пул для монеты пока не найден на DEX',
         toastMarketError: 'Не удалось обновить цену монеты',
@@ -1707,10 +1587,10 @@
       },
       en: {
         htmlLang: 'en',
-        toggleBtn: '🌐 RU',
-        brandStripTag: '🦆 UTYA TON MINE',
+        toggleBtn: 'RU',
+        brandStripTag: 'UTYA TON MINE',
         brandStripMeta: '3H CYCLES • TON BOOSTS',
-        topBoostBadge: '🚀 BOOST UP TO 20×',
+        topBoostBadge: 'BOOST UP TO 20×',
         hourlySuffix: '/h',
         connectWallet: 'Connect TON',
         disconnectWallet: 'Disconnect',
@@ -1723,8 +1603,8 @@
         liqLabel: 'LIQUIDITY',
         volLabel: 'VOL 24H',
         contractCopied: 'Token address copied',
-        boostSectionTitle: '🚀 BOOST YOUR MINING',
-        boostNoticeHtml: '🕒 <b>7-day plans</b> — boost hash power and claim rewards only after TON payment confirmation',
+        boostSectionTitle: 'BOOST YOUR MINING',
+        boostNoticeHtml: '<b>7-day plans</b> — boost hash power and claim rewards only after TON payment confirmation',
         hashPowerLabel: 'HASH POWER',
         perClaimLabel: 'Per claim:',
         dailyLabel: 'Daily (8×):',
@@ -1736,35 +1616,35 @@
         claimStreakTitle: 'Claim Streak',
         claimStreakSub: (cur, target) => `${target} claims in a row • ${cur}/${target}`,
         claimStreakClaimBtn: (reward) => `CLAIM +${reward}`,
-        claimStreakLockedBtn: (cur, target) => `🔒 ${cur}/${target}`,
+        claimStreakLockedBtn: (cur, target) => `${cur}/${target}`,
         checkinTitle: 'Daily Check-in',
         streakSuffix: 'day streak',
         checkinBtn: 'CHECK IN (+25)',
-        claimedBtn: '✓ CLAIMED',
-        boostPurchasesTitle: '⚡ Boost Purchase Tasks',
+        claimedBtn: 'CLAIMED',
+        boostPurchasesTitle: 'Boost Purchase Tasks',
         buyBoost1Title: '1st Boost Purchased',
         buyBoost2Title: '2nd Boost Purchased',
         buyBoost3Title: '3rd Boost Purchased',
-        lockedBtn: '🔒 LOCKED',
-        doneBtn: '✓ DONE',
+        lockedBtn: 'LOCKED',
+        doneBtn: 'DONE',
         claimBonusPrefix: 'CLAIM',
-        inviteHeroTitleHtml: 'Invite Friends,<br>Share the Duck 🦆',
+        inviteHeroTitleHtml: 'Invite Friends,<br>Share UTYA',
         inviteHeroSubHtml: 'Earn <b>75 UTYA</b> per active referral',
-        inviteConditionHtml: 'ℹ️ A referral counts once your friend:<br>② Completes their first mining claim',
-        copyLinkBtn: '📋 Copy Link',
-        shareLinkBtn: '↪️ Share',
+        inviteConditionHtml: 'A referral counts once your friend:<br>② Completes their first mining claim',
+        copyLinkBtn: 'Copy Link',
+        shareLinkBtn: 'Share',
         refEarnedLabel: 'EARNED FROM REFERRALS',
         activeRefsLabel: 'ACTIVE',
         inactiveRefsLabel: 'INACTIVE',
-        milestonesTitle: '🏆 Milestones',
+        milestonesTitle: 'Milestones',
         referralsWord: 'Referrals',
         totalWithdrawnLabel: 'TOTAL WITHDRAWN',
         availableWithdrawLabel: 'AVAILABLE TO WITHDRAW',
-        withdrawSectionTitle: '💸 Withdraw',
+        withdrawSectionTitle: 'Withdraw',
         maxBtn: 'MAX',
         minWithdrawHint: 'Minimum: 2 000 UTYA',
-        withdrawSubmitBtn: '🔒 WITHDRAW',
-        withdrawHistoryTitle: '🕒 Withdrawal History',
+        withdrawSubmitBtn: 'WITHDRAW',
+        withdrawHistoryTitle: 'Withdrawal History',
         emptyHistory: 'No withdrawal requests yet',
         navHome: 'Home',
         navEarn: 'Earn',
@@ -1774,8 +1654,8 @@
         payModalSub: (tonPrice, mult) => `Confirm transfer of ${tonPrice} TON. The ${mult}x boost activates only after payment confirmation.`,
         payAmountLabel: 'Amount due:',
         payMultLabel: 'Multiplier:',
-        confirmTonPayBtn: '💎 Pay with TON Connect',
-        payTonDeepLink: '↗ Open payment in TON wallet',
+        confirmTonPayBtn: 'Pay with TON Connect',
+        payTonDeepLink: 'Open payment in TON wallet',
         payCancelBtn: 'Cancel',
         payWaitingStatus: 'Waiting for payment. Boost stays inactive until transfer confirmation.',
         payUnavailableStatus: 'TON Connect is unavailable. Open the mini app in Telegram or use the link above.',
@@ -1797,7 +1677,7 @@
         toastNoFunds: 'Insufficient UTYA balance',
         toastWithdrawCreated: 'Withdrawal request created!',
         toastRefCopied: 'Referral link copied!',
-        toastShareText: 'Mine $UTYA with me on Telegram! 🦆🔥',
+        toastShareText: 'Mine $UTYA with me on Telegram!',
         toastMarketUpdated: 'Token price updated',
         toastMarketNoPool: 'No liquidity pool found for this token on DEX',
         toastMarketError: 'Failed to update token price',
@@ -2378,9 +2258,9 @@
         <div class="task-row" style="margin-bottom: 8px;">
           <div>
             <div style="font-weight: 800; font-size: 15px;">${Number(item.amount).toLocaleString('ru-RU')} UTYA</div>
-            <div style="font-size: 11px; color: var(--text-muted);">${item.date}</div>
+            <div style="font-size: 11px; color: var(--ink-secondary);">${item.date}</div>
           </div>
-          <span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; padding: 4px 10px; border-radius: 10px; font-size: 11px; font-weight: 700;">${item.status || 'PENDING'}</span>
+          <span style="background: var(--surface-3); border: 1px solid var(--border-subtle); color: var(--ink-primary); padding: 4px 10px; border-radius: 10px; font-size: 11px; font-weight: 700;">${item.status || 'PENDING'}</span>
         </div>
       `).join('');
     }
@@ -2481,7 +2361,7 @@
       document.getElementById('walletAvailable').innerText = state.balance.toLocaleString('ru-RU');
       document.getElementById('totalWithdrawn').innerText = `${state.withdrawn.toLocaleString('ru-RU')} UTYA`;
 
-      document.getElementById('currentPlanBadge').innerText = `⚡ ${state.planName}`;
+      document.getElementById('currentPlanBadge').innerText = `${state.planName}`;
       document.getElementById('multiplierText').innerText = `${state.multiplier}x`;
       document.getElementById('hourlyRateText').innerText = `+${hourlyRate}${tr.hourlySuffix}`;
       document.getElementById('claimBtnAmount').innerText = claimReward;
@@ -2567,7 +2447,7 @@
         `ton://transfer/${RECEIVER_TON_ADDRESS}?amount=${nanoAmount}&text=${payloadText}`;
 
       const statusEl = document.getElementById('payModalStatus');
-      statusEl.style.color = '#9ca3af';
+      statusEl.style.color = 'var(--ink-secondary)';
       statusEl.innerText = tr.payWaitingStatus;
 
       document.getElementById('boostPayModal').classList.add('open');
@@ -2586,14 +2466,14 @@
       const payBtn = document.getElementById('confirmTonPayBtn');
 
       if (!tonConnectUI) {
-        statusEl.style.color = '#f87171';
+        statusEl.style.color = 'var(--ink-primary)';
         statusEl.innerText = tr.payUnavailableStatus;
         return;
       }
 
       try {
         payBtn.disabled = true;
-        statusEl.style.color = '#7dd3fc';
+        statusEl.style.color = 'var(--ink-primary)';
         statusEl.innerText = tr.payConnectingStatus;
 
         if (!tonConnectUI.account) {
@@ -2601,7 +2481,7 @@
         }
 
         if (!tonConnectUI.account) {
-          statusEl.style.color = '#f87171';
+          statusEl.style.color = 'var(--ink-secondary)';
           statusEl.innerText = tr.payNoWalletStatus;
           return;
         }
@@ -2637,7 +2517,7 @@
         saveState();
         updateUI();
 
-        statusEl.style.color = '#4ade80';
+        statusEl.style.color = 'var(--ink-primary)';
         statusEl.innerText = tr.paySuccessStatus(order.name, order.mult);
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
         showToast(tr.toastBoostActivated(order.name, order.mult));
@@ -2646,7 +2526,7 @@
           closePaymentPage();
         }, 1200);
       } catch (err) {
-        statusEl.style.color = '#f87171';
+        statusEl.style.color = 'var(--ink-secondary)';
         statusEl.innerText = tr.payCancelledStatus;
       } finally {
         payBtn.disabled = false;
@@ -2753,7 +2633,6 @@
       fetchLiveTokenPrice(false);
     }, 60000);
 
-    initAmbientEmbers();
     initAdsgramController();
     applyStaticTranslations();
     renderTokenMarket();
