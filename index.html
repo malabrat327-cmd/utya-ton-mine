@@ -1501,6 +1501,17 @@
         </div>
       </div>
 
+      <div class="card" id="walletConnectTaskCard">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+          <div>
+            <div style="font-weight: 800; font-size: 16px;" id="walletConnectTaskTitle">Подключение TON-кошелька</div>
+            <div style="font-size: 12px; color: var(--ink-secondary); margin-top: 3px;" id="walletConnectTaskSub">Привяжите кошелёк через TON Connect</div>
+            <div class="task-reward">+50 UTYA</div>
+          </div>
+          <button class="btn-small locked" id="walletConnectTaskBtn" type="button">ЗАКРЫТО</button>
+        </div>
+      </div>
+
       <div class="card" style="margin-bottom: 0;">
         <div class="section-title" style="margin-top: 0;" id="boostPurchasesTitle">Задания за покупку буста</div>
 
@@ -1760,6 +1771,7 @@
     const CHECKIN_STEP_UTYA = 5;
     const CLAIM_STREAK_TARGET = 3;
     const CLAIM_STREAK_REWARD = 50;
+    const WALLET_CONNECT_REWARD = 50;
     const STORAGE_KEY = 'utya_ton_mine_state_v7';
     const LANG_KEY = 'utya_lang_v1';
 
@@ -1985,6 +1997,12 @@
         claimStreakSub: (cur, target) => `${target} клеймов подряд • ${cur}/${target}`,
         claimStreakClaimBtn: (reward) => `ЗАБРАТЬ +${reward}`,
         claimStreakLockedBtn: (cur, target) => `${cur}/${target}`,
+        walletConnectTaskTitle: 'Подключение TON-кошелька',
+        walletConnectTaskSubConnected: 'Кошелёк подключён — награда доступна',
+        walletConnectTaskSubPending: 'Подключите TON-кошелёк, чтобы разблокировать награду',
+        walletConnectTaskSubDone: 'Награда за подключение кошелька получена',
+        walletConnectClaimBtn: (reward) => `ЗАБРАТЬ +${reward}`,
+        toastWalletReward: (reward) => `+${reward} UTYA за подключение кошелька!`,
         checkinTitle: 'Ежедневный вход (30 дней)',
         streakSuffix: 'дн. серия • +5 UTYA/день',
         collapseTo5Btn: '5 ДНЕЙ',
@@ -2087,6 +2105,12 @@
         claimStreakSub: (cur, target) => `${target} claims in a row • ${cur}/${target}`,
         claimStreakClaimBtn: (reward) => `CLAIM +${reward}`,
         claimStreakLockedBtn: (cur, target) => `${cur}/${target}`,
+        walletConnectTaskTitle: 'Connect TON Wallet',
+        walletConnectTaskSubConnected: 'Wallet connected — reward ready',
+        walletConnectTaskSubPending: 'Connect your TON wallet to unlock the reward',
+        walletConnectTaskSubDone: 'Wallet connection reward claimed',
+        walletConnectClaimBtn: (reward) => `CLAIM +${reward}`,
+        toastWalletReward: (reward) => `+${reward} UTYA for connecting your wallet!`,
         checkinTitle: 'Daily Check-in (30 Days)',
         streakSuffix: 'day streak • +5 UTYA/day',
         collapseTo5Btn: '5 DAYS',
@@ -2196,6 +2220,7 @@
       readyToClaim: true,
       cycleEndTime: null,
       walletAddress: null,
+      walletRewardClaimed: false,
       streak: 0,
       checkinCollapsed: false,
       watchCollapsed: false,
@@ -2334,6 +2359,49 @@
       }
     }
 
+    function claimWalletConnectReward() {
+      if (!state.walletAddress || state.walletRewardClaimed) return;
+      const tr = t();
+      state.balance += WALLET_CONNECT_REWARD;
+      state.walletRewardClaimed = true;
+      saveState();
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      showToast(tr.toastWalletReward(WALLET_CONNECT_REWARD));
+      updateUI();
+    }
+
+    function renderWalletConnectTaskUI() {
+      const tr = t();
+      const titleEl = document.getElementById('walletConnectTaskTitle');
+      const subEl = document.getElementById('walletConnectTaskSub');
+      const btn = document.getElementById('walletConnectTaskBtn');
+      if (!titleEl || !subEl || !btn) return;
+
+      titleEl.innerText = tr.walletConnectTaskTitle;
+
+      if (state.walletRewardClaimed) {
+        subEl.innerText = tr.walletConnectTaskSubDone;
+        btn.disabled = true;
+        btn.classList.remove('locked');
+        btn.classList.add('done');
+        btn.innerText = tr.doneBtn;
+        btn.onclick = null;
+      } else if (state.walletAddress) {
+        subEl.innerText = tr.walletConnectTaskSubConnected;
+        btn.disabled = false;
+        btn.classList.remove('locked', 'done');
+        btn.innerText = tr.walletConnectClaimBtn(WALLET_CONNECT_REWARD);
+        btn.onclick = claimWalletConnectReward;
+      } else {
+        subEl.innerText = tr.walletConnectTaskSubPending;
+        btn.disabled = true;
+        btn.classList.remove('done');
+        btn.classList.add('locked');
+        btn.innerText = tr.lockedBtn;
+        btn.onclick = null;
+      }
+    }
+
     function syncMiningTimer() {
       if (state.readyToClaim) {
         return { ready: true, secondsLeft: 0, progress: 1 };
@@ -2431,6 +2499,7 @@
         document.getElementById('walletAddressFull').innerText = tr.walletNotConnected;
         document.getElementById('walletActionBtn').innerText = tr.connectAction;
       }
+      renderWalletConnectTaskUI();
     }
 
     function applyStaticTranslations() {
@@ -2645,6 +2714,7 @@
         state = {
           ...state,
           ...parsed,
+          walletRewardClaimed: Boolean(parsed.walletRewardClaimed),
           streak: Math.max(0, Math.min(CHECKIN_MAX_DAYS, Number(parsed.streak || 0))),
           checkinCollapsed: Boolean(parsed.checkinCollapsed),
           watchCollapsed: Boolean(parsed.watchCollapsed),
@@ -2669,6 +2739,7 @@
           planName: state.planName,
           readyToClaim: state.readyToClaim,
           cycleEndTime: state.cycleEndTime,
+          walletRewardClaimed: state.walletRewardClaimed,
           streak: state.streak,
           checkinCollapsed: state.checkinCollapsed,
           watchCollapsed: state.watchCollapsed,
@@ -2858,6 +2929,7 @@
 
       renderCheckinUI();
       renderClaimStreakUI();
+      renderWalletConnectTaskUI();
       renderReferralsUI();
       renderWithdrawHistory();
       applyBoostPurchaseTaskStates();
