@@ -110,11 +110,17 @@
       text-overflow: ellipsis;
     }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .wallet-balance-box {
+      text-align: right;
       flex-shrink: 0;
+    }
+
+    .wallet-top-controls {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-bottom: 3px;
     }
 
     .lang-toggle-btn {
@@ -126,8 +132,8 @@
       color: var(--accent-bright);
       font-size: 11px;
       font-weight: 800;
-      padding: 6px 10px;
-      border-radius: 12px;
+      padding: 3px 8px;
+      border-radius: 20px;
       cursor: pointer;
       white-space: nowrap;
       transition: transform 0.1s, background 0.2s;
@@ -135,11 +141,6 @@
 
     .lang-toggle-btn:active {
       transform: scale(0.96);
-    }
-
-    .wallet-balance-box {
-      text-align: right;
-      flex-shrink: 0;
     }
 
     .wallet-pill {
@@ -154,7 +155,6 @@
       padding: 3px 9px;
       border-radius: 20px;
       cursor: pointer;
-      margin-bottom: 3px;
     }
 
     .top-balance {
@@ -827,15 +827,15 @@
       </div>
     </div>
 
-    <div class="header-actions">
-      <button class="lang-toggle-btn" id="langToggleBtn" type="button" onclick="toggleLanguage()">🌐 EN</button>
-      <div class="wallet-balance-box">
+    <div class="wallet-balance-box">
+      <div class="wallet-top-controls">
+        <button class="lang-toggle-btn" id="langToggleBtn" type="button" onclick="toggleLanguage()">🌐 EN</button>
         <div class="wallet-pill" id="headerWalletBtn" onclick="connectWallet()">
           <span>💳</span> <span id="walletShort">Connect TON</span>
         </div>
-        <div class="top-balance"><span id="headerBalance">0</span> UTYA</div>
-        <div class="top-usd">≈ $<span id="headerUsd">0.00</span></div>
       </div>
+      <div class="top-balance"><span id="headerBalance">0</span> UTYA</div>
+      <div class="top-usd">≈ $<span id="headerUsd">0.00</span></div>
     </div>
   </header>
 
@@ -1201,11 +1201,12 @@
     const BASE_REWARD = 10;
     const CYCLE_SECONDS = 3 * 60 * 60;
     const RECEIVER_TON_ADDRESS = 'UQCt4lue_6eXuVPQyOcrxWNQK-WMN_aFN-zk1uN4Af_V2LJX';
-    const STORAGE_KEY = 'utya_ton_mine_state_v2';
+    const STORAGE_KEY = 'utya_ton_mine_state_v3';
     const LANG_KEY = 'utya_lang_v1';
 
     try {
       localStorage.removeItem('utya_ton_mine_state_v1');
+      localStorage.removeItem('utya_ton_mine_state_v2');
       localStorage.removeItem('utya_balance_v1');
       localStorage.removeItem('utya_active_boost_v1');
       localStorage.removeItem('utya_last_claim_v1');
@@ -1279,7 +1280,7 @@
         payConfirmStatus: (tonPrice) => `Подтвердите перевод ${tonPrice} TON в кошельке...`,
         paySuccessStatus: (name, mult) => `Оплата подтверждена! Буст ${name} (${mult}x) активирован.`,
         payCancelledStatus: 'Платёж отменён или не прошёл. Буст остался неактивным.',
-        toastClaimed: (reward) => `+${reward} UTYA зачислено на баланс!`,
+        toastClaimed: (reward) => `+${reward} UTYA зачислено! Новый отсчёт 3ч запущен.`,
         toastBoostActivated: (name, mult) => `Буст ${name} (${mult}x) активирован!`,
         toastCheckin: '+25 UTYA за ежедневный вход!',
         toastBonus: (bonus) => `+${bonus} UTYA бонус за апгрейд!`,
@@ -1361,7 +1362,7 @@
         payConfirmStatus: (tonPrice) => `Confirm transfer of ${tonPrice} TON in your wallet...`,
         paySuccessStatus: (name, mult) => `Payment confirmed! ${name} (${mult}x) boost activated.`,
         payCancelledStatus: 'Payment cancelled or failed. Boost remains inactive.',
-        toastClaimed: (reward) => `+${reward} UTYA added to balance!`,
+        toastClaimed: (reward) => `+${reward} UTYA claimed! New 3h cycle started.`,
         toastBoostActivated: (name, mult) => `${name} (${mult}x) boost activated!`,
         toastCheckin: '+25 UTYA daily check-in reward!',
         toastBonus: (bonus) => `+${bonus} UTYA upgrade bonus!`,
@@ -1411,18 +1412,105 @@
       multiplier: 1,
       planName: 'FREE 1X',
       readyToClaim: true,
-      secondsLeft: 0,
+      cycleEndTime: null,
       walletAddress: null,
       streak: 0,
       withdrawn: 0,
       refEarned: 0,
       activeReferrals: 0,
       inactiveReferrals: 0,
+      invitedBy: null,
+      referralActivated: false,
       withdrawals: [],
       paidPlans: {},
       claimedUpgradeRewards: {},
       dailyCheckedIn: false
     };
+
+    function syncMiningTimer() {
+      if (state.readyToClaim) {
+        return { ready: true, secondsLeft: 0, progress: 1 };
+      }
+      if (!state.cycleEndTime || typeof state.cycleEndTime !== 'number') {
+        state.readyToClaim = true;
+        state.cycleEndTime = null;
+        return { ready: true, secondsLeft: 0, progress: 1 };
+      }
+      const remainingMs = state.cycleEndTime - Date.now();
+      if (remainingMs <= 0) {
+        // Таймер дошёл до 03:00:00 и ждёт нажатия CLAIM — новый отсчёт не стартует сам
+        state.readyToClaim = true;
+        state.cycleEndTime = null;
+        saveState();
+        return { ready: true, secondsLeft: 0, progress: 1 };
+      }
+      const secondsLeft = Math.max(0, Math.ceil(remainingMs / 1000));
+      const clampedLeft = Math.min(CYCLE_SECONDS, secondsLeft);
+      const progress = Math.max(0, Math.min(1, 1 - (clampedLeft / CYCLE_SECONDS)));
+      return { ready: false, secondsLeft: clampedLeft, progress };
+    }
+
+    function recordIncomingReferralIfPresent(tgUser) {
+      try {
+        const startParam = tg.initDataUnsafe?.start_param;
+        if (!startParam) return;
+        const referrerId = String(startParam).trim();
+        const myId = tgUser?.id ? String(tgUser.id) : '';
+        if (!referrerId || referrerId === myId) return;
+
+        state.invitedBy = referrerId;
+        const refMapKey = `utya_refs_map_${referrerId}`;
+        const rawMap = localStorage.getItem(refMapKey);
+        const refMap = rawMap ? JSON.parse(rawMap) : {};
+        const guestKey = myId || 'guest_session';
+        if (!refMap[guestKey]) {
+          refMap[guestKey] = { active: false, joinedAt: Date.now() };
+          localStorage.setItem(refMapKey, JSON.stringify(refMap));
+        }
+      } catch (e) {}
+    }
+
+    function activateIncomingReferralOnFirstClaim(tgUser) {
+      try {
+        if (!state.invitedBy || state.referralActivated) return;
+        const referrerId = String(state.invitedBy);
+        const myId = tgUser?.id ? String(tgUser.id) : 'guest_session';
+        const refMapKey = `utya_refs_map_${referrerId}`;
+        const rawMap = localStorage.getItem(refMapKey);
+        const refMap = rawMap ? JSON.parse(rawMap) : {};
+        if (!refMap[myId]) {
+          refMap[myId] = { active: true, joinedAt: Date.now() };
+        } else if (!refMap[myId].active) {
+          refMap[myId].active = true;
+        }
+        localStorage.setItem(refMapKey, JSON.stringify(refMap));
+        state.referralActivated = true;
+      } catch (e) {}
+    }
+
+    function getReferralCountsForCurrentUser(tgUser) {
+      let active = Math.max(0, Number(state.activeReferrals || 0));
+      let inactive = Math.max(0, Number(state.inactiveReferrals || 0));
+      let earned = Math.max(0, Number(state.refEarned || 0));
+
+      try {
+        if (tgUser?.id) {
+          const refMapKey = `utya_refs_map_${tgUser.id}`;
+          const rawMap = localStorage.getItem(refMapKey);
+          if (rawMap) {
+            const refMap = JSON.parse(rawMap);
+            const entries = Object.values(refMap);
+            const mapActive = entries.filter(r => r && r.active).length;
+            const mapInactive = entries.filter(r => r && !r.active).length;
+            active = Math.max(active, mapActive);
+            inactive = Math.max(inactive, mapInactive);
+            earned = Math.max(earned, active * 75);
+          }
+        }
+      } catch (e) {}
+
+      return { active, inactive, earned };
+    }
 
     function applyStaticTranslations() {
       const tr = t();
@@ -1657,12 +1745,14 @@
           multiplier: state.multiplier,
           planName: state.planName,
           readyToClaim: state.readyToClaim,
-          secondsLeft: state.secondsLeft,
+          cycleEndTime: state.cycleEndTime,
           streak: state.streak,
           withdrawn: state.withdrawn,
           refEarned: state.refEarned,
           activeReferrals: state.activeReferrals,
           inactiveReferrals: state.inactiveReferrals,
+          invitedBy: state.invitedBy,
+          referralActivated: state.referralActivated,
           withdrawals: state.withdrawals,
           paidPlans: state.paidPlans,
           claimedUpgradeRewards: state.claimedUpgradeRewards,
@@ -1677,6 +1767,7 @@
 
     const user = tg.initDataUnsafe?.user;
     applyUserProfile(user);
+    recordIncomingReferralIfPresent(user);
 
     let tonConnectUI = null;
     try {
@@ -1731,9 +1822,7 @@
 
     function renderReferralsUI() {
       const tr = t();
-      const activeCount = Math.max(0, Number(state.activeReferrals || 0));
-      const inactiveCount = Math.max(0, Number(state.inactiveReferrals || 0));
-      const earned = Math.max(0, Number(state.refEarned || 0));
+      const { active: activeCount, inactive: inactiveCount, earned } = getReferralCountsForCurrentUser(user);
 
       document.getElementById('refEarnedAmount').innerText = earned.toLocaleString('ru-RU');
       document.getElementById('activeRefsCount').innerText = activeCount.toLocaleString('ru-RU');
@@ -1825,21 +1914,21 @@
 
       const ring = document.getElementById('progressRing');
       const circumference = 565.48;
+      const timerState = syncMiningTimer();
 
-      if (state.readyToClaim) {
+      if (timerState.ready) {
         document.getElementById('minedAmount').innerText = claimReward;
         document.getElementById('minedUsd').innerText = formatUsdAmount(claimReward);
         document.getElementById('timerText').innerText = tr.readyText;
         document.getElementById('claimBtn').disabled = false;
         ring.style.strokeDashoffset = 0;
       } else {
-        const progress = 1 - (state.secondsLeft / CYCLE_SECONDS);
-        const currentMined = Number((claimReward * progress).toFixed(2));
+        const currentMined = Number((claimReward * timerState.progress).toFixed(2));
         document.getElementById('minedAmount').innerText = currentMined;
         document.getElementById('minedUsd').innerText = formatUsdAmount(currentMined);
-        document.getElementById('timerText').innerText = formatTime(state.secondsLeft);
+        document.getElementById('timerText').innerText = formatTime(timerState.secondsLeft);
         document.getElementById('claimBtn').disabled = true;
-        ring.style.strokeDashoffset = circumference * (1 - progress);
+        ring.style.strokeDashoffset = circumference * (1 - timerState.progress);
       }
 
       renderReferralsUI();
@@ -1855,12 +1944,14 @@
     }
 
     function claimTokens() {
-      if (!state.readyToClaim) return;
+      const timerState = syncMiningTimer();
+      if (!timerState.ready) return;
       const tr = t();
       const reward = BASE_REWARD * state.multiplier;
       state.balance += reward;
       state.readyToClaim = false;
-      state.secondsLeft = CYCLE_SECONDS;
+      state.cycleEndTime = Date.now() + (CYCLE_SECONDS * 1000);
+      activateIncomingReferralOnFirstClaim(user);
 
       saveState();
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
@@ -2053,12 +2144,7 @@
     }
 
     setInterval(() => {
-      if (!state.readyToClaim && state.secondsLeft > 0) {
-        state.secondsLeft -= 1;
-        if (state.secondsLeft === 0) {
-          state.readyToClaim = true;
-        }
-        saveState();
+      if (!state.readyToClaim && state.cycleEndTime) {
         updateUI();
       }
     }, 1000);
