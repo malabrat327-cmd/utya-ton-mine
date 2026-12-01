@@ -6,7 +6,6 @@
   <title>Utya TON Mine</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
-  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <style>
     :root {
       --bg-pure: #000000;
@@ -628,129 +627,7 @@
     }
 
     .watch-earn-card {
-      background: var(--surface-1);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .watch-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .watch-header-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .watch-icon-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--border-strong);
-      color: var(--ink-primary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      flex-shrink: 0;
-    }
-
-    .watch-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--ink-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .watch-header-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .watch-reward-pill {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--ink-primary);
-      background: var(--surface-2);
-      border: 1px solid var(--border-strong);
-      padding: 5px 9px;
-      border-radius: 10px;
-      white-space: nowrap;
-    }
-
-    .ad-ducks-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .ad-duck-slot {
-      aspect-ratio: 1 / 1;
-      border-radius: 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--border-subtle);
-      color: var(--ink-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      transition: all 0.2s ease;
-    }
-
-    .ad-duck-slot svg {
-      width: 22px;
-      height: 22px;
-    }
-
-    .ad-duck-num {
-      font-size: 9px;
-      font-weight: 700;
-      color: inherit;
-    }
-
-    .ad-duck-slot.lit {
-      background: var(--surface-active);
-      border-color: var(--ink-bright);
-      color: var(--ink-bright);
-    }
-
-    .watch-stats-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 14px;
-    }
-
-    .watch-earned-val {
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--ink-primary);
-      letter-spacing: 0.4px;
-    }
-
-    .watch-counter-val {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--ink-secondary);
-    }
-
-    .watch-ad-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
+      display: none !important;
     }
 
     .checkin-card-header {
@@ -1385,30 +1262,7 @@
     </section>
 
     <section id="tab-earn" class="tab-view">
-      <div class="card watch-earn-card">
-        <div class="watch-header">
-          <div class="watch-header-left">
-            <div class="watch-icon-badge">▶</div>
-            <div class="watch-title" id="watchEarnTitle">Watch &amp; Earn</div>
-          </div>
-          <div class="watch-header-right">
-            <div class="watch-reward-pill" id="watchRewardBadge">+50 UTYA</div>
-            <button class="btn-small toggle-collapse" id="watchToggleCollapseBtn" type="button" onclick="toggleWatchCollapse()">5 УТЯТ</button>
-          </div>
-        </div>
-
-        <div class="ad-ducks-grid" id="adDucksGrid" aria-hidden="true"></div>
-
-        <div class="watch-stats-row">
-          <div class="watch-earned-val"><span id="adEarnedAmount">0</span> UTYA</div>
-          <div class="watch-counter-val"><span id="adWatchedCount">0</span>/15</div>
-        </div>
-
-        <button class="btn-primary watch-ad-btn" id="watchAdBtn" type="button" onclick="watchAdsgramAd()">
-          <span>▶</span>
-          <span id="watchAdBtnLabel">WATCH AD (0/15 • +50 UTYA)</span>
-        </button>
-      </div>
+      <div class="card watch-earn-card" id="watchEarnCard" style="display: none;" aria-hidden="true"></div>
 
       <div class="card">
         <div class="checkin-card-header">
@@ -1691,9 +1545,7 @@
     const BASE_REWARD = 10;
     const CYCLE_SECONDS = 3 * 60 * 60;
     const RECEIVER_TON_ADDRESS = 'UQCt4lue_6eXuVPQyOcrxWNQK-WMN_aFN-zk1uN4Af_V2LJX';
-    const ADSGRAM_BLOCK_ID = '62946';
-    const AD_PACK_TARGET = 15;
-    const AD_PACK_REWARD_UTYA = 50;
+    const ADS_DISABLED = true;
     const CHECKIN_MAX_DAYS = 30;
     const CHECKIN_STEP_UTYA = 5;
     const CLAIM_STREAK_TARGET = 3;
@@ -1784,12 +1636,6 @@
         perClaimLabel: 'За клейм:',
         dailyLabel: 'В день (8×):',
         days7Label: '7 дней:',
-        watchEarnTitle: 'Смотри и зарабатывай',
-        watchRewardBadge: `+${AD_PACK_REWARD_UTYA} UTYA`,
-        collapseWatchTo5Btn: '5 УТЯТ',
-        expandWatchTo15Btn: 'ВСЕ 15',
-        watchAdBtnLabel: (watched, target, reward) => `СМОТРЕТЬ РЕКЛАМУ (${watched}/${target} • +${reward} UTYA)`,
-        adLoadingBtn: 'ЗАГРУЗКА...',
         claimStreakTitle: 'Серия клеймов подряд',
         claimStreakSub: (cur, target) => `${target} клеймов подряд • ${cur}/${target}`,
         claimStreakClaimBtn: (reward) => `ЗАБРАТЬ +${reward}`,
@@ -1851,10 +1697,6 @@
         payCancelledStatus: 'Платёж отменён или не прошёл. Буст остался неактивным.',
         toastClaimed: (reward) => `+${reward} UTYA зачислено! Новый отсчёт 3ч запущен.`,
         toastClaimStreakReward: (reward) => `+${reward} UTYA за серию из 3 клеймов подряд!`,
-        toastAdStep: (watched, target) => `Просмотрено ${watched}/${target} реклам. Утёнок зажжён!`,
-        toastAdPackRewarded: (reward) => `15/15 реклам просмотрено! Начислено +${reward} UTYA.`,
-        toastAdClosedEarly: 'Реклама закрыта до конца — награда не начислена',
-        toastAdUnavailable: 'Реклама пока недоступна, попробуйте позже',
         toastBoostActivated: (name, mult) => `Буст ${name} (${mult}x) активирован!`,
         toastCheckin: (day, reward) => `+${reward} UTYA за ${day}-й день чекина!`,
         toastBonus: (bonus) => `+${bonus} UTYA бонус за покупку буста!`,
@@ -1895,12 +1737,6 @@
         perClaimLabel: 'Per claim:',
         dailyLabel: 'Daily (8×):',
         days7Label: '7 days:',
-        watchEarnTitle: 'Watch & Earn',
-        watchRewardBadge: `+${AD_PACK_REWARD_UTYA} UTYA`,
-        collapseWatchTo5Btn: '5 DUCKS',
-        expandWatchTo15Btn: 'ALL 15',
-        watchAdBtnLabel: (watched, target, reward) => `WATCH AD (${watched}/${target} • +${reward} UTYA)`,
-        adLoadingBtn: 'LOADING...',
         claimStreakTitle: 'Claim Streak',
         claimStreakSub: (cur, target) => `${target} claims in a row • ${cur}/${target}`,
         claimStreakClaimBtn: (reward) => `CLAIM +${reward}`,
@@ -1962,10 +1798,6 @@
         payCancelledStatus: 'Payment cancelled or failed. Boost remains inactive.',
         toastClaimed: (reward) => `+${reward} UTYA claimed! New 3h cycle started.`,
         toastClaimStreakReward: (reward) => `+${reward} UTYA for 3 claims in a row!`,
-        toastAdStep: (watched, target) => `Watched ${watched}/${target} ads. Duck lit up!`,
-        toastAdPackRewarded: (reward) => `15/15 ads watched! Earned +${reward} UTYA.`,
-        toastAdClosedEarly: 'Ad closed early — no reward granted',
-        toastAdUnavailable: 'Ad is unavailable right now, try again later',
         toastBoostActivated: (name, mult) => `${name} (${mult}x) boost activated!`,
         toastCheckin: (day, reward) => `+${reward} UTYA for Day ${day} check-in!`,
         toastBonus: (bonus) => `+${bonus} UTYA boost purchase bonus!`,
@@ -2009,8 +1841,6 @@
     };
 
     let pendingBoostOrder = null;
-    let isWatchingAd = false;
-    let adsgramController = null;
 
     let state = {
       balance: 0,
@@ -2039,66 +1869,11 @@
       dailyCheckedIn: false
     };
 
-    function initAdsgramController() {
-      if (adsgramController) return adsgramController;
-      if (window.Adsgram && typeof window.Adsgram.init === 'function' && ADSGRAM_BLOCK_ID && ADSGRAM_BLOCK_ID !== 'your-block-id') {
-        try {
-          adsgramController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
-        } catch (e) {
-          adsgramController = null;
-        }
-      }
-      return adsgramController;
-    }
-
-    function toggleWatchCollapse() {
-      state.watchCollapsed = !state.watchCollapsed;
-      saveState();
-      renderWatchAndEarnUI();
-    }
-
-    function renderAdDucksGrid(litCount) {
-      const grid = document.getElementById('adDucksGrid');
-      if (!grid) return;
-      const visibleDucks = state.watchCollapsed ? 5 : AD_PACK_TARGET;
-      let html = '';
-      for (let i = 1; i <= visibleDucks; i++) {
-        const litClass = i <= litCount ? 'lit' : '';
-        html += `
-          <div class="ad-duck-slot ${litClass}">
-            <svg><use href="#utya-duck"/></svg>
-            <span class="ad-duck-num">${i}</span>
-          </div>
-        `;
-      }
-      grid.innerHTML = html;
-    }
-
-    function renderWatchAndEarnUI() {
-      const tr = t();
-      const watched = Math.max(0, Math.min(AD_PACK_TARGET, Number(state.adWatchedCount || 0)));
-      const earned = Math.max(0, Number(state.adEarnedUtya || 0));
-
-      document.getElementById('watchEarnTitle').innerText = tr.watchEarnTitle;
-      document.getElementById('watchRewardBadge').innerText = tr.watchRewardBadge;
-      document.getElementById('watchToggleCollapseBtn').innerText = state.watchCollapsed
-        ? tr.expandWatchTo15Btn
-        : tr.collapseWatchTo5Btn;
-      document.getElementById('adEarnedAmount').innerText = earned.toLocaleString('ru-RU');
-      document.getElementById('adWatchedCount').innerText = watched;
-
-      renderAdDucksGrid(watched);
-
-      const btn = document.getElementById('watchAdBtn');
-      const btnLabel = document.getElementById('watchAdBtnLabel');
-      if (!btn || !btnLabel) return;
-
-      if (isWatchingAd) {
-        btn.disabled = true;
-        btnLabel.innerText = tr.adLoadingBtn;
-      } else {
-        btn.disabled = false;
-        btnLabel.innerText = tr.watchAdBtnLabel(watched, AD_PACK_TARGET, AD_PACK_REWARD_UTYA);
+    function syncAdsHiddenState() {
+      const adCard = document.getElementById('watchEarnCard');
+      if (adCard) {
+        adCard.style.display = 'none';
+        adCard.setAttribute('aria-hidden', 'true');
       }
     }
 
@@ -2209,50 +1984,6 @@
         btn.classList.add('locked');
         btn.innerText = tr.claimStreakLockedBtn(cur, CLAIM_STREAK_TARGET);
         btn.onclick = null;
-      }
-    }
-
-    async function watchAdsgramAd() {
-      const tr = t();
-      if (isWatchingAd) return;
-
-      const controller = initAdsgramController();
-      if (!controller || typeof controller.show !== 'function') {
-        showToast(tr.toastAdUnavailable);
-        return;
-      }
-
-      try {
-        isWatchingAd = true;
-        renderWatchAndEarnUI();
-
-        await controller.show();
-
-        const nextWatched = Number(state.adWatchedCount || 0) + 1;
-        if (nextWatched >= AD_PACK_TARGET) {
-          state.adWatchedCount = 0;
-          state.adEarnedUtya = Number(state.adEarnedUtya || 0) + AD_PACK_REWARD_UTYA;
-          state.balance += AD_PACK_REWARD_UTYA;
-          saveState();
-          if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-          showToast(tr.toastAdPackRewarded(AD_PACK_REWARD_UTYA));
-        } else {
-          state.adWatchedCount = nextWatched;
-          saveState();
-          if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-          showToast(tr.toastAdStep(nextWatched, AD_PACK_TARGET));
-        }
-
-        updateUI();
-      } catch (err) {
-        if (err && err.done === false) {
-          showToast(tr.toastAdClosedEarly);
-        } else {
-          showToast(tr.toastAdUnavailable);
-        }
-      } finally {
-        isWatchingAd = false;
-        renderWatchAndEarnUI();
       }
     }
 
@@ -2563,7 +2294,6 @@
         const parsed = JSON.parse(raw);
         const paidPlans = parsed.paidPlans || {};
         const derivedPurchases = Math.max(Number(parsed.boostPurchasesCount || 0), Object.keys(paidPlans).length);
-        const normalizedAdCount = Math.max(0, Number(parsed.adWatchedCount || 0)) % AD_PACK_TARGET;
         state = {
           ...state,
           ...parsed,
@@ -2572,7 +2302,7 @@
           watchCollapsed: Boolean(parsed.watchCollapsed),
           claimStreak: Number(parsed.claimStreak || 0),
           claimStreakReady: Boolean(parsed.claimStreakReady),
-          adWatchedCount: normalizedAdCount,
+          adWatchedCount: 0,
           withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
           paidPlans,
           boostPurchasesCount: derivedPurchases,
@@ -2738,6 +2468,8 @@
       const claimReward = BASE_REWARD * state.multiplier;
       const hourlyRate = Number((claimReward / 3).toFixed(1));
 
+      syncAdsHiddenState();
+
       document.getElementById('headerBalance').innerText = state.balance.toLocaleString('ru-RU');
       document.getElementById('headerUsd').innerText = formatUsdAmount(state.balance);
       document.getElementById('walletAvailable').innerText = state.balance.toLocaleString('ru-RU');
@@ -2771,7 +2503,6 @@
         if (oilFill) oilFill.style.width = `${Math.round(timerState.progress * 100)}%`;
       }
 
-      renderWatchAndEarnUI();
       renderCheckinUI();
       renderClaimStreakUI();
       renderReferralsUI();
@@ -3018,7 +2749,7 @@
       fetchLiveTokenPrice(false);
     }, 60000);
 
-    initAdsgramController();
+    syncAdsHiddenState();
     applyStaticTranslations();
     renderTokenMarket();
     updateUI();
