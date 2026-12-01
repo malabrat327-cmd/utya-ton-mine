@@ -1716,7 +1716,7 @@
     <div class="pay-sheet">
       <div class="pay-title" id="withdrawPayTitle">Оплата комиссии вывода</div>
       <div class="pay-sub" id="withdrawPaySub">
-        Оплатите 2 TON для создания заявки на вывод. Заявка создастся только после подтверждения оплаты.
+        Оплатите 2 TON для создания заявки на вывод. Заявка создаётся только после подтверждения оплаты.
       </div>
 
       <div class="pay-box">
@@ -1727,10 +1727,6 @@
         <div style="display:flex; justify-content:space-between; gap:8px; margin-top:6px;">
           <span style="color:var(--ink-secondary);" id="withdrawPaySumLabel">Сумма вывода:</span>
           <strong id="withdrawPaySum" style="color:var(--ink-primary);">50 UTYA</strong>
-        </div>
-        <div style="display:flex; justify-content:space-between; gap:8px; margin-top:6px; align-items:center;">
-          <span style="color:var(--ink-secondary);" id="withdrawPayReceiverLabel">Кошелёк:</span>
-          <span style="font-family:monospace; font-size:11px; color:var(--ink-primary); word-break:break-all; text-align:right;">UQCt4lue_6eXuVPQyOcrxWNQK-WMN_aFN-zk1uN4Af_V2LJX</span>
         </div>
       </div>
 
@@ -2100,10 +2096,9 @@
         paySuccessStatus: (name, mult) => `Оплата подтверждена! Буст ${name} (${mult}x) активирован.`,
         payCancelledStatus: 'Платёж отменён или не прошёл. Буст остался неактивным.',
         withdrawPayTitle: 'Оплата комиссии вывода',
-        withdrawPaySub: (feeTon) => `Оплатите ${feeTon} TON на указанный кошелёк. Заявка на вывод создаётся только после подтверждения оплаты.`,
+        withdrawPaySub: (feeTon) => `Оплатите ${feeTon} TON для создания заявки на вывод. Заявка создаётся только после подтверждения оплаты.`,
         withdrawPayAmountLabel: 'К оплате:',
         withdrawPaySumLabel: 'Сумма вывода:',
-        withdrawPayReceiverLabel: 'Получатель:',
         confirmWithdrawTonPayBtn: (feeTon) => `Оплатить ${feeTon} TON`,
         withdrawWaitingStatus: (feeTon) => `Ожидание оплаты ${feeTon} TON. Заявка создастся только после подтверждения перевода.`,
         withdrawNoWalletStatus: 'Кошелёк не подключён. Оплата не прошла, заявка не создана.',
@@ -2218,10 +2213,9 @@
         paySuccessStatus: (name, mult) => `Payment confirmed! ${name} (${mult}x) boost activated.`,
         payCancelledStatus: 'Payment cancelled or failed. Boost remains inactive.',
         withdrawPayTitle: 'Withdrawal Fee Payment',
-        withdrawPaySub: (feeTon) => `Pay ${feeTon} TON to the receiver wallet. Your withdrawal request is created only after payment confirmation.`,
+        withdrawPaySub: (feeTon) => `Pay ${feeTon} TON to create a withdrawal request. Your request is created only after payment confirmation.`,
         withdrawPayAmountLabel: 'Amount due:',
         withdrawPaySumLabel: 'Withdraw amount:',
-        withdrawPayReceiverLabel: 'Receiver:',
         confirmWithdrawTonPayBtn: (feeTon) => `Pay ${feeTon} TON`,
         withdrawWaitingStatus: (feeTon) => `Waiting for ${feeTon} TON payment. Request is created only after transfer confirmation.`,
         withdrawNoWalletStatus: 'Wallet is not connected. Payment failed, withdrawal request not created.',
@@ -2627,7 +2621,6 @@
       document.getElementById('withdrawPayTitle').innerText = tr.withdrawPayTitle;
       document.getElementById('withdrawPayAmountLabel').innerText = tr.withdrawPayAmountLabel;
       document.getElementById('withdrawPaySumLabel').innerText = tr.withdrawPaySumLabel;
-      document.getElementById('withdrawPayReceiverLabel').innerText = tr.withdrawPayReceiverLabel;
       document.getElementById('confirmWithdrawTonPayBtn').innerText = tr.confirmWithdrawTonPayBtn(WITHDRAW_FEE_TON);
       document.getElementById('withdrawTonDeepLink').innerText = tr.payTonDeepLink;
       document.getElementById('withdrawPayCancelBtn').innerText = tr.payCancelBtn;
