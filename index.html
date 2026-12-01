@@ -566,8 +566,15 @@
     .watch-header {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
       margin-bottom: 14px;
+    }
+
+    .watch-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     .watch-icon-badge {
@@ -590,22 +597,53 @@
       color: var(--ink-primary);
     }
 
-    .ad-steps-bar {
+    .watch-reward-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      padding: 5px 10px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    .ad-ducks-grid {
       display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      gap: 5px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
       margin-bottom: 16px;
     }
 
-    .ad-step-seg {
-      height: 7px;
-      border-radius: 6px;
-      background: var(--surface-3);
-      transition: background 0.25s ease;
+    .ad-duck-slot {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: all 0.2s ease;
     }
 
-    .ad-step-seg.filled {
-      background: var(--ink-primary);
+    .ad-duck-slot svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .ad-duck-num {
+      font-size: 9px;
+      font-weight: 700;
+      color: inherit;
+    }
+
+    .ad-duck-slot.lit {
+      background: var(--surface-3);
+      border-color: var(--ink-primary);
+      color: var(--ink-primary);
     }
 
     .watch-stats-row {
@@ -633,6 +671,62 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
+    }
+
+    .checkin-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .checkin-days-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .checkin-day-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 7px 4px;
+      text-align: center;
+      color: var(--ink-secondary);
+    }
+
+    .checkin-day-box.claimed {
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+    }
+
+    .checkin-day-box.current {
+      border-color: var(--ink-primary);
+      color: var(--ink-primary);
+      background: var(--surface-3);
+    }
+
+    .checkin-day-num {
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .checkin-day-reward {
+      font-size: 11px;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--ink-primary);
+    }
+
+    .checkin-footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
 
     .task-row {
@@ -683,6 +777,14 @@
       color: var(--ink-inverse);
       flex-shrink: 0;
       white-space: nowrap;
+    }
+
+    .btn-small.toggle-collapse {
+      padding: 6px 10px;
+      font-size: 11px;
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
     }
 
     .btn-small.done {
@@ -953,10 +1055,9 @@
   <svg width="0" height="0" style="position:absolute">
     <defs>
       <symbol id="utya-duck" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
-        <circle cx="9.5" cy="10.5" r="1.2" fill="currentColor"/>
-        <circle cx="14.5" cy="10.5" r="1.2" fill="currentColor"/>
-        <path d="M9.5 14.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M16 9a3.5 3.5 0 1 0-3.5-3.5c0 .7.2 1.3.6 1.8L9.5 11H6.5a2.5 2.5 0 0 0 0 5H8l2 2.5h5.5a4.5 4.5 0 0 0 4.5-4.5v-1A4 4 0 0 0 16 9z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="15.7" cy="5.4" r="1.1" fill="currentColor"/>
+        <path d="M19.5 6.3l2.2.7-2.2.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       </symbol>
     </defs>
   </svg>
@@ -1125,39 +1226,50 @@
     <section id="tab-earn" class="tab-view">
       <div class="card watch-earn-card">
         <div class="watch-header">
-          <div class="watch-icon-badge">▶</div>
-          <div class="watch-title" id="watchEarnTitle">Watch &amp; Earn</div>
+          <div class="watch-header-left">
+            <div class="watch-icon-badge">▶</div>
+            <div class="watch-title" id="watchEarnTitle">Watch &amp; Earn</div>
+          </div>
+          <div class="watch-reward-pill" id="watchRewardBadge">+50 UTYA</div>
         </div>
 
-        <div class="ad-steps-bar" id="adStepsBar" aria-hidden="true">
-          <div class="ad-step-seg"></div>
-          <div class="ad-step-seg"></div>
-          <div class="ad-step-seg"></div>
-          <div class="ad-step-seg"></div>
-          <div class="ad-step-seg"></div>
-          <div class="ad-step-seg"></div>
-          <div class="ad-step-seg"></div>
-          <div class="ad-step-seg"></div>
-          <div class="ad-step-seg"></div>
-          <div class="ad-step-seg"></div>
-        </div>
+        <div class="ad-ducks-grid" id="adDucksGrid" aria-hidden="true"></div>
 
         <div class="watch-stats-row">
           <div class="watch-earned-val"><span id="adEarnedAmount">0</span> UTYA</div>
-          <div class="watch-counter-val"><span id="adWatchedCount">0</span>/10</div>
+          <div class="watch-counter-val"><span id="adWatchedCount">0</span>/15</div>
         </div>
 
         <button class="btn-primary watch-ad-btn" id="watchAdBtn" type="button" onclick="watchAdsgramAd()">
           <span>▶</span>
-          <span id="watchAdBtnLabel">WATCH AD (+10 UTYA)</span>
+          <span id="watchAdBtnLabel">WATCH AD (0/15 • +50 UTYA)</span>
         </button>
+      </div>
+
+      <div class="card">
+        <div class="checkin-card-header">
+          <div>
+            <div style="font-weight: 800; font-size: 16px;" id="checkinTitleText">Ежедневный вход</div>
+            <div style="font-size: 12px; color: var(--ink-secondary); margin-top: 3px;" id="streakText">0 дн. серия • +5 UTYA/день</div>
+          </div>
+          <button class="btn-small toggle-collapse" id="checkinToggleCollapseBtn" type="button" onclick="toggleCheckinCollapse()">5 ДНЕЙ</button>
+        </div>
+
+        <div class="checkin-days-grid" id="checkinDaysGrid"></div>
+
+        <div class="checkin-footer-row">
+          <div style="font-size: 12px; font-weight: 700; color: var(--ink-secondary);" id="checkinNextRewardText">День 1: +5 UTYA</div>
+          <button class="btn-primary" style="width: auto; padding: 10px 18px; font-size: 13px;" id="checkinBtn" onclick="dailyCheckIn()">
+            ОТМЕТИТЬСЯ (+5)
+          </button>
+        </div>
       </div>
 
       <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
           <div>
             <div style="font-weight: 800; font-size: 16px;" id="claimStreakTitleText">Серия клеймов подряд</div>
-            <div style="font-size: 12px; color: var(--ink-secondary); margin-top: 3px;" id="claimStreakSubText">3 клейма подряд • <span id="claimStreakCountText">0/3</span></div>
+            <div style="font-size: 12px; color: var(--ink-secondary); margin-top: 3px;" id="claimStreakSubText">3 клейма подряд • 0/3</div>
             <div class="task-reward">+50 UTYA</div>
           </div>
           <button class="btn-small locked" id="claimStreakBtn" type="button">0/3</button>
@@ -1167,16 +1279,6 @@
           <div class="streak-step-seg"></div>
           <div class="streak-step-seg"></div>
         </div>
-      </div>
-
-      <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
-        <div>
-          <div style="font-weight: 800; font-size: 16px;" id="checkinTitleText">Daily Check-in</div>
-          <div style="font-size: 12px; color: var(--ink-secondary); margin-top: 3px;" id="streakText">0 day streak</div>
-        </div>
-        <button class="btn-primary" style="width: auto; padding: 10px 18px; font-size: 13px;" id="checkinBtn" onclick="dailyCheckIn()">
-          CHECK IN (+25)
-        </button>
       </div>
 
       <div class="card" style="margin-bottom: 0;">
@@ -1426,12 +1528,18 @@
     const CYCLE_SECONDS = 3 * 60 * 60;
     const RECEIVER_TON_ADDRESS = 'UQCt4lue_6eXuVPQyOcrxWNQK-WMN_aFN-zk1uN4Af_V2LJX';
     const ADSGRAM_BLOCK_ID = '62946';
-    const AD_REWARD_UTYA = 10;
-    const AD_DAILY_LIMIT = 10;
+    const AD_PACK_TARGET = 15;
+    const AD_PACK_REWARD_UTYA = 50;
+    const CHECKIN_MAX_DAYS = 30;
+    const CHECKIN_STEP_UTYA = 5;
     const CLAIM_STREAK_TARGET = 3;
     const CLAIM_STREAK_REWARD = 50;
-    const STORAGE_KEY = 'utya_ton_mine_state_v5';
+    const STORAGE_KEY = 'utya_ton_mine_state_v6';
     const LANG_KEY = 'utya_lang_v1';
+
+    function getCheckinDayReward(day) {
+      return Math.max(1, Math.min(CHECKIN_MAX_DAYS, Number(day || 1))) * CHECKIN_STEP_UTYA;
+    }
 
     function crc16Ccitt(bytes) {
       let crc = 0x0000;
@@ -1513,16 +1621,21 @@
         dailyLabel: 'В день (8×):',
         days7Label: '7 дней:',
         watchEarnTitle: 'Смотри и зарабатывай',
-        watchAdBtnLabel: (reward) => `СМОТРЕТЬ РЕКЛАМУ (+${reward} UTYA)`,
-        adLimitReachedBtn: 'ЛИМИТ ИСЧЕРПАН (10/10)',
+        watchRewardBadge: `+${AD_PACK_REWARD_UTYA} UTYA`,
+        watchAdBtnLabel: (watched, target, reward) => `СМОТРЕТЬ РЕКЛАМУ (${watched}/${target} • +${reward} UTYA)`,
         adLoadingBtn: 'ЗАГРУЗКА...',
         claimStreakTitle: 'Серия клеймов подряд',
         claimStreakSub: (cur, target) => `${target} клеймов подряд • ${cur}/${target}`,
         claimStreakClaimBtn: (reward) => `ЗАБРАТЬ +${reward}`,
         claimStreakLockedBtn: (cur, target) => `${cur}/${target}`,
-        checkinTitle: 'Ежедневный вход',
-        streakSuffix: 'дн. серия',
-        checkinBtn: 'ОТМЕТИТЬСЯ (+25)',
+        checkinTitle: 'Ежедневный вход (30 дней)',
+        streakSuffix: 'дн. серия • +5 UTYA/день',
+        collapseTo5Btn: 'СВЕРНУТЬ (5 ДНЕЙ)',
+        expandTo30Btn: 'ВСЕ 30 ДНЕЙ',
+        dayShortPrefix: 'Д',
+        checkinNextReward: (day, reward) => `День ${day}/30: +${reward} UTYA`,
+        checkinCompletedAll: 'Цикл 30/30 дней выполнен',
+        checkinBtn: (reward) => `ОТМЕТИТЬСЯ (+${reward})`,
         claimedBtn: 'ПОЛУЧЕНО',
         boostPurchasesTitle: 'Задания за покупку буста',
         buyBoost1Title: '1-й купленный буст',
@@ -1570,12 +1683,12 @@
         payCancelledStatus: 'Платёж отменён или не прошёл. Буст остался неактивным.',
         toastClaimed: (reward) => `+${reward} UTYA зачислено! Новый отсчёт 3ч запущен.`,
         toastClaimStreakReward: (reward) => `+${reward} UTYA за серию из 3 клеймов подряд!`,
-        toastAdRewarded: (reward) => `+${reward} UTYA за просмотр рекламы AdsGram!`,
+        toastAdStep: (watched, target) => `Просмотрено ${watched}/${target} реклам. Утёнок зажжён!`,
+        toastAdPackRewarded: (reward) => `15/15 реклам просмотрено! Начислено +${reward} UTYA.`,
         toastAdClosedEarly: 'Реклама закрыта до конца — награда не начислена',
         toastAdUnavailable: 'Реклама пока недоступна, попробуйте позже',
-        toastAdLimitReached: 'Лимит просмотров рекламы (10/10) исчерпан',
         toastBoostActivated: (name, mult) => `Буст ${name} (${mult}x) активирован!`,
-        toastCheckin: '+25 UTYA за ежедневный вход!',
+        toastCheckin: (day, reward) => `+${reward} UTYA за ${day}-й день чекина!`,
         toastBonus: (bonus) => `+${bonus} UTYA бонус за покупку буста!`,
         toastMinWithdraw: 'Минимальная сумма вывода — 2 000 UTYA',
         toastNoFunds: 'Недостаточно UTYA на балансе',
@@ -1615,16 +1728,21 @@
         dailyLabel: 'Daily (8×):',
         days7Label: '7 days:',
         watchEarnTitle: 'Watch & Earn',
-        watchAdBtnLabel: (reward) => `WATCH AD (+${reward} UTYA)`,
-        adLimitReachedBtn: 'LIMIT REACHED (10/10)',
+        watchRewardBadge: `+${AD_PACK_REWARD_UTYA} UTYA`,
+        watchAdBtnLabel: (watched, target, reward) => `WATCH AD (${watched}/${target} • +${reward} UTYA)`,
         adLoadingBtn: 'LOADING AD...',
         claimStreakTitle: 'Claim Streak',
         claimStreakSub: (cur, target) => `${target} claims in a row • ${cur}/${target}`,
         claimStreakClaimBtn: (reward) => `CLAIM +${reward}`,
         claimStreakLockedBtn: (cur, target) => `${cur}/${target}`,
-        checkinTitle: 'Daily Check-in',
-        streakSuffix: 'day streak',
-        checkinBtn: 'CHECK IN (+25)',
+        checkinTitle: 'Daily Check-in (30 Days)',
+        streakSuffix: 'day streak • +5 UTYA/day',
+        collapseTo5Btn: 'COLLAPSE (5 DAYS)',
+        expandTo30Btn: 'ALL 30 DAYS',
+        dayShortPrefix: 'D',
+        checkinNextReward: (day, reward) => `Day ${day}/30: +${reward} UTYA`,
+        checkinCompletedAll: 'All 30/30 days completed',
+        checkinBtn: (reward) => `CHECK IN (+${reward})`,
         claimedBtn: 'CLAIMED',
         boostPurchasesTitle: 'Boost Purchase Tasks',
         buyBoost1Title: '1st Boost Purchased',
@@ -1634,7 +1752,7 @@
         doneBtn: 'DONE',
         claimBonusPrefix: 'CLAIM',
         inviteHeroTitleHtml: 'Invite Friends,<br>Share UTYA',
-        inviteHeroSubHtml: 'Earn <b>75 UTYA</b> per active referral',
+        inviteHeroSubHtml: '<b>75 UTYA</b> per active referral',
         inviteConditionHtml: 'A referral counts once your friend:<br>② Completes their first mining claim',
         copyLinkBtn: 'Copy Link',
         shareLinkBtn: 'Share',
@@ -1672,12 +1790,12 @@
         payCancelledStatus: 'Payment cancelled or failed. Boost remains inactive.',
         toastClaimed: (reward) => `+${reward} UTYA claimed! New 3h cycle started.`,
         toastClaimStreakReward: (reward) => `+${reward} UTYA for 3 claims in a row!`,
-        toastAdRewarded: (reward) => `+${reward} UTYA earned from AdsGram ad!`,
+        toastAdStep: (watched, target) => `Watched ${watched}/${target} ads. Duck lit up!`,
+        toastAdPackRewarded: (reward) => `15/15 ads watched! Earned +${reward} UTYA.`,
         toastAdClosedEarly: 'Ad closed early — no reward granted',
         toastAdUnavailable: 'Ad is unavailable right now, try again later',
-        toastAdLimitReached: 'Daily ad limit (10/10) reached',
         toastBoostActivated: (name, mult) => `${name} (${mult}x) boost activated!`,
-        toastCheckin: '+25 UTYA daily check-in reward!',
+        toastCheckin: (day, reward) => `+${reward} UTYA for Day ${day} check-in!`,
         toastBonus: (bonus) => `+${bonus} UTYA boost purchase bonus!`,
         toastMinWithdraw: 'Minimum withdrawal is 2,000 UTYA',
         toastNoFunds: 'Insufficient UTYA balance',
@@ -1730,6 +1848,7 @@
       cycleEndTime: null,
       walletAddress: null,
       streak: 0,
+      checkinCollapsed: false,
       claimStreak: 0,
       claimStreakReady: false,
       withdrawn: 0,
@@ -1759,19 +1878,33 @@
       return adsgramController;
     }
 
+    function renderAdDucksGrid(litCount) {
+      const grid = document.getElementById('adDucksGrid');
+      if (!grid) return;
+      let html = '';
+      for (let i = 1; i <= AD_PACK_TARGET; i++) {
+        const litClass = i <= litCount ? 'lit' : '';
+        html += `
+          <div class="ad-duck-slot ${litClass}">
+            <svg><use href="#utya-duck"/></svg>
+            <span class="ad-duck-num">${i}</span>
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
     function renderWatchAndEarnUI() {
       const tr = t();
-      const watched = Math.max(0, Math.min(AD_DAILY_LIMIT, Number(state.adWatchedCount || 0)));
+      const watched = Math.max(0, Math.min(AD_PACK_TARGET, Number(state.adWatchedCount || 0)));
       const earned = Math.max(0, Number(state.adEarnedUtya || 0));
 
       document.getElementById('watchEarnTitle').innerText = tr.watchEarnTitle;
+      document.getElementById('watchRewardBadge').innerText = tr.watchRewardBadge;
       document.getElementById('adEarnedAmount').innerText = earned.toLocaleString('ru-RU');
       document.getElementById('adWatchedCount').innerText = watched;
 
-      const segments = document.querySelectorAll('#adStepsBar .ad-step-seg');
-      segments.forEach((seg, idx) => {
-        seg.classList.toggle('filled', idx < watched);
-      });
+      renderAdDucksGrid(watched);
 
       const btn = document.getElementById('watchAdBtn');
       const btnLabel = document.getElementById('watchAdBtnLabel');
@@ -1780,12 +1913,64 @@
       if (isWatchingAd) {
         btn.disabled = true;
         btnLabel.innerText = tr.adLoadingBtn;
-      } else if (watched >= AD_DAILY_LIMIT) {
-        btn.disabled = true;
-        btnLabel.innerText = tr.adLimitReachedBtn;
       } else {
         btn.disabled = false;
-        btnLabel.innerText = tr.watchAdBtnLabel(AD_REWARD_UTYA);
+        btnLabel.innerText = tr.watchAdBtnLabel(watched, AD_PACK_TARGET, AD_PACK_REWARD_UTYA);
+      }
+    }
+
+    function toggleCheckinCollapse() {
+      state.checkinCollapsed = !state.checkinCollapsed;
+      saveState();
+      renderCheckinUI();
+    }
+
+    function renderCheckinUI() {
+      const tr = t();
+      const completedDays = Math.max(0, Math.min(CHECKIN_MAX_DAYS, Number(state.streak || 0)));
+      const nextDay = completedDays < CHECKIN_MAX_DAYS ? completedDays + 1 : null;
+      const nextReward = nextDay ? getCheckinDayReward(nextDay) : 0;
+
+      document.getElementById('checkinTitleText').innerText = tr.checkinTitle;
+      document.getElementById('streakText').innerText = `${completedDays} ${tr.streakSuffix}`;
+      document.getElementById('checkinToggleCollapseBtn').innerText = state.checkinCollapsed
+        ? tr.expandTo30Btn
+        : tr.collapseTo5Btn;
+
+      const visibleDays = state.checkinCollapsed ? 5 : CHECKIN_MAX_DAYS;
+      const grid = document.getElementById('checkinDaysGrid');
+      if (grid) {
+        let html = '';
+        for (let d = 1; d <= visibleDays; d++) {
+          const isClaimed = d <= completedDays;
+          const isCurrent = !state.dailyCheckedIn && nextDay === d;
+          const boxClass = isClaimed ? 'claimed' : (isCurrent ? 'current' : '');
+          html += `
+            <div class="checkin-day-box ${boxClass}">
+              <div class="checkin-day-num">${tr.dayShortPrefix}${d}</div>
+              <div class="checkin-day-reward">+${getCheckinDayReward(d)}</div>
+            </div>
+          `;
+        }
+        grid.innerHTML = html;
+      }
+
+      const nextRewardEl = document.getElementById('checkinNextRewardText');
+      if (nextRewardEl) {
+        nextRewardEl.innerText = nextDay
+          ? tr.checkinNextReward(nextDay, nextReward)
+          : tr.checkinCompletedAll;
+      }
+
+      const checkinBtn = document.getElementById('checkinBtn');
+      if (checkinBtn) {
+        if (state.dailyCheckedIn || !nextDay) {
+          checkinBtn.disabled = true;
+          checkinBtn.innerText = tr.claimedBtn;
+        } else {
+          checkinBtn.disabled = false;
+          checkinBtn.innerText = tr.checkinBtn(nextReward);
+        }
       }
     }
 
@@ -1833,12 +2018,7 @@
 
     async function watchAdsgramAd() {
       const tr = t();
-      const watched = Number(state.adWatchedCount || 0);
       if (isWatchingAd) return;
-      if (watched >= AD_DAILY_LIMIT) {
-        showToast(tr.toastAdLimitReached);
-        return;
-      }
 
       const controller = initAdsgramController();
       if (!controller || typeof controller.show !== 'function') {
@@ -1852,13 +2032,21 @@
 
         await controller.show();
 
-        state.adWatchedCount = Math.min(AD_DAILY_LIMIT, watched + 1);
-        state.adEarnedUtya = Number(state.adEarnedUtya || 0) + AD_REWARD_UTYA;
-        state.balance += AD_REWARD_UTYA;
+        const nextWatched = Number(state.adWatchedCount || 0) + 1;
+        if (nextWatched >= AD_PACK_TARGET) {
+          state.adWatchedCount = 0;
+          state.adEarnedUtya = Number(state.adEarnedUtya || 0) + AD_PACK_REWARD_UTYA;
+          state.balance += AD_PACK_REWARD_UTYA;
+          saveState();
+          if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+          showToast(tr.toastAdPackRewarded(AD_PACK_REWARD_UTYA));
+        } else {
+          state.adWatchedCount = nextWatched;
+          saveState();
+          if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+          showToast(tr.toastAdStep(nextWatched, AD_PACK_TARGET));
+        }
 
-        saveState();
-        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-        showToast(tr.toastAdRewarded(AD_REWARD_UTYA));
         updateUI();
       } catch (err) {
         if (err && err.done === false) {
@@ -1995,7 +2183,6 @@
       document.querySelectorAll('.daily-label').forEach(el => { el.innerText = tr.dailyLabel; });
       document.querySelectorAll('.days7-label').forEach(el => { el.innerText = tr.days7Label; });
 
-      document.getElementById('checkinTitleText').innerText = tr.checkinTitle;
       document.getElementById('boostPurchasesTitle').innerText = tr.boostPurchasesTitle;
       document.getElementById('buyBoost1Title').innerText = tr.buyBoost1Title;
       document.getElementById('buyBoost2Title').innerText = tr.buyBoost2Title;
@@ -2172,16 +2359,22 @@
 
     function loadSavedState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('utya_ton_mine_state_v4');
+        const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('utya_ton_mine_state_v5')
+          || localStorage.getItem('utya_ton_mine_state_v4');
         if (!raw) return;
         const parsed = JSON.parse(raw);
         const paidPlans = parsed.paidPlans || {};
         const derivedPurchases = Math.max(Number(parsed.boostPurchasesCount || 0), Object.keys(paidPlans).length);
+        const normalizedAdCount = Math.max(0, Number(parsed.adWatchedCount || 0)) % AD_PACK_TARGET;
         state = {
           ...state,
           ...parsed,
+          streak: Math.max(0, Math.min(CHECKIN_MAX_DAYS, Number(parsed.streak || 0))),
+          checkinCollapsed: Boolean(parsed.checkinCollapsed),
           claimStreak: Number(parsed.claimStreak || 0),
           claimStreakReady: Boolean(parsed.claimStreakReady),
+          adWatchedCount: normalizedAdCount,
           withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
           paidPlans,
           boostPurchasesCount: derivedPurchases,
@@ -2201,6 +2394,7 @@
           readyToClaim: state.readyToClaim,
           cycleEndTime: state.cycleEndTime,
           streak: state.streak,
+          checkinCollapsed: state.checkinCollapsed,
           claimStreak: state.claimStreak,
           claimStreakReady: state.claimStreakReady,
           withdrawn: state.withdrawn,
@@ -2333,24 +2527,10 @@
     }
 
     function applyRewardButtonStates() {
-      const tr = t();
-
       document.querySelectorAll('.plan-card').forEach(card => card.classList.remove('active-plan'));
       if (state.multiplier === 3) document.getElementById('plan-card-SPARK')?.classList.add('active-plan');
       if (state.multiplier === 8) document.getElementById('plan-card-BLAZE')?.classList.add('active-plan');
       if (state.multiplier === 20) document.getElementById('plan-card-INFERNO')?.classList.add('active-plan');
-
-      const checkinBtn = document.getElementById('checkinBtn');
-      if (checkinBtn) {
-        if (state.dailyCheckedIn) {
-          checkinBtn.disabled = true;
-          checkinBtn.innerText = tr.claimedBtn;
-        } else {
-          checkinBtn.disabled = false;
-          checkinBtn.innerText = tr.checkinBtn;
-        }
-      }
-      document.getElementById('streakText').innerText = `${state.streak} ${tr.streakSuffix}`;
     }
 
     function updateUI() {
@@ -2393,6 +2573,7 @@
       }
 
       renderWatchAndEarnUI();
+      renderCheckinUI();
       renderClaimStreakUI();
       renderReferralsUI();
       renderWithdrawHistory();
@@ -2537,15 +2718,18 @@
 
     function dailyCheckIn() {
       const tr = t();
-      const btn = document.getElementById('checkinBtn');
-      if (btn.disabled || state.dailyCheckedIn) return;
-      state.balance += 25;
-      state.streak += 1;
+      const currentStreak = Number(state.streak || 0);
+      if (state.dailyCheckedIn || currentStreak >= CHECKIN_MAX_DAYS) return;
+
+      const nextDay = currentStreak + 1;
+      const reward = getCheckinDayReward(nextDay);
+      state.balance += reward;
+      state.streak = nextDay;
       state.dailyCheckedIn = true;
-      btn.disabled = true;
-      btn.innerText = tr.claimedBtn;
+
       saveState();
-      showToast(tr.toastCheckin);
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      showToast(tr.toastCheckin(nextDay, reward));
       updateUI();
     }
 
