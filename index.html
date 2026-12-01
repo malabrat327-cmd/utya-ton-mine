@@ -34,6 +34,56 @@
       padding-bottom: 95px;
       user-select: none;
       overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Падающие размытые мерцающие огоньки на заднем фоне */
+    .ambient-embers {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .ember-dot {
+      position: absolute;
+      top: -12vh;
+      left: var(--x, 50%);
+      width: var(--size, 10px);
+      height: var(--size, 10px);
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--color, rgba(74, 222, 128, 0.85)) 0%, transparent 72%);
+      filter: blur(var(--blur, 4px));
+      opacity: 0;
+      will-change: transform, opacity;
+      animation:
+        emberFall var(--fall-dur, 12s) linear var(--delay, 0s) infinite,
+        emberTwinkle var(--twinkle-dur, 2.8s) ease-in-out var(--delay, 0s) infinite;
+    }
+
+    @keyframes emberFall {
+      0% {
+        transform: translate3d(0, -10vh, 0) scale(0.85);
+      }
+      50% {
+        transform: translate3d(var(--drift, 14px), 52vh, 0) scale(1.05);
+      }
+      100% {
+        transform: translate3d(calc(var(--drift, 14px) * -0.5), 112vh, 0) scale(0.9);
+      }
+    }
+
+    @keyframes emberTwinkle {
+      0%, 100% {
+        opacity: 0.14;
+      }
+      45% {
+        opacity: var(--peak-opacity, 0.75);
+      }
+      75% {
+        opacity: 0.25;
+      }
     }
 
     .header {
@@ -173,6 +223,8 @@
       padding: 14px 16px;
       max-width: 480px;
       margin: 0 auto;
+      position: relative;
+      z-index: 2;
     }
 
     .tab-view {
@@ -243,6 +295,43 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      border-radius: 50%;
+      will-change: transform, box-shadow;
+      animation: miningCirclePulse 2.8s ease-in-out infinite;
+    }
+
+    .circle-wrapper.is-ready {
+      animation: miningCircleReadyPulse 1.9s ease-in-out infinite;
+    }
+
+    @keyframes miningCirclePulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow:
+          0 0 18px rgba(74, 222, 128, 0.14),
+          0 0 36px rgba(250, 204, 21, 0.08);
+      }
+      50% {
+        transform: scale(1.032);
+        box-shadow:
+          0 0 28px rgba(74, 222, 128, 0.3),
+          0 0 54px rgba(250, 204, 21, 0.18);
+      }
+    }
+
+    @keyframes miningCircleReadyPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow:
+          0 0 24px rgba(74, 222, 128, 0.28),
+          0 0 48px rgba(250, 204, 21, 0.22);
+      }
+      50% {
+        transform: scale(1.045);
+        box-shadow:
+          0 0 38px rgba(74, 222, 128, 0.46),
+          0 0 68px rgba(250, 204, 21, 0.34);
+      }
     }
 
     .progress-ring {
@@ -870,6 +959,8 @@
 </head>
 <body>
 
+  <div class="ambient-embers" id="ambientEmbers" aria-hidden="true"></div>
+
   <svg width="0" height="0" style="position:absolute">
     <defs>
       <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -926,7 +1017,7 @@
           <div class="badge badge-boost" onclick="scrollToBoosts()">⚡ BOOST ×120</div>
         </div>
 
-        <div class="circle-wrapper">
+        <div class="circle-wrapper" id="miningCircleWrapper">
           <svg class="progress-ring">
             <circle class="progress-ring__circle-bg" r="90" cx="105" cy="105"/>
             <circle class="progress-ring__circle" id="progressRing" r="90" cx="105" cy="105"/>
@@ -1323,6 +1414,45 @@
       localStorage.removeItem('utya_active_boost_v1');
       localStorage.removeItem('utya_last_claim_v1');
     } catch (e) {}
+
+    function initAmbientEmbers() {
+      const container = document.getElementById('ambientEmbers');
+      if (!container) return;
+      const palette = [
+        'rgba(74, 222, 128, 0.85)',
+        'rgba(250, 204, 21, 0.8)',
+        'rgba(52, 211, 153, 0.75)',
+        'rgba(253, 224, 71, 0.7)'
+      ];
+      const count = 18;
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'ember-dot';
+        const size = 8 + ((i * 7) % 14);
+        const blur = 4 + ((i * 3) % 6);
+        const x = ((i * 19 + 7) % 94) + 3;
+        const drift = ((i % 2 === 0 ? 1 : -1) * (10 + (i % 5) * 4));
+        const fallDur = 10 + (i % 7) * 2.2;
+        const twinkleDur = 2.1 + (i % 4) * 0.7;
+        const delay = -((i * 1.7) % fallDur);
+        const peakOpacity = (0.45 + (i % 4) * 0.12).toFixed(2);
+        const color = palette[i % palette.length];
+
+        dot.style.setProperty('--x', `${x}%`);
+        dot.style.setProperty('--size', `${size}px`);
+        dot.style.setProperty('--blur', `${blur}px`);
+        dot.style.setProperty('--drift', `${drift}px`);
+        dot.style.setProperty('--fall-dur', `${fallDur}s`);
+        dot.style.setProperty('--twinkle-dur', `${twinkleDur}s`);
+        dot.style.setProperty('--delay', `${delay}s`);
+        dot.style.setProperty('--peak-opacity', peakOpacity);
+        dot.style.setProperty('--color', color);
+        frag.appendChild(dot);
+      }
+      container.innerHTML = '';
+      container.appendChild(frag);
+    }
 
     const TRANSLATIONS = {
       ru: {
@@ -2129,8 +2259,13 @@
       document.getElementById('claimBtnAmount').innerText = claimReward;
 
       const ring = document.getElementById('progressRing');
+      const circleWrapper = document.getElementById('miningCircleWrapper');
       const circumference = 565.48;
       const timerState = syncMiningTimer();
+
+      if (circleWrapper) {
+        circleWrapper.classList.toggle('is-ready', timerState.ready);
+      }
 
       if (timerState.ready) {
         document.getElementById('minedAmount').innerText = claimReward;
@@ -2370,6 +2505,7 @@
       fetchLiveTokenPrice(false);
     }, 60000);
 
+    initAmbientEmbers();
     initAdsgramController();
     applyStaticTranslations();
     renderTokenMarket();
