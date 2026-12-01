@@ -1185,19 +1185,6 @@
       gap: 9px;
     }
 
-    .pay-link-btn {
-      display: block;
-      text-align: center;
-      text-decoration: none;
-      padding: 12px;
-      border-radius: 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--border-strong);
-      color: var(--ink-primary);
-      font-size: 13px;
-      font-weight: 700;
-    }
-
     .pay-cancel-btn {
       padding: 11px;
       border-radius: 12px;
@@ -1700,9 +1687,6 @@
         <button class="btn-primary" id="confirmTonPayBtn" type="button" onclick="executeTonBoostPayment()">
           Оплатить через TON Connect
         </button>
-        <a class="pay-link-btn" id="payTonDeepLink" href="#">
-          Открыть платёж в TON-кошельке
-        </a>
         <button class="pay-cancel-btn" id="payCancelBtn" type="button" onclick="closePaymentPage()">
           Отмена
         </button>
@@ -1734,9 +1718,6 @@
         <button class="btn-primary" id="confirmWithdrawTonPayBtn" type="button" onclick="executeTonWithdrawPayment()">
           Оплатить 2 TON
         </button>
-        <a class="pay-link-btn" id="withdrawTonDeepLink" href="#">
-          Открыть платёж в TON-кошельке
-        </a>
         <button class="pay-cancel-btn" id="withdrawPayCancelBtn" type="button" onclick="closeWithdrawPaymentModal()">
           Отмена
         </button>
@@ -2086,10 +2067,9 @@
         payAmountLabel: 'К оплате:',
         payMultLabel: 'Множитель:',
         confirmTonPayBtn: 'Оплатить через TON Connect',
-        payTonDeepLink: 'Открыть платёж в TON-кошельке',
         payCancelBtn: 'Отмена',
         payWaitingStatus: 'Ожидание оплаты. Без подтверждения перевода буст не включится.',
-        payUnavailableStatus: 'TON Connect недоступен. Откройте приложение в Telegram или используйте ссылку выше.',
+        payUnavailableStatus: 'TON Connect недоступен. Откройте приложение в Telegram.',
         payConnectingStatus: 'Подключение кошелька...',
         payNoWalletStatus: 'Кошелёк не подключён. Оплата не прошла, буст не активирован.',
         payConfirmStatus: (tonPrice) => `Подтвердите перевод ${tonPrice} TON в кошельке...`,
@@ -2203,10 +2183,9 @@
         payAmountLabel: 'Amount due:',
         payMultLabel: 'Multiplier:',
         confirmTonPayBtn: 'Pay with TON Connect',
-        payTonDeepLink: 'Open payment in TON wallet',
         payCancelBtn: 'Cancel',
         payWaitingStatus: 'Waiting for payment. Boost stays inactive until transfer confirmation.',
-        payUnavailableStatus: 'TON Connect is unavailable. Open the mini app in Telegram or use the link above.',
+        payUnavailableStatus: 'TON Connect is unavailable. Open the mini app in Telegram.',
         payConnectingStatus: 'Connecting wallet...',
         payNoWalletStatus: 'Wallet is not connected. Payment failed, boost not activated.',
         payConfirmStatus: (tonPrice) => `Confirm transfer of ${tonPrice} TON in your wallet...`,
@@ -2615,14 +2594,12 @@
       document.getElementById('payAmountLabel').innerText = tr.payAmountLabel;
       document.getElementById('payMultLabel').innerText = tr.payMultLabel;
       document.getElementById('confirmTonPayBtn').innerText = tr.confirmTonPayBtn;
-      document.getElementById('payTonDeepLink').innerText = tr.payTonDeepLink;
       document.getElementById('payCancelBtn').innerText = tr.payCancelBtn;
 
       document.getElementById('withdrawPayTitle').innerText = tr.withdrawPayTitle;
       document.getElementById('withdrawPayAmountLabel').innerText = tr.withdrawPayAmountLabel;
       document.getElementById('withdrawPaySumLabel').innerText = tr.withdrawPaySumLabel;
       document.getElementById('confirmWithdrawTonPayBtn').innerText = tr.confirmWithdrawTonPayBtn(WITHDRAW_FEE_TON);
-      document.getElementById('withdrawTonDeepLink').innerText = tr.payTonDeepLink;
       document.getElementById('withdrawPayCancelBtn').innerText = tr.payCancelBtn;
 
       syncWalletLabels();
@@ -3051,15 +3028,10 @@
       const tr = t();
       pendingBoostOrder = { name, mult, tonPrice, bonus };
 
-      const nanoAmount = String(Math.round(tonPrice * 1e9));
-      const payloadText = encodeURIComponent(`UTYA ${name} (${mult}x)`);
-
       document.getElementById('payModalTitle').innerText = `${tr.payModalTitlePrefix} ${name}`;
       document.getElementById('payModalSub').innerText = tr.payModalSub(tonPrice, mult);
       document.getElementById('payModalAmount').innerText = `${tonPrice} TON`;
       document.getElementById('payModalMult').innerText = `${mult}x`;
-      document.getElementById('payTonDeepLink').href =
-        `ton://transfer/${RECEIVER_TON_ADDRESS}?amount=${nanoAmount}&text=${payloadText}`;
 
       const statusEl = document.getElementById('payModalStatus');
       statusEl.style.color = 'var(--ink-secondary)';
@@ -3155,16 +3127,11 @@
         feeTon: WITHDRAW_FEE_TON
       };
 
-      const nanoAmount = String(Math.round(WITHDRAW_FEE_TON * 1e9));
-      const payloadText = encodeURIComponent(`UTYA WITHDRAW ${amount}`);
-
       document.getElementById('withdrawPayTitle').innerText = tr.withdrawPayTitle;
       document.getElementById('withdrawPaySub').innerText = tr.withdrawPaySub(WITHDRAW_FEE_TON);
       document.getElementById('withdrawPayAmount').innerText = `${WITHDRAW_FEE_TON} TON`;
       document.getElementById('withdrawPaySum').innerText = `${Number(amount).toLocaleString('ru-RU')} UTYA`;
       document.getElementById('confirmWithdrawTonPayBtn').innerText = tr.confirmWithdrawTonPayBtn(WITHDRAW_FEE_TON);
-      document.getElementById('withdrawTonDeepLink').href =
-        `ton://transfer/${RECEIVER_TON_ADDRESS}?amount=${nanoAmount}&text=${payloadText}`;
 
       const statusEl = document.getElementById('withdrawPayStatus');
       statusEl.style.color = 'var(--ink-secondary)';
