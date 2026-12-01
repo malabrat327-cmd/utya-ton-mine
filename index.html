@@ -1712,6 +1712,44 @@
     </div>
   </div>
 
+  <div class="pay-modal" id="withdrawPayModal" role="dialog" aria-modal="true" aria-labelledby="withdrawPayTitle">
+    <div class="pay-sheet">
+      <div class="pay-title" id="withdrawPayTitle">Оплата комиссии вывода</div>
+      <div class="pay-sub" id="withdrawPaySub">
+        Оплатите 2 TON для создания заявки на вывод. Заявка создастся только после подтверждения оплаты.
+      </div>
+
+      <div class="pay-box">
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <span style="color:var(--ink-secondary);" id="withdrawPayAmountLabel">К оплате:</span>
+          <strong id="withdrawPayAmount" style="color:var(--ink-primary);">2 TON</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; gap:8px; margin-top:6px;">
+          <span style="color:var(--ink-secondary);" id="withdrawPaySumLabel">Сумма вывода:</span>
+          <strong id="withdrawPaySum" style="color:var(--ink-primary);">2 000 UTYA</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; gap:8px; margin-top:6px; align-items:center;">
+          <span style="color:var(--ink-secondary);" id="withdrawPayReceiverLabel">Кошелёк:</span>
+          <span style="font-family:monospace; font-size:11px; color:var(--ink-primary); word-break:break-all; text-align:right;">UQCt4lue_6eXuVPQyOcrxWNQK-WMN_aFN-zk1uN4Af_V2LJX</span>
+        </div>
+      </div>
+
+      <div class="pay-actions">
+        <button class="btn-primary" id="confirmWithdrawTonPayBtn" type="button" onclick="executeTonWithdrawPayment()">
+          Оплатить 2 TON
+        </button>
+        <a class="pay-link-btn" id="withdrawTonDeepLink" href="#">
+          Открыть платёж в TON-кошельке
+        </a>
+        <button class="pay-cancel-btn" id="withdrawPayCancelBtn" type="button" onclick="closeWithdrawPaymentModal()">
+          Отмена
+        </button>
+      </div>
+
+      <div class="pay-log" id="withdrawPayStatus"></div>
+    </div>
+  </div>
+
   <nav class="bottom-nav">
     <div class="nav-item active" onclick="switchTab('home', this)">
       <div class="nav-icon" aria-hidden="true">
@@ -1766,6 +1804,8 @@
     const BASE_REWARD = 10;
     const CYCLE_SECONDS = 3 * 60 * 60;
     const RECEIVER_TON_ADDRESS = 'UQCt4lue_6eXuVPQyOcrxWNQK-WMN_aFN-zk1uN4Af_V2LJX';
+    const WITHDRAW_FEE_TON = 2;
+    const MIN_WITHDRAW_UTYA = 2000;
     const ADS_DISABLED = true;
     const CHECKIN_MAX_DAYS = 30;
     const CHECKIN_STEP_UTYA = 5;
@@ -2059,6 +2099,16 @@
         payConfirmStatus: (tonPrice) => `Подтвердите перевод ${tonPrice} TON в кошельке...`,
         paySuccessStatus: (name, mult) => `Оплата подтверждена! Буст ${name} (${mult}x) активирован.`,
         payCancelledStatus: 'Платёж отменён или не прошёл. Буст остался неактивным.',
+        withdrawPayTitle: 'Оплата комиссии вывода',
+        withdrawPaySub: (feeTon) => `Оплатите ${feeTon} TON на указанный кошелёк. Заявка на вывод создаётся только после подтверждения оплаты.`,
+        withdrawPayAmountLabel: 'К оплате:',
+        withdrawPaySumLabel: 'Сумма вывода:',
+        withdrawPayReceiverLabel: 'Получатель:',
+        confirmWithdrawTonPayBtn: (feeTon) => `Оплатить ${feeTon} TON`,
+        withdrawWaitingStatus: (feeTon) => `Ожидание оплаты ${feeTon} TON. Заявка создастся только после подтверждения перевода.`,
+        withdrawNoWalletStatus: 'Кошелёк не подключён. Оплата не прошла, заявка не создана.',
+        withdrawSuccessStatus: 'Оплата подтверждена! Заявка на вывод создана.',
+        withdrawCancelledStatus: 'Платёж отменён или не прошёл. Заявка на вывод не создана.',
         toastClaimed: (reward) => `+${reward} UTYA зачислено! Новый отсчёт 3ч запущен.`,
         toastClaimStreakReward: (reward) => `+${reward} UTYA за серию из 3 клеймов подряд!`,
         toastBoostActivated: (name, mult) => `Буст ${name} (${mult}x) активирован!`,
@@ -2167,6 +2217,16 @@
         payConfirmStatus: (tonPrice) => `Confirm transfer of ${tonPrice} TON in your wallet...`,
         paySuccessStatus: (name, mult) => `Payment confirmed! ${name} (${mult}x) boost activated.`,
         payCancelledStatus: 'Payment cancelled or failed. Boost remains inactive.',
+        withdrawPayTitle: 'Withdrawal Fee Payment',
+        withdrawPaySub: (feeTon) => `Pay ${feeTon} TON to the receiver wallet. Your withdrawal request is created only after payment confirmation.`,
+        withdrawPayAmountLabel: 'Amount due:',
+        withdrawPaySumLabel: 'Withdraw amount:',
+        withdrawPayReceiverLabel: 'Receiver:',
+        confirmWithdrawTonPayBtn: (feeTon) => `Pay ${feeTon} TON`,
+        withdrawWaitingStatus: (feeTon) => `Waiting for ${feeTon} TON payment. Request is created only after transfer confirmation.`,
+        withdrawNoWalletStatus: 'Wallet is not connected. Payment failed, withdrawal request not created.',
+        withdrawSuccessStatus: 'Payment confirmed! Withdrawal request created.',
+        withdrawCancelledStatus: 'Payment cancelled or failed. Withdrawal request not created.',
         toastClaimed: (reward) => `+${reward} UTYA claimed! New 3h cycle started.`,
         toastClaimStreakReward: (reward) => `+${reward} UTYA for 3 claims in a row!`,
         toastBoostActivated: (name, mult) => `${name} (${mult}x) boost activated!`,
@@ -2212,6 +2272,7 @@
     };
 
     let pendingBoostOrder = null;
+    let pendingWithdrawOrder = null;
 
     let state = {
       balance: 0,
@@ -2561,11 +2622,25 @@
       document.getElementById('payTonDeepLink').innerText = tr.payTonDeepLink;
       document.getElementById('payCancelBtn').innerText = tr.payCancelBtn;
 
+      document.getElementById('withdrawPayTitle').innerText = tr.withdrawPayTitle;
+      document.getElementById('withdrawPayAmountLabel').innerText = tr.withdrawPayAmountLabel;
+      document.getElementById('withdrawPaySumLabel').innerText = tr.withdrawPaySumLabel;
+      document.getElementById('withdrawPayReceiverLabel').innerText = tr.withdrawPayReceiverLabel;
+      document.getElementById('confirmWithdrawTonPayBtn').innerText = tr.confirmWithdrawTonPayBtn(WITHDRAW_FEE_TON);
+      document.getElementById('withdrawTonDeepLink').innerText = tr.payTonDeepLink;
+      document.getElementById('withdrawPayCancelBtn').innerText = tr.payCancelBtn;
+
       syncWalletLabels();
 
       if (pendingBoostOrder) {
         document.getElementById('payModalTitle').innerText = `${tr.payModalTitlePrefix} ${pendingBoostOrder.name}`;
         document.getElementById('payModalSub').innerText = tr.payModalSub(pendingBoostOrder.tonPrice, pendingBoostOrder.mult);
+      }
+
+      if (pendingWithdrawOrder) {
+        document.getElementById('withdrawPaySub').innerText = tr.withdrawPaySub(pendingWithdrawOrder.feeTon);
+        document.getElementById('withdrawPayAmount').innerText = `${pendingWithdrawOrder.feeTon} TON`;
+        document.getElementById('withdrawPaySum').innerText = `${Number(pendingWithdrawOrder.amount).toLocaleString('ru-RU')} UTYA`;
       }
     }
 
@@ -3074,6 +3149,115 @@
       }
     }
 
+    function openWithdrawPaymentModal(amount) {
+      const tr = t();
+      pendingWithdrawOrder = {
+        amount,
+        feeTon: WITHDRAW_FEE_TON
+      };
+
+      const nanoAmount = String(Math.round(WITHDRAW_FEE_TON * 1e9));
+      const payloadText = encodeURIComponent(`UTYA WITHDRAW ${amount}`);
+
+      document.getElementById('withdrawPayTitle').innerText = tr.withdrawPayTitle;
+      document.getElementById('withdrawPaySub').innerText = tr.withdrawPaySub(WITHDRAW_FEE_TON);
+      document.getElementById('withdrawPayAmount').innerText = `${WITHDRAW_FEE_TON} TON`;
+      document.getElementById('withdrawPaySum').innerText = `${Number(amount).toLocaleString('ru-RU')} UTYA`;
+      document.getElementById('confirmWithdrawTonPayBtn').innerText = tr.confirmWithdrawTonPayBtn(WITHDRAW_FEE_TON);
+      document.getElementById('withdrawTonDeepLink').href =
+        `ton://transfer/${RECEIVER_TON_ADDRESS}?amount=${nanoAmount}&text=${payloadText}`;
+
+      const statusEl = document.getElementById('withdrawPayStatus');
+      statusEl.style.color = 'var(--ink-secondary)';
+      statusEl.innerText = tr.withdrawWaitingStatus(WITHDRAW_FEE_TON);
+
+      document.getElementById('withdrawPayModal').classList.add('open');
+    }
+
+    function closeWithdrawPaymentModal() {
+      document.getElementById('withdrawPayModal').classList.remove('open');
+      pendingWithdrawOrder = null;
+    }
+
+    async function executeTonWithdrawPayment() {
+      if (!pendingWithdrawOrder) return;
+      const tr = t();
+      const order = { ...pendingWithdrawOrder };
+      const statusEl = document.getElementById('withdrawPayStatus');
+      const payBtn = document.getElementById('confirmWithdrawTonPayBtn');
+
+      if (!tonConnectUI) {
+        statusEl.style.color = 'var(--ink-primary)';
+        statusEl.innerText = tr.payUnavailableStatus;
+        return;
+      }
+
+      try {
+        payBtn.disabled = true;
+        statusEl.style.color = 'var(--ink-primary)';
+        statusEl.innerText = tr.payConnectingStatus;
+
+        if (!tonConnectUI.account) {
+          await tonConnectUI.openModal();
+        }
+
+        if (!tonConnectUI.account) {
+          statusEl.style.color = 'var(--ink-secondary)';
+          statusEl.innerText = tr.withdrawNoWalletStatus;
+          return;
+        }
+
+        statusEl.innerText = tr.payConfirmStatus(order.feeTon);
+
+        await tonConnectUI.sendTransaction({
+          validUntil: Math.floor(Date.now() / 1000) + 300,
+          messages: [
+            {
+              address: RECEIVER_TON_ADDRESS,
+              amount: String(Math.round(order.feeTon * 1e9))
+            }
+          ]
+        });
+
+        const withdrawAmount = Math.min(Number(order.amount), Number(state.balance));
+        if (withdrawAmount < MIN_WITHDRAW_UTYA || withdrawAmount > state.balance) {
+          statusEl.style.color = 'var(--ink-secondary)';
+          statusEl.innerText = tr.toastNoFunds;
+          return;
+        }
+
+        state.balance -= withdrawAmount;
+        state.withdrawn += withdrawAmount;
+        document.getElementById('withdrawInput').value = '';
+
+        const nowStr = new Date().toLocaleDateString('ru-RU');
+        state.withdrawals.unshift({
+          amount: withdrawAmount,
+          feeTon: order.feeTon,
+          to: RECEIVER_TON_ADDRESS,
+          date: nowStr,
+          status: 'PENDING'
+        });
+
+        saveState();
+        updateUI();
+
+        statusEl.style.color = 'var(--ink-primary)';
+        statusEl.innerText = tr.withdrawSuccessStatus;
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        showToast(tr.toastWithdrawCreated);
+
+        setTimeout(() => {
+          closeWithdrawPaymentModal();
+        }, 1200);
+      } catch (err) {
+        statusEl.style.color = 'var(--ink-secondary)';
+        statusEl.innerText = tr.withdrawCancelledStatus;
+      } finally {
+        payBtn.disabled = false;
+      }
+    }
+
     function dailyCheckIn() {
       const tr = t();
       const currentStreak = Number(state.streak || 0);
@@ -3098,7 +3282,7 @@
     function submitWithdraw() {
       const tr = t();
       const amount = Number(document.getElementById('withdrawInput').value);
-      if (amount < 2000) {
+      if (amount < MIN_WITHDRAW_UTYA) {
         showToast(tr.toastMinWithdraw);
         return;
       }
@@ -3106,20 +3290,7 @@
         showToast(tr.toastNoFunds);
         return;
       }
-      state.balance -= amount;
-      state.withdrawn += amount;
-      document.getElementById('withdrawInput').value = '';
-
-      const nowStr = new Date().toLocaleDateString('ru-RU');
-      state.withdrawals.unshift({
-        amount,
-        date: nowStr,
-        status: 'PENDING'
-      });
-
-      saveState();
-      showToast(tr.toastWithdrawCreated);
-      updateUI();
+      openWithdrawPaymentModal(amount);
     }
 
     function switchTab(tabName, el) {
