@@ -13,9 +13,12 @@
       --surface-1: #090909;
       --surface-2: #121212;
       --surface-3: #1a1a1a;
+      --surface-active: #262626;
       --border-subtle: rgba(255, 255, 255, 0.14);
       --border-strong: rgba(255, 255, 255, 0.28);
+      --border-bright: #ffffff;
       --ink-primary: #e5e5e5;
+      --ink-bright: #ffffff;
       --ink-secondary: #a3a3a3;
       --ink-muted: #737373;
       --ink-inverse: #000000;
@@ -567,7 +570,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 14px;
     }
 
@@ -575,6 +578,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
     .watch-icon-badge {
@@ -592,19 +596,29 @@
     }
 
     .watch-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .watch-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .watch-reward-pill {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--ink-primary);
       background: var(--surface-2);
       border: 1px solid var(--border-strong);
-      padding: 5px 10px;
-      border-radius: 12px;
+      padding: 5px 9px;
+      border-radius: 10px;
       white-space: nowrap;
     }
 
@@ -641,9 +655,9 @@
     }
 
     .ad-duck-slot.lit {
-      background: var(--surface-3);
-      border-color: var(--ink-primary);
-      color: var(--ink-primary);
+      background: var(--surface-active);
+      border-color: var(--ink-bright);
+      color: var(--ink-bright);
     }
 
     .watch-stats-row {
@@ -695,6 +709,7 @@
       padding: 7px 4px;
       text-align: center;
       color: var(--ink-secondary);
+      transition: all 0.2s ease;
     }
 
     .checkin-day-box.claimed {
@@ -703,10 +718,23 @@
       color: var(--ink-primary);
     }
 
-    .checkin-day-box.current {
-      border-color: var(--ink-primary);
+    .checkin-day-box.claimed .checkin-day-reward {
       color: var(--ink-primary);
-      background: var(--surface-3);
+    }
+
+    .checkin-day-box.current {
+      background: var(--surface-active);
+      border: 1.5px solid var(--border-bright);
+      color: var(--ink-bright);
+    }
+
+    .checkin-day-box.current .checkin-day-num {
+      color: var(--ink-bright);
+      opacity: 1;
+    }
+
+    .checkin-day-box.current .checkin-day-reward {
+      color: var(--ink-bright);
     }
 
     .checkin-day-num {
@@ -719,7 +747,15 @@
       font-size: 11px;
       font-weight: 800;
       margin-top: 2px;
-      color: var(--ink-primary);
+      color: var(--ink-secondary);
+    }
+
+    .checkin-day-tag {
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      margin-top: 2px;
+      color: var(--ink-bright);
     }
 
     .checkin-footer-row {
@@ -1230,7 +1266,10 @@
             <div class="watch-icon-badge">▶</div>
             <div class="watch-title" id="watchEarnTitle">Watch &amp; Earn</div>
           </div>
-          <div class="watch-reward-pill" id="watchRewardBadge">+50 UTYA</div>
+          <div class="watch-header-right">
+            <div class="watch-reward-pill" id="watchRewardBadge">+50 UTYA</div>
+            <button class="btn-small toggle-collapse" id="watchToggleCollapseBtn" type="button" onclick="toggleWatchCollapse()">5 УТЯТ</button>
+          </div>
         </div>
 
         <div class="ad-ducks-grid" id="adDucksGrid" aria-hidden="true"></div>
@@ -1249,7 +1288,7 @@
       <div class="card">
         <div class="checkin-card-header">
           <div>
-            <div style="font-weight: 800; font-size: 16px;" id="checkinTitleText">Ежедневный вход</div>
+            <div style="font-weight: 800; font-size: 16px;" id="checkinTitleText">Ежедневный вход (30 дней)</div>
             <div style="font-size: 12px; color: var(--ink-secondary); margin-top: 3px;" id="streakText">0 дн. серия • +5 UTYA/день</div>
           </div>
           <button class="btn-small toggle-collapse" id="checkinToggleCollapseBtn" type="button" onclick="toggleCheckinCollapse()">5 ДНЕЙ</button>
@@ -1534,7 +1573,7 @@
     const CHECKIN_STEP_UTYA = 5;
     const CLAIM_STREAK_TARGET = 3;
     const CLAIM_STREAK_REWARD = 50;
-    const STORAGE_KEY = 'utya_ton_mine_state_v6';
+    const STORAGE_KEY = 'utya_ton_mine_state_v7';
     const LANG_KEY = 'utya_lang_v1';
 
     function getCheckinDayReward(day) {
@@ -1622,6 +1661,8 @@
         days7Label: '7 дней:',
         watchEarnTitle: 'Смотри и зарабатывай',
         watchRewardBadge: `+${AD_PACK_REWARD_UTYA} UTYA`,
+        collapseWatchTo5Btn: '5 УТЯТ',
+        expandWatchTo15Btn: 'ВСЕ 15',
         watchAdBtnLabel: (watched, target, reward) => `СМОТРЕТЬ РЕКЛАМУ (${watched}/${target} • +${reward} UTYA)`,
         adLoadingBtn: 'ЗАГРУЗКА...',
         claimStreakTitle: 'Серия клеймов подряд',
@@ -1630,10 +1671,12 @@
         claimStreakLockedBtn: (cur, target) => `${cur}/${target}`,
         checkinTitle: 'Ежедневный вход (30 дней)',
         streakSuffix: 'дн. серия • +5 UTYA/день',
-        collapseTo5Btn: 'СВЕРНУТЬ (5 ДНЕЙ)',
-        expandTo30Btn: 'ВСЕ 30 ДНЕЙ',
+        collapseTo5Btn: '5 ДНЕЙ',
+        expandTo30Btn: 'ВСЕ 30',
         dayShortPrefix: 'Д',
-        checkinNextReward: (day, reward) => `День ${day}/30: +${reward} UTYA`,
+        currentDayTag: 'СЕЙЧАС',
+        checkinNextReward: (day, reward) => `Сегодня — День ${day}/30: +${reward} UTYA`,
+        checkinTodayDone: (day) => `День ${day}/30 выполнен • Пройдено: ${day}`,
         checkinCompletedAll: 'Цикл 30/30 дней выполнен',
         checkinBtn: (reward) => `ОТМЕТИТЬСЯ (+${reward})`,
         claimedBtn: 'ПОЛУЧЕНО',
@@ -1729,18 +1772,22 @@
         days7Label: '7 days:',
         watchEarnTitle: 'Watch & Earn',
         watchRewardBadge: `+${AD_PACK_REWARD_UTYA} UTYA`,
+        collapseWatchTo5Btn: '5 DUCKS',
+        expandWatchTo15Btn: 'ALL 15',
         watchAdBtnLabel: (watched, target, reward) => `WATCH AD (${watched}/${target} • +${reward} UTYA)`,
-        adLoadingBtn: 'LOADING AD...',
+        adLoadingBtn: 'LOADING...',
         claimStreakTitle: 'Claim Streak',
         claimStreakSub: (cur, target) => `${target} claims in a row • ${cur}/${target}`,
         claimStreakClaimBtn: (reward) => `CLAIM +${reward}`,
         claimStreakLockedBtn: (cur, target) => `${cur}/${target}`,
         checkinTitle: 'Daily Check-in (30 Days)',
         streakSuffix: 'day streak • +5 UTYA/day',
-        collapseTo5Btn: 'COLLAPSE (5 DAYS)',
-        expandTo30Btn: 'ALL 30 DAYS',
+        collapseTo5Btn: '5 DAYS',
+        expandTo30Btn: 'ALL 30',
         dayShortPrefix: 'D',
-        checkinNextReward: (day, reward) => `Day ${day}/30: +${reward} UTYA`,
+        currentDayTag: 'NOW',
+        checkinNextReward: (day, reward) => `Current — Day ${day}/30: +${reward} UTYA`,
+        checkinTodayDone: (day) => `Day ${day}/30 claimed • Completed: ${day}`,
         checkinCompletedAll: 'All 30/30 days completed',
         checkinBtn: (reward) => `CHECK IN (+${reward})`,
         claimedBtn: 'CLAIMED',
@@ -1849,6 +1896,7 @@
       walletAddress: null,
       streak: 0,
       checkinCollapsed: false,
+      watchCollapsed: false,
       claimStreak: 0,
       claimStreakReady: false,
       withdrawn: 0,
@@ -1878,11 +1926,18 @@
       return adsgramController;
     }
 
+    function toggleWatchCollapse() {
+      state.watchCollapsed = !state.watchCollapsed;
+      saveState();
+      renderWatchAndEarnUI();
+    }
+
     function renderAdDucksGrid(litCount) {
       const grid = document.getElementById('adDucksGrid');
       if (!grid) return;
+      const visibleDucks = state.watchCollapsed ? 5 : AD_PACK_TARGET;
       let html = '';
-      for (let i = 1; i <= AD_PACK_TARGET; i++) {
+      for (let i = 1; i <= visibleDucks; i++) {
         const litClass = i <= litCount ? 'lit' : '';
         html += `
           <div class="ad-duck-slot ${litClass}">
@@ -1901,6 +1956,9 @@
 
       document.getElementById('watchEarnTitle').innerText = tr.watchEarnTitle;
       document.getElementById('watchRewardBadge').innerText = tr.watchRewardBadge;
+      document.getElementById('watchToggleCollapseBtn').innerText = state.watchCollapsed
+        ? tr.expandWatchTo15Btn
+        : tr.collapseWatchTo5Btn;
       document.getElementById('adEarnedAmount').innerText = earned.toLocaleString('ru-RU');
       document.getElementById('adWatchedCount').innerText = watched;
 
@@ -1930,6 +1988,9 @@
       const completedDays = Math.max(0, Math.min(CHECKIN_MAX_DAYS, Number(state.streak || 0)));
       const nextDay = completedDays < CHECKIN_MAX_DAYS ? completedDays + 1 : null;
       const nextReward = nextDay ? getCheckinDayReward(nextDay) : 0;
+      const highlightedCurrentDay = state.dailyCheckedIn
+        ? (completedDays > 0 ? completedDays : 1)
+        : nextDay;
 
       document.getElementById('checkinTitleText').innerText = tr.checkinTitle;
       document.getElementById('streakText').innerText = `${completedDays} ${tr.streakSuffix}`;
@@ -1943,12 +2004,18 @@
         let html = '';
         for (let d = 1; d <= visibleDays; d++) {
           const isClaimed = d <= completedDays;
-          const isCurrent = !state.dailyCheckedIn && nextDay === d;
-          const boxClass = isClaimed ? 'claimed' : (isCurrent ? 'current' : '');
+          const isCurrent = highlightedCurrentDay === d;
+          const classes = ['checkin-day-box'];
+          if (isClaimed) classes.push('claimed');
+          if (isCurrent) classes.push('current');
+          const tagHtml = isCurrent
+            ? `<div class="checkin-day-tag">${tr.currentDayTag}</div>`
+            : '';
           html += `
-            <div class="checkin-day-box ${boxClass}">
+            <div class="${classes.join(' ')}">
               <div class="checkin-day-num">${tr.dayShortPrefix}${d}</div>
               <div class="checkin-day-reward">+${getCheckinDayReward(d)}</div>
+              ${tagHtml}
             </div>
           `;
         }
@@ -1957,9 +2024,13 @@
 
       const nextRewardEl = document.getElementById('checkinNextRewardText');
       if (nextRewardEl) {
-        nextRewardEl.innerText = nextDay
-          ? tr.checkinNextReward(nextDay, nextReward)
-          : tr.checkinCompletedAll;
+        if (state.dailyCheckedIn && completedDays > 0) {
+          nextRewardEl.innerText = tr.checkinTodayDone(completedDays);
+        } else if (nextDay) {
+          nextRewardEl.innerText = tr.checkinNextReward(nextDay, nextReward);
+        } else {
+          nextRewardEl.innerText = tr.checkinCompletedAll;
+        }
       }
 
       const checkinBtn = document.getElementById('checkinBtn');
@@ -2360,6 +2431,7 @@
     function loadSavedState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('utya_ton_mine_state_v6')
           || localStorage.getItem('utya_ton_mine_state_v5')
           || localStorage.getItem('utya_ton_mine_state_v4');
         if (!raw) return;
@@ -2372,6 +2444,7 @@
           ...parsed,
           streak: Math.max(0, Math.min(CHECKIN_MAX_DAYS, Number(parsed.streak || 0))),
           checkinCollapsed: Boolean(parsed.checkinCollapsed),
+          watchCollapsed: Boolean(parsed.watchCollapsed),
           claimStreak: Number(parsed.claimStreak || 0),
           claimStreakReady: Boolean(parsed.claimStreakReady),
           adWatchedCount: normalizedAdCount,
@@ -2395,6 +2468,7 @@
           cycleEndTime: state.cycleEndTime,
           streak: state.streak,
           checkinCollapsed: state.checkinCollapsed,
+          watchCollapsed: state.watchCollapsed,
           claimStreak: state.claimStreak,
           claimStreakReady: state.claimStreakReady,
           withdrawn: state.withdrawn,
