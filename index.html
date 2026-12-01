@@ -77,8 +77,8 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding: 13px 16px;
-      background: rgba(0, 0, 0, 0.86);
+      padding: 12px 14px;
+      background: rgba(0, 0, 0, 0.88);
       backdrop-filter: blur(8px);
       position: sticky;
       top: 0;
@@ -89,13 +89,14 @@
     .user-info {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       min-width: 0;
+      flex: 1 1 auto;
     }
 
     .avatar-box {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       flex-shrink: 0;
       border-radius: 50%;
       background: var(--surface-2);
@@ -134,7 +135,7 @@
 
     .user-name {
       font-weight: 700;
-      font-size: 15px;
+      font-size: 14px;
       color: var(--ink-primary);
       white-space: nowrap;
       overflow: hidden;
@@ -150,6 +151,11 @@
     }
 
     .wallet-balance-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
       text-align: right;
       flex-shrink: 0;
     }
@@ -159,7 +165,6 @@
       align-items: center;
       justify-content: flex-end;
       gap: 6px;
-      margin-bottom: 3px;
     }
 
     .lang-toggle-btn {
@@ -195,29 +200,40 @@
       padding: 3px 9px;
       border-radius: 20px;
       cursor: pointer;
+      white-space: nowrap;
     }
 
-    .top-balance {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--ink-primary);
-      display: inline-block;
+    .balance-line-row {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: 6px;
+      white-space: nowrap;
       transition: transform 0.2s ease, color 0.2s ease;
     }
 
-    .top-balance.balance-pop {
-      animation: balancePop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
-    }
-
-    @keyframes balancePop {
-      0% { transform: scale(1); color: var(--ink-primary); }
-      45% { transform: scale(1.22); color: var(--ink-bright); }
-      100% { transform: scale(1); color: var(--ink-primary); }
+    .top-balance {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-bright);
+      white-space: nowrap;
     }
 
     .top-usd {
       font-size: 11px;
+      font-weight: 600;
       color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .balance-line-row.balance-pop {
+      animation: balancePop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+
+    @keyframes balancePop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.16); }
+      100% { transform: scale(1); }
     }
 
     .container {
@@ -1243,8 +1259,10 @@
           <span id="walletShort">Connect TON</span>
         </div>
       </div>
-      <div class="top-balance" id="headerBalanceWrap"><span id="headerBalance">0</span> UTYA</div>
-      <div class="top-usd">≈ $<span id="headerUsd">0.00</span></div>
+      <div class="balance-line-row" id="headerBalanceWrap">
+        <span class="top-balance"><span id="headerBalance">0</span> UTYA</span>
+        <span class="top-usd">≈ $<span id="headerUsd">0.00</span></span>
+      </div>
     </div>
   </header>
 
