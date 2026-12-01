@@ -966,7 +966,7 @@
   <header class="header">
     <div class="user-info">
       <div class="avatar-box">
-        <img class="avatar-photo" id="headerAvatarPhoto" alt="Аватар игрока">
+        <img class="avatar-photo" id="headerAvatarPhoto" alt="Avatar">
         <span class="avatar-fallback" id="headerAvatarFallback">
           <svg width="20" height="20"><use href="#utya-duck"/></svg>
         </span>
@@ -1069,7 +1069,7 @@
 
         <div class="contract-row">
           <span class="contract-addr-text" id="tokenContractShort">EQBaCgUw...taneLA</span>
-          <button class="btn-small" style="padding: 5px 10px;" onclick="copyContractAddress()">COPY</button>
+          <button class="btn-small" id="copyContractBtn" style="padding: 5px 10px;" onclick="copyContractAddress()">COPY</button>
         </div>
       </div>
 
@@ -1286,7 +1286,7 @@
       <div class="card">
         <div class="user-info" style="margin-bottom: 14px;">
           <div class="avatar-box">
-            <img class="avatar-photo" id="walletAvatarPhoto" alt="Аватар игрока">
+            <img class="avatar-photo" id="walletAvatarPhoto" alt="Avatar">
             <span class="avatar-fallback" id="walletAvatarFallback">
               <svg width="20" height="20"><use href="#utya-duck"/></svg>
             </span>
@@ -1493,64 +1493,67 @@
         brandStripMeta: 'ЦИКЛЫ 3Ч • БУСТЫ TON',
         topBoostBadge: 'БУСТ ДО 20×',
         hourlySuffix: '/ч',
-        connectWallet: 'Connect TON',
-        disconnectWallet: 'Disconnect',
-        walletNotConnected: 'Кошелек не подключен',
-        minedLabel: 'MINED',
-        readyText: 'READY',
-        claimPrefix: 'CLAIM',
-        mcapLabel: 'MARKET CAP',
+        connectWallet: 'Подключить TON',
+        disconnectWallet: 'Отключить',
+        connectAction: 'Подключить',
+        walletNotConnected: 'Кошелёк не подключён',
+        minedLabel: 'ДОБЫТО',
+        readyText: 'ГОТОВО',
+        claimPrefix: 'ЗАБРАТЬ',
+        mcapLabel: 'КАПИТАЛИЗАЦИЯ',
         fdvLabel: 'FDV',
-        liqLabel: 'LIQUIDITY',
-        volLabel: 'VOL 24H',
+        liqLabel: 'ЛИКВИДНОСТЬ',
+        volLabel: 'ОБЪЁМ 24Ч',
+        copyBtn: 'КОПИРОВАТЬ',
         contractCopied: 'Адрес монеты скопирован',
-        boostSectionTitle: 'BOOST YOUR MINING',
-        boostNoticeHtml: '<b>7-day plans</b> — увеличивают хешрейт и награду за каждый клейм только после оплаты в TON',
-        hashPowerLabel: 'HASH POWER',
-        perClaimLabel: 'Per claim:',
-        dailyLabel: 'Daily (8×):',
-        days7Label: '7 days:',
-        watchEarnTitle: 'Watch & Earn',
-        watchAdBtnLabel: (reward) => `WATCH AD (+${reward} UTYA)`,
-        adLimitReachedBtn: 'LIMIT REACHED (10/10)',
-        adLoadingBtn: 'LOADING AD...',
+        boostSectionTitle: 'УСКОРЕНИЕ МАЙНИНГА',
+        boostNoticeHtml: '<b>7-дневные тарифы</b> — увеличивают мощность и награду за клейм только после оплаты в TON',
+        hashPowerLabel: 'МОЩНОСТЬ',
+        perClaimLabel: 'За клейм:',
+        dailyLabel: 'В день (8×):',
+        days7Label: '7 дней:',
+        watchEarnTitle: 'Смотри и зарабатывай',
+        watchAdBtnLabel: (reward) => `СМОТРЕТЬ РЕКЛАМУ (+${reward} UTYA)`,
+        adLimitReachedBtn: 'ЛИМИТ ИСЧЕРПАН (10/10)',
+        adLoadingBtn: 'ЗАГРУЗКА...',
         claimStreakTitle: 'Серия клеймов подряд',
         claimStreakSub: (cur, target) => `${target} клеймов подряд • ${cur}/${target}`,
-        claimStreakClaimBtn: (reward) => `CLAIM +${reward}`,
+        claimStreakClaimBtn: (reward) => `ЗАБРАТЬ +${reward}`,
         claimStreakLockedBtn: (cur, target) => `${cur}/${target}`,
-        checkinTitle: 'Daily Check-in',
-        streakSuffix: 'day streak',
-        checkinBtn: 'CHECK IN (+25)',
-        claimedBtn: 'CLAIMED',
+        checkinTitle: 'Ежедневный вход',
+        streakSuffix: 'дн. серия',
+        checkinBtn: 'ОТМЕТИТЬСЯ (+25)',
+        claimedBtn: 'ПОЛУЧЕНО',
         boostPurchasesTitle: 'Задания за покупку буста',
         buyBoost1Title: '1-й купленный буст',
         buyBoost2Title: '2-й купленный буст',
         buyBoost3Title: '3-й купленный буст',
-        lockedBtn: 'LOCKED',
-        doneBtn: 'DONE',
-        claimBonusPrefix: 'CLAIM',
-        inviteHeroTitleHtml: 'Invite Friends,<br>Share UTYA',
-        inviteHeroSubHtml: 'Earn <b>75 UTYA</b> per active referral',
+        lockedBtn: 'ЗАКРЫТО',
+        doneBtn: 'ВЫПОЛНЕНО',
+        claimBonusPrefix: 'ЗАБРАТЬ',
+        inviteHeroTitleHtml: 'Зови друзей,<br>делись UTYA',
+        inviteHeroSubHtml: '<b>75 UTYA</b> за каждого активного друга',
         inviteConditionHtml: 'Реферал засчитывается после того, как друг:<br>② Сделает первый клейм майнинга',
-        copyLinkBtn: 'Copy Link',
-        shareLinkBtn: 'Share',
-        refEarnedLabel: 'EARNED FROM REFERRALS',
-        activeRefsLabel: 'ACTIVE',
-        inactiveRefsLabel: 'INACTIVE',
-        milestonesTitle: 'Milestones',
-        referralsWord: 'Referrals',
-        totalWithdrawnLabel: 'TOTAL WITHDRAWN',
-        availableWithdrawLabel: 'AVAILABLE TO WITHDRAW',
-        withdrawSectionTitle: 'Withdraw',
-        maxBtn: 'MAX',
-        minWithdrawHint: 'Minimum: 2 000 UTYA',
-        withdrawSubmitBtn: 'WITHDRAW',
-        withdrawHistoryTitle: 'Withdrawal History',
+        copyLinkBtn: 'Копировать',
+        shareLinkBtn: 'Поделиться',
+        refEarnedLabel: 'ЗАРАБОТАНО С РЕФЕРАЛОВ',
+        activeRefsLabel: 'АКТИВНЫЕ',
+        inactiveRefsLabel: 'НЕАКТИВНЫЕ',
+        milestonesTitle: 'Цели',
+        referralsWord: 'Рефералов',
+        totalWithdrawnLabel: 'ВСЕГО ВЫВЕДЕНО',
+        availableWithdrawLabel: 'ДОСТУПНО К ВЫВОДУ',
+        withdrawSectionTitle: 'Вывод',
+        maxBtn: 'МАКС',
+        minWithdrawHint: 'Минимум: 2 000 UTYA',
+        withdrawSubmitBtn: 'ВЫВЕСТИ',
+        withdrawHistoryTitle: 'История выводов',
         emptyHistory: 'Заявок на вывод пока нет',
-        navHome: 'Home',
-        navEarn: 'Earn',
-        navInvite: 'Invite',
-        navWallet: 'Wallet',
+        statusPending: 'НА ПРОВЕРКЕ',
+        navHome: 'Главная',
+        navEarn: 'Задания',
+        navInvite: 'Друзья',
+        navWallet: 'Кошелёк',
         payModalTitlePrefix: 'Оплата буста',
         payModalSub: (tonPrice, mult) => `Подтвердите перевод ${tonPrice} TON. Буст ${mult}x активируется только после подтверждения оплаты.`,
         payAmountLabel: 'К оплате:',
@@ -1578,7 +1581,7 @@
         toastNoFunds: 'Недостаточно UTYA на балансе',
         toastWithdrawCreated: 'Заявка на вывод создана!',
         toastRefCopied: 'Реферальная ссылка скопирована!',
-        toastShareText: 'Майни $UTYA вместе со мной в Telegram!',
+        toastShareText: 'Майни UTYA вместе со мной в Telegram!',
         toastMarketUpdated: 'Цена монеты обновлена',
         toastMarketNoPool: 'Пул для монеты пока не найден на DEX',
         toastMarketError: 'Не удалось обновить цену монеты',
@@ -1594,6 +1597,7 @@
         hourlySuffix: '/h',
         connectWallet: 'Connect TON',
         disconnectWallet: 'Disconnect',
+        connectAction: 'Connect',
         walletNotConnected: 'Wallet not connected',
         minedLabel: 'MINED',
         readyText: 'READY',
@@ -1602,6 +1606,7 @@
         fdvLabel: 'FDV',
         liqLabel: 'LIQUIDITY',
         volLabel: 'VOL 24H',
+        copyBtn: 'COPY',
         contractCopied: 'Token address copied',
         boostSectionTitle: 'BOOST YOUR MINING',
         boostNoticeHtml: '<b>7-day plans</b> — boost hash power and claim rewards only after TON payment confirmation',
@@ -1646,6 +1651,7 @@
         withdrawSubmitBtn: 'WITHDRAW',
         withdrawHistoryTitle: 'Withdrawal History',
         emptyHistory: 'No withdrawal requests yet',
+        statusPending: 'PENDING',
         navHome: 'Home',
         navEarn: 'Earn',
         navInvite: 'Invite',
@@ -1677,7 +1683,7 @@
         toastNoFunds: 'Insufficient UTYA balance',
         toastWithdrawCreated: 'Withdrawal request created!',
         toastRefCopied: 'Referral link copied!',
-        toastShareText: 'Mine $UTYA with me on Telegram!',
+        toastShareText: 'Mine UTYA with me on Telegram!',
         toastMarketUpdated: 'Token price updated',
         toastMarketNoPool: 'No liquidity pool found for this token on DEX',
         toastMarketError: 'Failed to update token price',
@@ -1961,7 +1967,7 @@
       } else {
         document.getElementById('walletShort').innerText = tr.connectWallet;
         document.getElementById('walletAddressFull').innerText = tr.walletNotConnected;
-        document.getElementById('walletActionBtn').innerText = 'Connect';
+        document.getElementById('walletActionBtn').innerText = tr.connectAction;
       }
     }
 
@@ -1969,7 +1975,6 @@
       const tr = t();
       document.documentElement.lang = tr.htmlLang;
       document.getElementById('langToggleBtn').innerText = tr.toggleBtn;
-      document.getElementById('brandStripTag').innerText = tr.brandStripTag;
       document.getElementById('brandStripMeta').innerText = tr.brandStripMeta;
       document.getElementById('topBoostBadge').innerText = tr.topBoostBadge;
 
@@ -1980,6 +1985,7 @@
       document.getElementById('fdvLabelText').innerText = tr.fdvLabel;
       document.getElementById('liqLabelText').innerText = tr.liqLabel;
       document.getElementById('volLabelText').innerText = tr.volLabel;
+      document.getElementById('copyContractBtn').innerText = tr.copyBtn;
 
       document.getElementById('boostSectionTitle').innerText = tr.boostSectionTitle;
       document.getElementById('boostNoticeCard').innerHTML = tr.boostNoticeHtml;
@@ -2103,8 +2109,8 @@
     function renderTokenMarket() {
       document.getElementById('tokenContractShort').innerText =
         `${TOKEN_CONTRACT_ADDRESS.slice(0, 8)}...${TOKEN_CONTRACT_ADDRESS.slice(-6)}`;
-      document.getElementById('tokenTitle').innerText = tokenMarket.name || 'Utya';
-      document.getElementById('tokenSymbol').innerText = tokenMarket.symbol || '$UTYA';
+      document.getElementById('tokenTitle').innerText = 'Utya';
+      document.getElementById('tokenSymbol').innerText = '$UTYA';
       document.getElementById('tokenPriceText').innerText = formatTokenPrice(tokenMarket.priceUsd);
 
       const changeEl = document.getElementById('tokenChangeText');
@@ -2143,10 +2149,6 @@
         pairs.sort((a, b) => Number(b.liquidity?.usd || 0) - Number(a.liquidity?.usd || 0));
         const topPair = pairs[0];
 
-        const baseAddr = topPair.baseToken?.address;
-        const isBase = baseAddr && baseAddr.toLowerCase() === TOKEN_CONTRACT_ADDRESS.toLowerCase();
-        const tokenMeta = isBase ? topPair.baseToken : topPair.quoteToken;
-
         tokenMarket = {
           priceUsd: Number(topPair.priceUsd || 0),
           change24h: topPair.priceChange?.h24 !== undefined ? Number(topPair.priceChange.h24) : null,
@@ -2154,8 +2156,8 @@
           fdvUsd: topPair.fdv !== undefined ? Number(topPair.fdv) : null,
           liquidityUsd: topPair.liquidity?.usd !== undefined ? Number(topPair.liquidity.usd) : null,
           volume24hUsd: topPair.volume?.h24 !== undefined ? Number(topPair.volume.h24) : null,
-          symbol: tokenMeta?.symbol ? `$${tokenMeta.symbol.replace(/^\$+/, '')}` : '$UTYA',
-          name: tokenMeta?.name || 'Utya'
+          symbol: '$UTYA',
+          name: 'Utya'
         };
 
         renderTokenMarket();
@@ -2260,7 +2262,7 @@
             <div style="font-weight: 800; font-size: 15px;">${Number(item.amount).toLocaleString('ru-RU')} UTYA</div>
             <div style="font-size: 11px; color: var(--ink-secondary);">${item.date}</div>
           </div>
-          <span style="background: var(--surface-3); border: 1px solid var(--border-subtle); color: var(--ink-primary); padding: 4px 10px; border-radius: 10px; font-size: 11px; font-weight: 700;">${item.status || 'PENDING'}</span>
+          <span style="background: var(--surface-3); border: 1px solid var(--border-subtle); color: var(--ink-primary); padding: 4px 10px; border-radius: 10px; font-size: 11px; font-weight: 700;">${tr.statusPending}</span>
         </div>
       `).join('');
     }
@@ -2437,7 +2439,7 @@
       pendingBoostOrder = { name, mult, tonPrice, bonus };
 
       const nanoAmount = String(Math.round(tonPrice * 1e9));
-      const payloadText = encodeURIComponent(`Utya TON Mine ${name} (${mult}x)`);
+      const payloadText = encodeURIComponent(`UTYA ${name} (${mult}x)`);
 
       document.getElementById('payModalTitle').innerText = `${tr.payModalTitlePrefix} ${name}`;
       document.getElementById('payModalSub').innerText = tr.payModalSub(tonPrice, mult);
