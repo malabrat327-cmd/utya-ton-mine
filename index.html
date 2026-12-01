@@ -708,6 +708,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       background: rgba(255, 255, 255, 0.04);
       padding: 12px;
       border-radius: 14px;
@@ -719,6 +720,24 @@
       font-weight: 700;
       color: var(--accent-bright);
       margin-top: 2px;
+    }
+
+    .streak-steps-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .streak-step-seg {
+      height: 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      transition: background 0.25s ease;
+    }
+
+    .streak-step-seg.filled {
+      background: linear-gradient(90deg, #f59e0b 0%, #facc15 100%);
     }
 
     .btn-small {
@@ -1215,6 +1234,22 @@
         </button>
       </div>
 
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+          <div>
+            <div style="font-weight: 800; font-size: 16px;" id="claimStreakTitleText">Серия клеймов подряд</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 3px;" id="claimStreakSubText">3 клейма подряд • <span id="claimStreakCountText">0/3</span></div>
+            <div class="task-reward">+50 UTYA</div>
+          </div>
+          <button class="btn-small locked" id="claimStreakBtn" type="button">🔒 0/3</button>
+        </div>
+        <div class="streak-steps-bar" id="claimStreakStepsBar" aria-hidden="true">
+          <div class="streak-step-seg"></div>
+          <div class="streak-step-seg"></div>
+          <div class="streak-step-seg"></div>
+        </div>
+      </div>
+
       <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
         <div>
           <div style="font-weight: 800; font-size: 16px;" id="checkinTitleText">Daily Check-in</div>
@@ -1223,6 +1258,34 @@
         <button class="btn-primary" style="width: auto; padding: 10px 18px; font-size: 13px;" id="checkinBtn" onclick="dailyCheckIn()">
           CHECK IN (+25)
         </button>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top: 0;" id="boostPurchasesTitle">⚡ Boost Purchase Tasks</div>
+
+        <div class="task-row">
+          <div>
+            <div style="font-weight: 700; font-size: 14px;" id="buyBoost1Title">1-й купленный буст</div>
+            <div class="task-reward">+100 UTYA</div>
+          </div>
+          <button class="btn-small locked" id="boostPurchase1Btn" type="button">🔒 LOCKED</button>
+        </div>
+
+        <div class="task-row">
+          <div>
+            <div style="font-weight: 700; font-size: 14px;" id="buyBoost2Title">2-й купленный буст</div>
+            <div class="task-reward">+500 UTYA</div>
+          </div>
+          <button class="btn-small locked" id="boostPurchase2Btn" type="button">🔒 LOCKED</button>
+        </div>
+
+        <div class="task-row" style="margin-bottom: 0;">
+          <div>
+            <div style="font-weight: 700; font-size: 14px;" id="buyBoost3Title">3-й купленный буст</div>
+            <div class="task-reward">+1000 UTYA</div>
+          </div>
+          <button class="btn-small locked" id="boostPurchase3Btn" type="button">🔒 LOCKED</button>
+        </div>
       </div>
 
       <div class="card">
@@ -1474,7 +1537,9 @@
     const ADSGRAM_BLOCK_ID = '62946';
     const AD_REWARD_UTYA = 10;
     const AD_DAILY_LIMIT = 10;
-    const STORAGE_KEY = 'utya_ton_mine_state_v4';
+    const CLAIM_STREAK_TARGET = 3;
+    const CLAIM_STREAK_REWARD = 50;
+    const STORAGE_KEY = 'utya_ton_mine_state_v5';
     const LANG_KEY = 'utya_lang_v1';
 
     function initAmbientEmbers() {
@@ -1597,10 +1662,18 @@
         watchAdBtnLabel: (reward) => `WATCH AD (+${reward} UTYA)`,
         adLimitReachedBtn: 'LIMIT REACHED (10/10)',
         adLoadingBtn: 'LOADING AD...',
+        claimStreakTitle: 'Серия клеймов подряд',
+        claimStreakSub: (cur, target) => `${target} клеймов подряд • ${cur}/${target}`,
+        claimStreakClaimBtn: (reward) => `CLAIM +${reward}`,
+        claimStreakLockedBtn: (cur, target) => `🔒 ${cur}/${target}`,
         checkinTitle: 'Daily Check-in',
         streakSuffix: 'day streak',
         checkinBtn: 'CHECK IN (+25)',
         claimedBtn: '✓ CLAIMED',
+        boostPurchasesTitle: '⚡ Задания за покупку буста',
+        buyBoost1Title: '1-й купленный буст',
+        buyBoost2Title: '2-й купленный буст',
+        buyBoost3Title: '3-й купленный буст',
         boostRewardsTitle: '🚀 Boost Rewards',
         upgradeSparkTitle: 'Upgrade to SPARK (3x)',
         upgradeBlazeTitle: 'Upgrade to BLAZE (8x)',
@@ -1645,6 +1718,7 @@
         paySuccessStatus: (name, mult) => `Оплата подтверждена! Буст ${name} (${mult}x) активирован.`,
         payCancelledStatus: 'Платёж отменён или не прошёл. Буст остался неактивным.',
         toastClaimed: (reward) => `+${reward} UTYA зачислено! Новый отсчёт 3ч запущен.`,
+        toastClaimStreakReward: (reward) => `+${reward} UTYA за серию из 3 клеймов подряд!`,
         toastAdRewarded: (reward) => `+${reward} UTYA за просмотр рекламы AdsGram!`,
         toastAdClosedEarly: 'Реклама закрыта до конца — награда не начислена',
         toastAdUnavailable: 'Реклама пока недоступна, попробуйте позже',
@@ -1691,10 +1765,18 @@
         watchAdBtnLabel: (reward) => `WATCH AD (+${reward} UTYA)`,
         adLimitReachedBtn: 'LIMIT REACHED (10/10)',
         adLoadingBtn: 'LOADING AD...',
+        claimStreakTitle: 'Claim Streak',
+        claimStreakSub: (cur, target) => `${target} claims in a row • ${cur}/${target}`,
+        claimStreakClaimBtn: (reward) => `CLAIM +${reward}`,
+        claimStreakLockedBtn: (cur, target) => `🔒 ${cur}/${target}`,
         checkinTitle: 'Daily Check-in',
         streakSuffix: 'day streak',
         checkinBtn: 'CHECK IN (+25)',
         claimedBtn: '✓ CLAIMED',
+        boostPurchasesTitle: '⚡ Boost Purchase Tasks',
+        buyBoost1Title: '1st Boost Purchased',
+        buyBoost2Title: '2nd Boost Purchased',
+        buyBoost3Title: '3rd Boost Purchased',
         boostRewardsTitle: '🚀 Boost Rewards',
         upgradeSparkTitle: 'Upgrade to SPARK (3x)',
         upgradeBlazeTitle: 'Upgrade to BLAZE (8x)',
@@ -1739,6 +1821,7 @@
         paySuccessStatus: (name, mult) => `Payment confirmed! ${name} (${mult}x) boost activated.`,
         payCancelledStatus: 'Payment cancelled or failed. Boost remains inactive.',
         toastClaimed: (reward) => `+${reward} UTYA claimed! New 3h cycle started.`,
+        toastClaimStreakReward: (reward) => `+${reward} UTYA for 3 claims in a row!`,
         toastAdRewarded: (reward) => `+${reward} UTYA earned from AdsGram ad!`,
         toastAdClosedEarly: 'Ad closed early — no reward granted',
         toastAdUnavailable: 'Ad is unavailable right now, try again later',
@@ -1797,6 +1880,8 @@
       cycleEndTime: null,
       walletAddress: null,
       streak: 0,
+      claimStreak: 0,
+      claimStreakReady: false,
       withdrawn: 0,
       refEarned: 0,
       activeReferrals: 0,
@@ -1807,6 +1892,8 @@
       adEarnedUtya: 0,
       withdrawals: [],
       paidPlans: {},
+      boostPurchasesCount: 0,
+      claimedPurchaseMilestoneRewards: {},
       claimedUpgradeRewards: {},
       dailyCheckedIn: false
     };
@@ -1850,6 +1937,48 @@
       } else {
         btn.disabled = false;
         btnLabel.innerText = tr.watchAdBtnLabel(AD_REWARD_UTYA);
+      }
+    }
+
+    function claimStreakReward() {
+      if (!state.claimStreakReady) return;
+      const tr = t();
+      state.balance += CLAIM_STREAK_REWARD;
+      state.claimStreak = 0;
+      state.claimStreakReady = false;
+      saveState();
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      showToast(tr.toastClaimStreakReward(CLAIM_STREAK_REWARD));
+      updateUI();
+    }
+
+    function renderClaimStreakUI() {
+      const tr = t();
+      const cur = state.claimStreakReady
+        ? CLAIM_STREAK_TARGET
+        : Math.max(0, Math.min(CLAIM_STREAK_TARGET, Number(state.claimStreak || 0)));
+
+      document.getElementById('claimStreakTitleText').innerText = tr.claimStreakTitle;
+      document.getElementById('claimStreakSubText').innerText = tr.claimStreakSub(cur, CLAIM_STREAK_TARGET);
+
+      const segs = document.querySelectorAll('#claimStreakStepsBar .streak-step-seg');
+      segs.forEach((seg, idx) => {
+        seg.classList.toggle('filled', idx < cur);
+      });
+
+      const btn = document.getElementById('claimStreakBtn');
+      if (!btn) return;
+      if (state.claimStreakReady) {
+        btn.disabled = false;
+        btn.classList.remove('locked', 'done');
+        btn.innerText = tr.claimStreakClaimBtn(CLAIM_STREAK_REWARD);
+        btn.onclick = claimStreakReward;
+      } else {
+        btn.disabled = true;
+        btn.classList.remove('done');
+        btn.classList.add('locked');
+        btn.innerText = tr.claimStreakLockedBtn(cur, CLAIM_STREAK_TARGET);
+        btn.onclick = null;
       }
     }
 
@@ -2018,6 +2147,10 @@
       document.querySelectorAll('.days7-label').forEach(el => { el.innerText = tr.days7Label; });
 
       document.getElementById('checkinTitleText').innerText = tr.checkinTitle;
+      document.getElementById('boostPurchasesTitle').innerText = tr.boostPurchasesTitle;
+      document.getElementById('buyBoost1Title').innerText = tr.buyBoost1Title;
+      document.getElementById('buyBoost2Title').innerText = tr.buyBoost2Title;
+      document.getElementById('buyBoost3Title').innerText = tr.buyBoost3Title;
       document.getElementById('boostRewardsTitle').innerText = tr.boostRewardsTitle;
       document.getElementById('upgradeSparkTitle').innerText = tr.upgradeSparkTitle;
       document.getElementById('upgradeBlazeTitle').innerText = tr.upgradeBlazeTitle;
@@ -2198,14 +2331,20 @@
 
     function loadSavedState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('utya_ton_mine_state_v4');
         if (!raw) return;
         const parsed = JSON.parse(raw);
+        const paidPlans = parsed.paidPlans || {};
+        const derivedPurchases = Math.max(Number(parsed.boostPurchasesCount || 0), Object.keys(paidPlans).length);
         state = {
           ...state,
           ...parsed,
+          claimStreak: Number(parsed.claimStreak || 0),
+          claimStreakReady: Boolean(parsed.claimStreakReady),
           withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
-          paidPlans: parsed.paidPlans || {},
+          paidPlans,
+          boostPurchasesCount: derivedPurchases,
+          claimedPurchaseMilestoneRewards: parsed.claimedPurchaseMilestoneRewards || {},
           claimedUpgradeRewards: parsed.claimedUpgradeRewards || {}
         };
       } catch (e) {
@@ -2222,6 +2361,8 @@
           readyToClaim: state.readyToClaim,
           cycleEndTime: state.cycleEndTime,
           streak: state.streak,
+          claimStreak: state.claimStreak,
+          claimStreakReady: state.claimStreakReady,
           withdrawn: state.withdrawn,
           refEarned: state.refEarned,
           activeReferrals: state.activeReferrals,
@@ -2232,6 +2373,8 @@
           adEarnedUtya: state.adEarnedUtya,
           withdrawals: state.withdrawals,
           paidPlans: state.paidPlans,
+          boostPurchasesCount: state.boostPurchasesCount,
+          claimedPurchaseMilestoneRewards: state.claimedPurchaseMilestoneRewards,
           claimedUpgradeRewards: state.claimedUpgradeRewards,
           dailyCheckedIn: state.dailyCheckedIn
         }));
@@ -2305,6 +2448,48 @@
         const pct = Math.min(100, (activeCount / target) * 100);
         document.getElementById(labelId).innerText = `${target} ${tr.referralsWord} (${capped}/${target})`;
         document.getElementById(barId).style.width = `${pct}%`;
+      });
+    }
+
+    function applyBoostPurchaseTaskStates() {
+      const tr = t();
+      const purchasesCount = Math.max(Number(state.boostPurchasesCount || 0), Object.keys(state.paidPlans || {}).length);
+      const tasks = [
+        { step: 1, key: 'step1', btnId: 'boostPurchase1Btn', bonus: 100 },
+        { step: 2, key: 'step2', btnId: 'boostPurchase2Btn', bonus: 500 },
+        { step: 3, key: 'step3', btnId: 'boostPurchase3Btn', bonus: 1000 }
+      ];
+
+      tasks.forEach(({ step, key, btnId, bonus }) => {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+
+        if (state.claimedPurchaseMilestoneRewards[key]) {
+          btn.disabled = true;
+          btn.classList.remove('locked');
+          btn.classList.add('done');
+          btn.innerText = tr.doneBtn;
+          btn.onclick = null;
+        } else if (purchasesCount >= step) {
+          btn.disabled = false;
+          btn.classList.remove('locked', 'done');
+          btn.innerText = `${tr.claimBonusPrefix} +${bonus}`;
+          btn.onclick = () => {
+            if (state.claimedPurchaseMilestoneRewards[key]) return;
+            state.balance += bonus;
+            state.claimedPurchaseMilestoneRewards[key] = true;
+            saveState();
+            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+            showToast(tr.toastBonus(bonus));
+            updateUI();
+          };
+        } else {
+          btn.disabled = true;
+          btn.classList.remove('done');
+          btn.classList.add('locked');
+          btn.innerText = tr.lockedBtn;
+          btn.onclick = null;
+        }
       });
     }
 
@@ -2405,8 +2590,10 @@
       }
 
       renderWatchAndEarnUI();
+      renderClaimStreakUI();
       renderReferralsUI();
       renderWithdrawHistory();
+      applyBoostPurchaseTaskStates();
       applyRewardButtonStates();
     }
 
@@ -2425,6 +2612,17 @@
       state.balance += reward;
       state.readyToClaim = false;
       state.cycleEndTime = Date.now() + (CYCLE_SECONDS * 1000);
+
+      if (!state.claimStreakReady) {
+        const nextStreak = Number(state.claimStreak || 0) + 1;
+        if (nextStreak >= CLAIM_STREAK_TARGET) {
+          state.claimStreak = CLAIM_STREAK_TARGET;
+          state.claimStreakReady = true;
+        } else {
+          state.claimStreak = nextStreak;
+        }
+      }
+
       activateIncomingReferralOnFirstClaim(user);
 
       saveState();
@@ -2499,6 +2697,7 @@
           ]
         });
 
+        const isNewPlan = !state.paidPlans[order.name];
         state.multiplier = order.mult;
         state.planName = `${order.name} ${order.mult}X`;
         state.paidPlans[order.name] = {
@@ -2507,6 +2706,12 @@
           to: RECEIVER_TON_ADDRESS,
           paidAt: Date.now()
         };
+        if (isNewPlan) {
+          state.boostPurchasesCount = Math.max(
+            Number(state.boostPurchasesCount || 0) + 1,
+            Object.keys(state.paidPlans).length
+          );
+        }
 
         saveState();
         updateUI();
