@@ -1196,7 +1196,7 @@
               </div>
             </div>
             <div class="plan-right">
-              <button class="plan-price-btn" onclick="openPaymentPage('SPARK', 3, 3, 100)">3 TON</button>
+              <button class="plan-price-btn" onclick="openPaymentPage('SPARK', 3, 3, 200)">3 TON</button>
               <div class="plan-roi">+200%</div>
             </div>
           </div>
@@ -1215,7 +1215,7 @@
               </div>
             </div>
             <div class="plan-right">
-              <button class="plan-price-btn" onclick="openPaymentPage('BLAZE', 8, 6, 200)">6 TON</button>
+              <button class="plan-price-btn" onclick="openPaymentPage('BLAZE', 8, 6, 500)">6 TON</button>
               <div class="plan-roi">+700%</div>
             </div>
           </div>
@@ -1234,7 +1234,7 @@
               </div>
             </div>
             <div class="plan-right">
-              <button class="plan-price-btn" onclick="openPaymentPage('SURGE', 13, 10, 350)">10 TON</button>
+              <button class="plan-price-btn" onclick="openPaymentPage('SURGE', 13, 10, 1000)">10 TON</button>
               <div class="plan-roi">+1200%</div>
             </div>
           </div>
@@ -1253,7 +1253,7 @@
               </div>
             </div>
             <div class="plan-right">
-              <button class="plan-price-btn" onclick="openPaymentPage('INFERNO', 20, 15, 500)">15 TON</button>
+              <button class="plan-price-btn" onclick="openPaymentPage('INFERNO', 20, 15, 1500)">15 TON</button>
               <div class="plan-roi">+1900%</div>
             </div>
           </div>
@@ -1305,7 +1305,7 @@
         <div class="task-row">
           <div>
             <div style="font-weight: 700; font-size: 14px;" id="buyBoost1Title">1-й купленный буст</div>
-            <div class="task-reward">+100 UTYA</div>
+            <div class="task-reward">+200 UTYA</div>
           </div>
           <button class="btn-small locked" id="boostPurchase1Btn" type="button">LOCKED</button>
         </div>
@@ -1318,12 +1318,20 @@
           <button class="btn-small locked" id="boostPurchase2Btn" type="button">LOCKED</button>
         </div>
 
-        <div class="task-row" style="margin-bottom: 0;">
+        <div class="task-row">
           <div>
             <div style="font-weight: 700; font-size: 14px;" id="buyBoost3Title">3-й купленный буст</div>
             <div class="task-reward">+1000 UTYA</div>
           </div>
           <button class="btn-small locked" id="boostPurchase3Btn" type="button">LOCKED</button>
+        </div>
+
+        <div class="task-row" style="margin-bottom: 0;">
+          <div>
+            <div style="font-weight: 700; font-size: 14px;" id="buyBoost4Title">4-й купленный буст</div>
+            <div class="task-reward">+1500 UTYA</div>
+          </div>
+          <button class="btn-small locked" id="boostPurchase4Btn" type="button">LOCKED</button>
         </div>
       </div>
     </section>
@@ -1655,6 +1663,7 @@
         buyBoost1Title: '1-й купленный буст',
         buyBoost2Title: '2-й купленный буст',
         buyBoost3Title: '3-й купленный буст',
+        buyBoost4Title: '4-й купленный буст',
         lockedBtn: 'ЗАКРЫТО',
         doneBtn: 'ВЫПОЛНЕНО',
         claimBonusPrefix: 'ЗАБРАТЬ',
@@ -1756,6 +1765,7 @@
         buyBoost1Title: '1st Boost Purchased',
         buyBoost2Title: '2nd Boost Purchased',
         buyBoost3Title: '3rd Boost Purchased',
+        buyBoost4Title: '4th Boost Purchased',
         lockedBtn: 'LOCKED',
         doneBtn: 'DONE',
         claimBonusPrefix: 'CLAIM',
@@ -2114,6 +2124,7 @@
       document.getElementById('buyBoost1Title').innerText = tr.buyBoost1Title;
       document.getElementById('buyBoost2Title').innerText = tr.buyBoost2Title;
       document.getElementById('buyBoost3Title').innerText = tr.buyBoost3Title;
+      document.getElementById('buyBoost4Title').innerText = tr.buyBoost4Title;
 
       document.getElementById('inviteHeroTitle').innerHTML = tr.inviteHeroTitleHtml;
       document.getElementById('inviteHeroSub').innerHTML = tr.inviteHeroSubHtml;
@@ -2417,9 +2428,10 @@
       const tr = t();
       const purchasesCount = Math.max(Number(state.boostPurchasesCount || 0), Object.keys(state.paidPlans || {}).length);
       const tasks = [
-        { step: 1, key: 'step1', btnId: 'boostPurchase1Btn', bonus: 100 },
+        { step: 1, key: 'step1', btnId: 'boostPurchase1Btn', bonus: 200 },
         { step: 2, key: 'step2', btnId: 'boostPurchase2Btn', bonus: 500 },
-        { step: 3, key: 'step3', btnId: 'boostPurchase3Btn', bonus: 1000 }
+        { step: 3, key: 'step3', btnId: 'boostPurchase3Btn', bonus: 1000 },
+        { step: 4, key: 'step4', btnId: 'boostPurchase4Btn', bonus: 1500 }
       ];
 
       tasks.forEach(({ step, key, btnId, bonus }) => {
