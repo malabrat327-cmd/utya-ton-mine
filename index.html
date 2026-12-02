@@ -1866,6 +1866,7 @@
     const RECEIVER_TON_ADDRESS = 'UQCt4lue_6eXuVPQyOcrxWNQK-WMN_aFN-zk1uN4Af_V2LJX';
     const WITHDRAW_FEE_TON = 2;
     const MIN_WITHDRAW_UTYA = 2000;
+    const REFERRAL_REWARD_UTYA = 75;
     const ADS_DISABLED = true;
     const CHECKIN_MAX_DAYS = 30;
     const CHECKIN_STEP_UTYA = 5;
@@ -1874,6 +1875,8 @@
     const WALLET_CONNECT_REWARD = 50;
     const STORAGE_KEY = 'utya_ton_mine_state_v7';
     const LANG_KEY = 'utya_lang_v1';
+
+    let cloudReferralMapCache = {};
 
     function initBlurrySnow() {
       const layer = document.getElementById('snowLayer');
@@ -2546,42 +2549,153 @@
       return { ready: false, secondsLeft: clampedLeft, progress };
     }
 
-    function recordIncomingReferralIfPresent(tgUser) {
+    function readLocalRefMap(referrerId) {
       try {
-        const startParam = tg.initDataUnsafe?.start_param;
-        if (!startParam) return;
-        const referrerId = String(startParam).trim();
-        const myId = tgUser?.id ? String(tgUser.id) : '';
-        if (!referrerId || referrerId === myId) return;
+        const raw = localStorage.getItem(`utya_refs_map_${referrerId}`);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
 
-        state.invitedBy = referrerId;
-        const refMapKey = `utya_refs_map_${referrerId}`;
-        const rawMap = localStorage.getItem(refMapKey);
-        const refMap = rawMap ? JSON.parse(rawMap) : {};
-        const guestKey = myId || 'guest_session';
-        if (!refMap[guestKey]) {
-          refMap[guestKey] = { active: false, joinedAt: Date.now() };
-          localStorage.setItem(refMapKey, JSON.stringify(refMap));
-        }
+    function writeLocalRefMap(referrerId, refMap) {
+      try {
+        localStorage.setItem(`utya_refs_map_${referrerId}`, JSON.stringify(refMap));
       } catch (e) {}
     }
 
-    function activateIncomingReferralOnFirstClaim(tgUser) {
-      try {
-        if (!state.invitedBy || state.referralActivated) return;
-        const referrerId = String(state.invitedBy);
-        const myId = tgUser?.id ? String(tgUser.id) : 'guest_session';
-        const refMapKey = `utya_refs_map_${referrerId}`;
-        const rawMap = localStorage.getItem(refMapKey);
-        const refMap = rawMap ? JSON.parse(rawMap) : {};
-        if (!refMap[myId]) {
-          refMap[myId] = { active: true, joinedAt: Date.now() };
-        } else if (!refMap[myId].active) {
-          refMap[myId].active = true;
+    function cloudGetItem(key) {
+      return new Promise(resolve => {
+        try {
+          if (tg?.CloudStorage && typeof tg.CloudStorage.getItem === 'function') {
+            tg.CloudStorage.getItem(key, (err, val) => {
+              resolve(err ? null : val);
+            });
+          } else {
+            resolve(null);
+          }
+        } catch (e) {
+          resolve(null);
         }
-        localStorage.setItem(refMapKey, JSON.stringify(refMap));
-        state.referralActivated = true;
+      });
+    }
+
+    function cloudSetItem(key, value) {
+      return new Promise(resolve => {
+        try {
+          if (tg?.CloudStorage && typeof tg.CloudStorage.setItem === 'function') {
+            tg.CloudStorage.setItem(key, value, (err, ok) => {
+              resolve(!err && Boolean(ok));
+            });
+          } else {
+            resolve(false);
+          }
+        } catch (e) {
+          resolve(false);
+        }
+      });
+    }
+
+    function mergeReferralMaps(baseMap, incomingMap) {
+      const merged = { ...(baseMap || {}) };
+      if (!incomingMap || typeof incomingMap !== 'object') return merged;
+
+      Object.entries(incomingMap).forEach(([guestId, entry]) => {
+        if (!entry || typeof entry !== 'object') return;
+        const prev = merged[guestId];
+        merged[guestId] = {
+          active: Boolean(prev?.active || entry.active),
+          joinedAt: Math.min(Number(prev?.joinedAt || Date.now()), Number(entry.joinedAt || Date.now()))
+        };
+      });
+      return merged;
+    }
+
+    function extractStartParam() {
+      const direct = tg?.initDataUnsafe?.start_param;
+      if (direct) return String(direct).trim();
+      try {
+        const hash = window.location.hash || '';
+        const matchHash = hash.match(/tgWebAppStartParam=([^&]+)/);
+        if (matchHash && matchHash[1]) {
+          return decodeURIComponent(matchHash[1]).trim();
+        }
+        const search = new URLSearchParams(window.location.search || '');
+        const fromQuery = search.get('startapp') || search.get('start') || search.get('tgWebAppStartParam');
+        if (fromQuery) return String(fromQuery).trim();
       } catch (e) {}
+      return '';
+    }
+
+    function recordIncomingReferralIfPresent(tgUser) {
+      const referrerId = extractStartParam();
+      const myId = tgUser?.id ? String(tgUser.id) : '';
+      if (!referrerId || referrerId === myId) return;
+
+      state.invitedBy = referrerId;
+      const guestKey = myId || 'guest_session';
+      const localMap = readLocalRefMap(referrerId);
+      if (!localMap[guestKey]) {
+        localMap[guestKey] = { active: false, joinedAt: Date.now() };
+        writeLocalRefMap(referrerId, localMap);
+      }
+
+      const cloudKey = `utya_ref_invite_${guestKey}`;
+      cloudSetItem(cloudKey, JSON.stringify({
+        referrerId,
+        guestId: guestKey,
+        active: Boolean(state.referralActivated || localMap[guestKey]?.active),
+        updatedAt: Date.now()
+      }));
+    }
+
+    function activateIncomingReferralOnFirstClaim(tgUser) {
+      if (!state.invitedBy || state.referralActivated) return;
+      const referrerId = String(state.invitedBy);
+      const guestKey = tgUser?.id ? String(tgUser.id) : 'guest_session';
+
+      const localMap = readLocalRefMap(referrerId);
+      localMap[guestKey] = {
+        active: true,
+        joinedAt: Number(localMap[guestKey]?.joinedAt || Date.now())
+      };
+      writeLocalRefMap(referrerId, localMap);
+      state.referralActivated = true;
+
+      const cloudKey = `utya_ref_invite_${guestKey}`;
+      cloudSetItem(cloudKey, JSON.stringify({
+        referrerId,
+        guestId: guestKey,
+        active: true,
+        updatedAt: Date.now()
+      }));
+    }
+
+    async function syncReferralsFromCloud(tgUser) {
+      if (!tgUser?.id) return;
+      const myId = String(tgUser.id);
+      const cloudKey = `utya_refs_list_${myId}`;
+      const localMap = readLocalRefMap(myId);
+
+      const rawCloud = await cloudGetItem(cloudKey);
+      let cloudMap = {};
+      if (rawCloud) {
+        try {
+          cloudMap = JSON.parse(rawCloud);
+        } catch (e) {
+          cloudMap = {};
+        }
+      }
+
+      const combinedMap = mergeReferralMaps(mergeReferralMaps(cloudReferralMapCache, localMap), cloudMap);
+      cloudReferralMapCache = combinedMap;
+      writeLocalRefMap(myId, combinedMap);
+
+      if (Object.keys(combinedMap).length > 0) {
+        await cloudSetItem(cloudKey, JSON.stringify(combinedMap));
+      }
+
+      renderReferralsUI();
     }
 
     function getReferralCountsForCurrentUser(tgUser) {
@@ -2590,18 +2704,17 @@
       let earned = Math.max(0, Number(state.refEarned || 0));
 
       try {
-        if (tgUser?.id) {
-          const refMapKey = `utya_refs_map_${tgUser.id}`;
-          const rawMap = localStorage.getItem(refMapKey);
-          if (rawMap) {
-            const refMap = JSON.parse(rawMap);
-            const entries = Object.values(refMap);
-            const mapActive = entries.filter(r => r && r.active).length;
-            const mapInactive = entries.filter(r => r && !r.active).length;
-            active = Math.max(active, mapActive);
-            inactive = Math.max(inactive, mapInactive);
-            earned = Math.max(earned, active * 75);
-          }
+        const myId = tgUser?.id ? String(tgUser.id) : '';
+        const localMap = myId ? readLocalRefMap(myId) : {};
+        const combined = mergeReferralMaps(cloudReferralMapCache, localMap);
+        const entries = Object.values(combined);
+
+        if (entries.length > 0) {
+          const mapActive = entries.filter(r => r && r.active).length;
+          const mapInactive = entries.filter(r => r && !r.active).length;
+          active = Math.max(active, mapActive);
+          inactive = Math.max(inactive, mapInactive);
+          earned = Math.max(earned, active * REFERRAL_REWARD_UTYA);
         }
       } catch (e) {}
 
@@ -2927,6 +3040,7 @@
     const user = tg.initDataUnsafe?.user;
     applyUserProfile(user);
     recordIncomingReferralIfPresent(user);
+    syncReferralsFromCloud(user);
 
     let tonConnectUI = null;
     try {
@@ -3373,6 +3487,9 @@
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       document.getElementById(`tab-${tabName}`).classList.add('active');
       el.classList.add('active');
+      if (tabName === 'invite') {
+        syncReferralsFromCloud(user);
+      }
     }
 
     function scrollToBoosts() {
