@@ -1861,6 +1861,8 @@
 
     const TOKEN_CONTRACT_ADDRESS = 'EQBaCgUwOoc6gHCNln_oJzb0mVs79YG7wYoavh-o1ItaneLA';
     const INVITE_PREVIEW_IMAGE = 'https://malabrat327-cmd.github.io/utya-ton-mine/1796191153925.jpg';
+    const BOT_USERNAME = 'UtyaTonMineBot';
+    const MINI_APP_SHORT_NAME = '';
     const BASE_REWARD = 10;
     const CYCLE_SECONDS = 3 * 60 * 60;
     const RECEIVER_TON_ADDRESS = 'UQCt4lue_6eXuVPQyOcrxWNQK-WMN_aFN-zk1uN4Af_V2LJX';
@@ -2581,10 +2583,18 @@
       }
     }
 
+    function buildReferralLink(uid) {
+      const safeUid = encodeURIComponent(String(uid || '123456'));
+      if (MINI_APP_SHORT_NAME) {
+        return `https://t.me/${BOT_USERNAME}/${MINI_APP_SHORT_NAME}?startapp=${safeUid}`;
+      }
+      return `https://t.me/${BOT_USERNAME}?start=${safeUid}`;
+    }
+
     async function recordReferralJoinInFirebase(tgUser) {
       const baseUrl = getFirebaseBaseUrl();
       const referrerKey = sanitizeFirebaseKey(state.invitedBy);
-      const guestKey = sanitizeFirebaseKey(tgUser?.id || 'guest_session');
+      const guestKey = sanitizeFirebaseKey(tgUser?.id || '');
       if (!baseUrl || !referrerKey || !guestKey || referrerKey === guestKey) return;
 
       try {
@@ -2611,7 +2621,7 @@
     async function activateReferralInFirebase(tgUser) {
       const baseUrl = getFirebaseBaseUrl();
       const referrerKey = sanitizeFirebaseKey(state.invitedBy);
-      const guestKey = sanitizeFirebaseKey(tgUser?.id || 'guest_session');
+      const guestKey = sanitizeFirebaseKey(tgUser?.id || '');
       if (!baseUrl || !referrerKey || !guestKey || referrerKey === guestKey) return;
 
       try {
@@ -2709,13 +2719,14 @@
         saveState();
         recordReferralJoinInFirebase(tgUser);
 
-        const refMapKey = `utya_refs_map_${referrerId}`;
-        const rawMap = localStorage.getItem(refMapKey);
-        const refMap = rawMap ? JSON.parse(rawMap) : {};
-        const guestKey = myId || 'guest_session';
-        if (!refMap[guestKey]) {
-          refMap[guestKey] = { active: false, joinedAt: Date.now() };
-          localStorage.setItem(refMapKey, JSON.stringify(refMap));
+        if (myId) {
+          const refMapKey = `utya_refs_map_${referrerId}`;
+          const rawMap = localStorage.getItem(refMapKey);
+          const refMap = rawMap ? JSON.parse(rawMap) : {};
+          if (!refMap[myId]) {
+            refMap[myId] = { active: false, joinedAt: Date.now() };
+            localStorage.setItem(refMapKey, JSON.stringify(refMap));
+          }
         }
       } catch (e) {}
     }
@@ -2724,16 +2735,18 @@
       try {
         if (!state.invitedBy) return;
         const referrerId = String(state.invitedBy);
-        const myId = tgUser?.id ? String(tgUser.id) : 'guest_session';
-        const refMapKey = `utya_refs_map_${referrerId}`;
-        const rawMap = localStorage.getItem(refMapKey);
-        const refMap = rawMap ? JSON.parse(rawMap) : {};
-        if (!refMap[myId]) {
-          refMap[myId] = { active: true, joinedAt: Date.now() };
-        } else if (!refMap[myId].active) {
-          refMap[myId].active = true;
+        const myId = tgUser?.id ? String(tgUser.id) : '';
+        if (myId) {
+          const refMapKey = `utya_refs_map_${referrerId}`;
+          const rawMap = localStorage.getItem(refMapKey);
+          const refMap = rawMap ? JSON.parse(rawMap) : {};
+          if (!refMap[myId]) {
+            refMap[myId] = { active: true, joinedAt: Date.now() };
+          } else if (!refMap[myId].active) {
+            refMap[myId].active = true;
+          }
+          localStorage.setItem(refMapKey, JSON.stringify(refMap));
         }
-        localStorage.setItem(refMapKey, JSON.stringify(refMap));
         state.referralActivated = true;
         activateReferralInFirebase(tgUser);
       } catch (e) {}
@@ -3569,12 +3582,12 @@
 
     function copyRefLink() {
       const uid = user?.id || '123456';
-      copyText(`https://t.me/UtyaTonMineBot?start=${uid}`, t().toastRefCopied);
+      copyText(buildReferralLink(uid), t().toastRefCopied);
     }
 
     function shareRefLink() {
       const uid = user?.id || '123456';
-      const url = `https://t.me/UtyaTonMineBot?start=${uid}`;
+      const url = encodeURIComponent(buildReferralLink(uid));
       const text = encodeURIComponent(t().toastShareText);
       tg.openTelegramLink(`https://t.me/share/url?url=${url}&text=${text}`);
     }
