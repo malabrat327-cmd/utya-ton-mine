@@ -561,6 +561,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-bottom: 14px;
     }
 
@@ -568,6 +569,37 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
+    }
+
+    .token-actions-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-dex {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--ink-primary);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+    }
+
+    .btn-dex:active {
+      transform: scale(0.96);
+      background: var(--surface-3);
+      border-color: var(--ink-primary);
     }
 
     .token-price-row {
@@ -1344,7 +1376,17 @@
               <div style="font-size: 12px; color: var(--ink-secondary);" id="tokenSymbol">$UTYA</div>
             </div>
           </div>
-          <button class="btn-small" id="refreshMarketBtn" onclick="refreshMarket(true)">↻</button>
+          <div class="token-actions-group">
+            <button class="btn-dex" id="dexscreenerBtn" type="button" onclick="openDexScreener()" title="DexScreener">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                <polyline points="15 3 21 3 21 9"/>
+                <line x1="10" y1="14" x2="21" y2="3"/>
+              </svg>
+              <span id="dexBtnLabel">DEX</span>
+            </button>
+            <button class="btn-small" id="refreshMarketBtn" type="button" onclick="refreshMarket(true)">↻</button>
+          </div>
         </div>
 
         <div class="token-price-row">
@@ -2043,6 +2085,7 @@
         fdvLabel: 'FDV',
         liqLabel: 'ЛИКВИДНОСТЬ',
         volLabel: 'ОБЪЁМ 24Ч',
+        dexBtnLabel: 'DEX',
         copyBtn: 'КОПИРОВАТЬ',
         contractCopied: 'Адрес монеты скопирован',
         boostSectionTitle: 'УСКОРЕНИЕ МАЙНИНГА',
@@ -2160,6 +2203,7 @@
         fdvLabel: 'FDV',
         liqLabel: 'LIQUIDITY',
         volLabel: 'VOL 24H',
+        dexBtnLabel: 'DEX',
         copyBtn: 'COPY',
         contractCopied: 'Token address copied',
         boostSectionTitle: 'BOOST YOUR MINING',
@@ -2283,6 +2327,7 @@
       fdvUsd: null,
       liquidityUsd: null,
       volume24hUsd: null,
+      pairUrl: null,
       symbol: '$UTYA',
       name: 'Utya'
     };
@@ -2593,6 +2638,7 @@
       document.getElementById('fdvLabelText').innerText = tr.fdvLabel;
       document.getElementById('liqLabelText').innerText = tr.liqLabel;
       document.getElementById('volLabelText').innerText = tr.volLabel;
+      document.getElementById('dexBtnLabel').innerText = tr.dexBtnLabel;
       document.getElementById('copyContractBtn').innerText = tr.copyBtn;
 
       document.getElementById('boostSectionTitle').innerText = tr.boostSectionTitle;
@@ -2755,6 +2801,22 @@
       document.getElementById('tokenVolText').innerText = formatCompactUsd(tokenMarket.volume24hUsd);
     }
 
+    function getDexScreenerUrl() {
+      if (tokenMarket.pairUrl && /^https:\/\/dexscreener\.com\//i.test(tokenMarket.pairUrl)) {
+        return tokenMarket.pairUrl;
+      }
+      return `https://dexscreener.com/ton/${encodeURIComponent(TOKEN_CONTRACT_ADDRESS)}`;
+    }
+
+    function openDexScreener() {
+      const url = getDexScreenerUrl();
+      if (tg && typeof tg.openLink === 'function') {
+        tg.openLink(url);
+      } else {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+    }
+
     async function fetchLiveTokenPrice(showFeedback = false) {
       const tr = t();
       try {
@@ -2782,6 +2844,7 @@
           fdvUsd: topPair.fdv !== undefined ? Number(topPair.fdv) : null,
           liquidityUsd: topPair.liquidity?.usd !== undefined ? Number(topPair.liquidity.usd) : null,
           volume24hUsd: topPair.volume?.h24 !== undefined ? Number(topPair.volume.h24) : null,
+          pairUrl: topPair.url || null,
           symbol: '$UTYA',
           name: 'Utya'
         };
