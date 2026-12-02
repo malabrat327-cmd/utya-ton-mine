@@ -1866,6 +1866,10 @@
     const RECEIVER_TON_ADDRESS = 'UQCt4lue_6eXuVPQyOcrxWNQK-WMN_aFN-zk1uN4Af_V2LJX';
     const WITHDRAW_FEE_TON = 2;
     const MIN_WITHDRAW_UTYA = 2000;
+    const REFERRAL_REWARD_UTYA = 75;
+    // После создания нового проекта в Firebase Realtime Database вставьте его URL сюда:
+    // Например: 'https://utya-ton-mine-default-rtdb.firebaseio.com'
+    const FIREBASE_DB_URL = 'https://YOUR-NEW-PROJECT-ID-default-rtdb.firebaseio.com';
     const ADS_DISABLED = true;
     const CHECKIN_MAX_DAYS = 30;
     const CHECKIN_STEP_UTYA = 5;
@@ -1874,6 +1878,22 @@
     const WALLET_CONNECT_REWARD = 50;
     const STORAGE_KEY = 'utya_ton_mine_state_v7';
     const LANG_KEY = 'utya_lang_v1';
+
+    let firebaseReferralSummary = {
+      active: 0,
+      inactive: 0,
+      earned: 0
+    };
+
+    function sanitizeFirebaseKey(rawKey) {
+      return String(rawKey || '').replace(/[.#$/[\]]/g, '_').trim();
+    }
+
+    function getFirebaseBaseUrl() {
+      const clean = String(FIREBASE_DB_URL || '').trim().replace(/\/+$/, '');
+      if (!clean || clean.includes('YOUR-NEW-PROJECT-ID')) return '';
+      return clean;
+    }
 
     function initBlurrySnow() {
       const layer = document.getElementById('snowLayer');
@@ -2126,7 +2146,7 @@
         claimBonusPrefix: 'ЗАБРАТЬ',
         inviteHeroTitleHtml: 'Зови друзей,<br>делись UTYA',
         inviteHeroSubHtml: '<b>75 UTYA</b> за каждого активного друга',
-        inviteConditionHtml: 'Реферал засчитывается после того, как друг:<br>② Сделает первый клейм майнинга',
+        inviteConditionHtml: 'Реферал засчитывается после того, как друг:<br>② Сделает первый клейм майнинга (+75 UTYA пригласившему)',
         copyLinkBtn: 'Копировать',
         shareLinkBtn: 'Поделиться',
         refEarnedLabel: 'ЗАРАБОТАНО С РЕФЕРАЛОВ',
@@ -2183,7 +2203,8 @@
         toastMarketNoPool: 'Пул для монеты пока не найден на DEX',
         toastMarketError: 'Не удалось обновить цену монеты',
         toastOpenInTg: 'Откройте приложение внутри Telegram для подключения TON',
-        toastLangSwitched: 'Язык переключён на русский'
+        toastLangSwitched: 'Язык переключён на русский',
+        toastReferrerBonusAdded: (bonus) => `+${bonus} UTYA начислено за реферала!`
       },
       en: {
         htmlLang: 'en',
@@ -2244,7 +2265,7 @@
         claimBonusPrefix: 'CLAIM',
         inviteHeroTitleHtml: 'Invite Friends,<br>Share UTYA',
         inviteHeroSubHtml: '<b>75 UTYA</b> per active referral',
-        inviteConditionHtml: 'A referral counts once your friend:<br>② Completes their first mining claim',
+        inviteConditionHtml: 'A referral counts once your friend:<br>② Completes their first mining claim (+75 UTYA to inviter)',
         copyLinkBtn: 'Copy Link',
         shareLinkBtn: 'Share',
         refEarnedLabel: 'EARNED FROM REFERRALS',
@@ -2301,7 +2322,8 @@
         toastMarketNoPool: 'No liquidity pool found for this token on DEX',
         toastMarketError: 'Failed to update token price',
         toastOpenInTg: 'Open the app inside Telegram to connect TON',
-        toastLangSwitched: 'Language switched to English'
+        toastLangSwitched: 'Language switched to English',
+        toastReferrerBonusAdded: (bonus) => `+${bonus} UTYA awarded for a referral!`
       }
     };
 
@@ -2354,6 +2376,7 @@
       inactiveReferrals: 0,
       invitedBy: null,
       referralActivated: false,
+      claimedBonusFromRefs: {},
       adWatchedCount: 0,
       adEarnedUtya: 0,
       withdrawals: [],
@@ -2546,15 +2569,148 @@
       return { ready: false, secondsLeft: clampedLeft, progress };
     }
 
+    function extractStartParam() {
+      const direct = tg?.initDataUnsafe?.start_param;
+      if (direct) return String(direct).trim();
+      try {
+        const hash = window.location.hash || '';
+        const matchHash = hash.match(/tgWebAppStartParam=([^&]+)/);
+        if (matchHash && matchHash[1]) return decodeURIComponent(matchHash[1]).trim();
+        const search = new URLSearchParams(window.location.search || '');
+        return (search.get('startapp') || search.get('start') || search.get('tgWebAppStartParam') || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    async function recordReferralJoinInFirebase(tgUser) {
+      const baseUrl = getFirebaseBaseUrl();
+      const referrerKey = sanitizeFirebaseKey(state.invitedBy);
+      const guestKey = sanitizeFirebaseKey(tgUser?.id || 'guest_session');
+      if (!baseUrl || !referrerKey || !guestKey || referrerKey === guestKey) return;
+
+      try {
+        const refUrl = `${baseUrl}/utya_referrals/${encodeURIComponent(referrerKey)}/${encodeURIComponent(guestKey)}.json`;
+        const existingRes = await fetch(refUrl, { cache: 'no-store' });
+        const existing = existingRes.ok ? await existingRes.json() : null;
+        if (!existing) {
+          await fetch(refUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              guestId: String(tgUser?.id || guestKey),
+              username: tgUser?.username || '',
+              name: [tgUser?.first_name, tgUser?.last_name].filter(Boolean).join(' ') || 'Player',
+              active: false,
+              joinedAt: Date.now(),
+              activatedAt: null
+            })
+          });
+        }
+      } catch (e) {}
+    }
+
+    async function activateReferralInFirebase(tgUser) {
+      const baseUrl = getFirebaseBaseUrl();
+      const referrerKey = sanitizeFirebaseKey(state.invitedBy);
+      const guestKey = sanitizeFirebaseKey(tgUser?.id || 'guest_session');
+      if (!baseUrl || !referrerKey || !guestKey || referrerKey === guestKey) return;
+
+      try {
+        const refUrl = `${baseUrl}/utya_referrals/${encodeURIComponent(referrerKey)}/${encodeURIComponent(guestKey)}.json`;
+        await fetch(refUrl, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            guestId: String(tgUser?.id || guestKey),
+            username: tgUser?.username || '',
+            name: [tgUser?.first_name, tgUser?.last_name].filter(Boolean).join(' ') || 'Player',
+            active: true,
+            activatedAt: Date.now()
+          })
+        });
+
+        const bonusUrl = `${baseUrl}/utya_ref_bonuses/${encodeURIComponent(referrerKey)}/${encodeURIComponent(guestKey)}.json`;
+        await fetch(bonusUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            guestId: String(tgUser?.id || guestKey),
+            rewardUtya: REFERRAL_REWARD_UTYA,
+            createdAt: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    async function syncReferralsFromFirebase(tgUser) {
+      const baseUrl = getFirebaseBaseUrl();
+      const myKey = sanitizeFirebaseKey(tgUser?.id);
+      if (!baseUrl || !myKey) return;
+
+      try {
+        const [refsRes, bonusesRes] = await Promise.all([
+          fetch(`${baseUrl}/utya_referrals/${encodeURIComponent(myKey)}.json`, { cache: 'no-store' }),
+          fetch(`${baseUrl}/utya_ref_bonuses/${encodeURIComponent(myKey)}.json`, { cache: 'no-store' })
+        ]);
+
+        const refsData = refsRes.ok ? await refsRes.json() : null;
+        const bonusesData = bonusesRes.ok ? await bonusesRes.json() : null;
+
+        let activeCount = 0;
+        let inactiveCount = 0;
+        if (refsData && typeof refsData === 'object') {
+          Object.values(refsData).forEach(entry => {
+            if (!entry || typeof entry !== 'object') return;
+            if (entry.active) activeCount += 1;
+            else inactiveCount += 1;
+          });
+        }
+
+        let newlyClaimedBonus = 0;
+        let totalBonusFromRefs = 0;
+        if (bonusesData && typeof bonusesData === 'object') {
+          Object.entries(bonusesData).forEach(([guestId, bEntry]) => {
+            const amount = Number(bEntry?.rewardUtya ?? REFERRAL_REWARD_UTYA);
+            if (!Number.isFinite(amount) || amount <= 0) return;
+            totalBonusFromRefs += amount;
+            if (!state.claimedBonusFromRefs[guestId]) {
+              state.claimedBonusFromRefs[guestId] = amount;
+              newlyClaimedBonus += amount;
+            }
+          });
+        }
+
+        firebaseReferralSummary = {
+          active: activeCount,
+          inactive: inactiveCount,
+          earned: Math.max(totalBonusFromRefs, activeCount * REFERRAL_REWARD_UTYA)
+        };
+
+        if (newlyClaimedBonus > 0) {
+          state.balance += newlyClaimedBonus;
+          state.refEarned = firebaseReferralSummary.earned;
+          saveState();
+          if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+          showToast(t().toastReferrerBonusAdded(newlyClaimedBonus));
+          updateUI();
+        } else {
+          renderReferralsUI();
+        }
+      } catch (e) {}
+    }
+
     function recordIncomingReferralIfPresent(tgUser) {
       try {
-        const startParam = tg.initDataUnsafe?.start_param;
-        if (!startParam) return;
-        const referrerId = String(startParam).trim();
+        const referrerId = extractStartParam();
+        if (!referrerId) return;
         const myId = tgUser?.id ? String(tgUser.id) : '';
         if (!referrerId || referrerId === myId) return;
 
         state.invitedBy = referrerId;
+        saveState();
+        recordReferralJoinInFirebase(tgUser);
+
         const refMapKey = `utya_refs_map_${referrerId}`;
         const rawMap = localStorage.getItem(refMapKey);
         const refMap = rawMap ? JSON.parse(rawMap) : {};
@@ -2568,7 +2724,7 @@
 
     function activateIncomingReferralOnFirstClaim(tgUser) {
       try {
-        if (!state.invitedBy || state.referralActivated) return;
+        if (!state.invitedBy) return;
         const referrerId = String(state.invitedBy);
         const myId = tgUser?.id ? String(tgUser.id) : 'guest_session';
         const refMapKey = `utya_refs_map_${referrerId}`;
@@ -2581,13 +2737,23 @@
         }
         localStorage.setItem(refMapKey, JSON.stringify(refMap));
         state.referralActivated = true;
+        activateReferralInFirebase(tgUser);
       } catch (e) {}
     }
 
     function getReferralCountsForCurrentUser(tgUser) {
-      let active = Math.max(0, Number(state.activeReferrals || 0));
-      let inactive = Math.max(0, Number(state.inactiveReferrals || 0));
-      let earned = Math.max(0, Number(state.refEarned || 0));
+      let active = Math.max(
+        Number(firebaseReferralSummary.active || 0),
+        Number(state.activeReferrals || 0)
+      );
+      let inactive = Math.max(
+        Number(firebaseReferralSummary.inactive || 0),
+        Number(state.inactiveReferrals || 0)
+      );
+      let earned = Math.max(
+        Number(firebaseReferralSummary.earned || 0),
+        Number(state.refEarned || 0)
+      );
 
       try {
         if (tgUser?.id) {
@@ -2600,11 +2766,11 @@
             const mapInactive = entries.filter(r => r && !r.active).length;
             active = Math.max(active, mapActive);
             inactive = Math.max(inactive, mapInactive);
-            earned = Math.max(earned, active * 75);
           }
         }
       } catch (e) {}
 
+      earned = Math.max(earned, active * REFERRAL_REWARD_UTYA);
       return { active, inactive, earned };
     }
 
@@ -2878,6 +3044,7 @@
           watchCollapsed: Boolean(parsed.watchCollapsed),
           claimStreak: Number(parsed.claimStreak || 0),
           claimStreakReady: Boolean(parsed.claimStreakReady),
+          claimedBonusFromRefs: parsed.claimedBonusFromRefs || {},
           adWatchedCount: 0,
           withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
           paidPlans,
@@ -2909,6 +3076,7 @@
           inactiveReferrals: state.inactiveReferrals,
           invitedBy: state.invitedBy,
           referralActivated: state.referralActivated,
+          claimedBonusFromRefs: state.claimedBonusFromRefs,
           adWatchedCount: state.adWatchedCount,
           adEarnedUtya: state.adEarnedUtya,
           withdrawals: state.withdrawals,
@@ -2927,6 +3095,7 @@
     const user = tg.initDataUnsafe?.user;
     applyUserProfile(user);
     recordIncomingReferralIfPresent(user);
+    syncReferralsFromFirebase(user);
 
     let tonConnectUI = null;
     try {
@@ -3373,6 +3542,9 @@
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       document.getElementById(`tab-${tabName}`).classList.add('active');
       el.classList.add('active');
+      if (tabName === 'invite') {
+        syncReferralsFromFirebase(user);
+      }
     }
 
     function scrollToBoosts() {
@@ -3426,6 +3598,10 @@
     setInterval(() => {
       fetchLiveTokenPrice(false);
     }, 60000);
+
+    setInterval(() => {
+      syncReferralsFromFirebase(user);
+    }, 20000);
 
     initBlurrySnow();
     syncAdsHiddenState();
