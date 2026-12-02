@@ -74,15 +74,9 @@
     }
 
     @keyframes snowFall {
-      0% {
-        transform: translate3d(0, -16px, 0);
-      }
-      50% {
-        transform: translate3d(var(--flake-drift, 14px), 52vh, 0);
-      }
-      100% {
-        transform: translate3d(calc(var(--flake-drift, 14px) * -0.4), 108vh, 0);
-      }
+      0% { transform: translate3d(0, -16px, 0); }
+      50% { transform: translate3d(var(--flake-drift, 14px), 52vh, 0); }
+      100% { transform: translate3d(calc(var(--flake-drift, 14px) * -0.4), 108vh, 0); }
     }
 
     .header {
@@ -129,10 +123,7 @@
       display: none;
     }
 
-    .avatar-photo.visible {
-      display: block;
-    }
-
+    .avatar-photo.visible { display: block; }
     .avatar-fallback {
       display: flex;
       align-items: center;
@@ -141,10 +132,7 @@
       height: 100%;
       color: var(--ink-primary);
     }
-
-    .avatar-fallback.hidden {
-      display: none;
-    }
+    .avatar-fallback.hidden { display: none; }
 
     .user-name {
       font-weight: 700;
@@ -193,12 +181,6 @@
       border-radius: 20px;
       cursor: pointer;
       white-space: nowrap;
-      transition: transform 0.1s, background 0.15s;
-    }
-
-    .lang-toggle-btn:active {
-      transform: scale(0.96);
-      background: var(--surface-3);
     }
 
     .wallet-pill {
@@ -222,21 +204,18 @@
       justify-content: flex-end;
       gap: 6px;
       white-space: nowrap;
-      transition: transform 0.2s ease, color 0.2s ease;
     }
 
     .top-balance {
       font-size: 14px;
       font-weight: 800;
       color: var(--ink-bright);
-      white-space: nowrap;
     }
 
     .top-usd {
       font-size: 11px;
       font-weight: 600;
       color: var(--ink-secondary);
-      white-space: nowrap;
     }
 
     .balance-line-row.balance-pop {
@@ -270,25 +249,11 @@
       font-size: 11px;
     }
 
-    .brand-tag {
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      color: var(--ink-primary);
-    }
+    .brand-tag { font-weight: 800; letter-spacing: 0.6px; color: var(--ink-primary); }
+    .brand-meta { color: var(--ink-secondary); font-weight: 600; }
 
-    .brand-meta {
-      color: var(--ink-secondary);
-      font-weight: 600;
-    }
-
-    .tab-view {
-      display: none;
-      animation: fadeIn 0.2s ease;
-    }
-
-    .tab-view.active {
-      display: block;
-    }
+    .tab-view { display: none; animation: fadeIn 0.2s ease; }
+    .tab-view.active { display: block; }
 
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
@@ -378,7 +343,6 @@
       opacity: 0;
       pointer-events: none;
       z-index: 3;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.9));
     }
 
     .dropping-duck.drop-now {
@@ -386,22 +350,10 @@
     }
 
     @keyframes duckDropIntoBarrel {
-      0% {
-        opacity: 0;
-        transform: translateY(-6px) scale(0.75) rotate(-14deg);
-      }
-      18% {
-        opacity: 1;
-        transform: translateY(2px) scale(1) rotate(-6deg);
-      }
-      72% {
-        opacity: 1;
-        transform: translateY(24px) scale(0.95) rotate(8deg);
-      }
-      100% {
-        opacity: 0;
-        transform: translateY(34px) scale(0.65) rotate(14deg);
-      }
+      0% { opacity: 0; transform: translateY(-6px) scale(0.75) rotate(-14deg); }
+      18% { opacity: 1; transform: translateY(2px) scale(1) rotate(-6deg); }
+      72% { opacity: 1; transform: translateY(24px) scale(0.95) rotate(8deg); }
+      100% { opacity: 0; transform: translateY(34px) scale(0.65) rotate(14deg); }
     }
 
     .barrel-box {
@@ -415,9 +367,7 @@
       z-index: 2;
     }
 
-    .barrel-box.is-shaking {
-      animation: barrelShake 0.42s ease-in-out;
-    }
+    .barrel-box.is-shaking { animation: barrelShake 0.42s ease-in-out; }
 
     @keyframes barrelShake {
       0% { transform: rotate(0deg) scale(1); }
@@ -428,20 +378,8 @@
       100% { transform: rotate(0deg) scale(1); }
     }
 
-    .barrel-svg {
-      width: 92px;
-      height: 92px;
-      display: block;
-    }
-
-    .flock-flight-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 250;
-      overflow: hidden;
-    }
-
+    .barrel-svg { width: 92px; height: 92px; display: block; }
+    .flock-flight-layer { position: fixed; inset: 0; pointer-events: none; z-index: 250; overflow: hidden; }
     .flying-duck {
       position: fixed;
       width: 24px;
@@ -449,49 +387,16 @@
       margin-left: -12px;
       margin-top: -12px;
       color: var(--ink-bright);
-      filter: drop-shadow(0 2px 6px rgba(255, 255, 255, 0.35));
       will-change: transform, opacity;
       pointer-events: none;
     }
 
-    .barrel-readout {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .mined-label {
-      font-size: 11px;
-      letter-spacing: 1.4px;
-      color: var(--ink-secondary);
-      font-weight: 700;
-    }
-
-    .mined-amount-row {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-    }
-
-    .mined-amount {
-      font-size: 32px;
-      font-weight: 800;
-      color: var(--ink-bright);
-      line-height: 1.05;
-    }
-
-    .mined-ticker {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--ink-secondary);
-    }
-
-    .mined-usd {
-      font-size: 12px;
-      color: var(--ink-secondary);
-      margin-bottom: 6px;
-    }
+    .barrel-readout { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .mined-label { font-size: 11px; letter-spacing: 1.4px; color: var(--ink-secondary); font-weight: 700; }
+    .mined-amount-row { display: flex; align-items: baseline; gap: 6px; }
+    .mined-amount { font-size: 32px; font-weight: 800; color: var(--ink-bright); line-height: 1.05; }
+    .mined-ticker { font-size: 13px; font-weight: 800; color: var(--ink-secondary); }
+    .mined-usd { font-size: 12px; color: var(--ink-secondary); margin-bottom: 6px; }
 
     .oil-cycle-track {
       width: 100%;
@@ -542,12 +447,6 @@
       font-weight: 800;
       letter-spacing: 0.5px;
       cursor: pointer;
-      transition: transform 0.1s, opacity 0.2s, background 0.15s;
-    }
-
-    .btn-primary:active {
-      transform: scale(0.98);
-      opacity: 0.9;
     }
 
     .btn-primary:disabled {
@@ -557,27 +456,9 @@
       cursor: not-allowed;
     }
 
-    .token-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .token-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .token-actions-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
+    .token-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .token-title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .token-actions-group { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .btn-dex {
       display: inline-flex;
@@ -590,31 +471,12 @@
       color: var(--ink-primary);
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.4px;
       cursor: pointer;
       white-space: nowrap;
-      transition: transform 0.1s, background 0.15s, border-color 0.15s;
     }
 
-    .btn-dex:active {
-      transform: scale(0.96);
-      background: var(--surface-3);
-      border-color: var(--ink-primary);
-    }
-
-    .token-price-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .token-price {
-      font-size: 28px;
-      font-weight: 800;
-      color: var(--ink-primary);
-    }
-
+    .token-price-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .token-price { font-size: 28px; font-weight: 800; color: var(--ink-primary); }
     .price-change {
       background: var(--surface-2);
       border: 1px solid var(--border-subtle);
@@ -624,38 +486,12 @@
       font-size: 12px;
       font-weight: 700;
     }
+    .price-change.positive { border-color: var(--border-strong); color: var(--ink-primary); }
 
-    .price-change.positive {
-      background: var(--surface-2);
-      border-color: var(--border-strong);
-      color: var(--ink-primary);
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .stat-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border-subtle);
-      padding: 12px;
-      border-radius: 12px;
-    }
-
-    .stat-label {
-      font-size: 11px;
-      color: var(--ink-secondary);
-      margin-bottom: 4px;
-    }
-
-    .stat-val {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--ink-primary);
-    }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .stat-box { background: var(--surface-2); border: 1px solid var(--border-subtle); padding: 12px; border-radius: 12px; }
+    .stat-label { font-size: 11px; color: var(--ink-secondary); margin-bottom: 4px; }
+    .stat-val { font-size: 16px; font-weight: 700; color: var(--ink-primary); }
 
     .contract-row {
       display: flex;
@@ -692,12 +528,7 @@
       gap: 6px;
     }
 
-    .plans-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
+    .plans-list { display: flex; flex-direction: column; gap: 10px; }
     .plan-card {
       background: rgba(9, 9, 9, 0.92);
       border: 1px solid var(--border-subtle);
@@ -710,143 +541,27 @@
       color: var(--ink-primary);
     }
 
-    .plan-card.active-plan {
-      border-color: var(--ink-bright);
-      background: rgba(18, 18, 18, 0.96);
-    }
-
-    .plan-left {
-      min-width: 82px;
-      flex-shrink: 0;
-    }
-
-    .plan-name {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      color: var(--ink-secondary);
-    }
-
-    .plan-mult {
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--ink-bright);
-      line-height: 1.1;
-      margin: 2px 0;
-    }
-
-    .plan-sub {
-      font-size: 9px;
-      color: var(--ink-muted);
-      font-weight: 600;
-    }
-
-    .plan-middle {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-
-    .plan-details {
-      font-size: 11px;
-      color: var(--ink-secondary);
-      line-height: 1.45;
-    }
-
-    .plan-details b {
-      color: var(--ink-primary);
-    }
-
-    .plan-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
-      flex-shrink: 0;
-    }
+    .plan-card.active-plan { border-color: var(--ink-bright); background: rgba(18, 18, 18, 0.96); }
+    .plan-left { min-width: 82px; flex-shrink: 0; }
+    .plan-name { font-size: 11px; font-weight: 800; color: var(--ink-secondary); }
+    .plan-mult { font-size: 22px; font-weight: 800; color: var(--ink-bright); line-height: 1.1; margin: 2px 0; }
+    .plan-sub { font-size: 9px; color: var(--ink-muted); font-weight: 600; }
+    .plan-middle { flex: 1 1 auto; min-width: 0; }
+    .plan-details { font-size: 11px; color: var(--ink-secondary); line-height: 1.45; }
+    .plan-details b { color: var(--ink-primary); }
+    .plan-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
 
     .plan-price-btn {
-      position: relative;
-      overflow: hidden;
       min-width: 82px;
-      background:
-        linear-gradient(
-          115deg,
-          #161618 0%,
-          #2a2a2e 22%,
-          #d4d4d8 48%,
-          #ffffff 52%,
-          #a1a1aa 62%,
-          #242428 84%,
-          #141416 100%
-        );
-      background-size: 240% 100%;
-      background-position: 85% 0;
-      border: 1px solid rgba(228, 228, 231, 0.55);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.35),
-        0 0 14px rgba(212, 212, 216, 0.14);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
       color: var(--ink-bright);
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
       font-weight: 800;
       font-size: 12px;
       padding: 8px 13px;
       border-radius: 10px;
       cursor: pointer;
       white-space: nowrap;
-      animation: silverShimmer 3.6s ease-in-out infinite;
-      transition: transform 0.12s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .plan-price-btn::after {
-      content: '';
-      position: absolute;
-      top: -40%;
-      left: -65%;
-      width: 45%;
-      height: 180%;
-      background: linear-gradient(
-        90deg,
-        rgba(255, 255, 255, 0) 0%,
-        rgba(255, 255, 255, 0.42) 50%,
-        rgba(255, 255, 255, 0) 100%
-      );
-      transform: skewX(-24deg);
-      animation: silverSweep 3.6s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    .plan-price-btn:active {
-      transform: scale(0.96);
-    }
-
-    .plan-card.active-plan .plan-price-btn {
-      border-color: var(--ink-bright);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.55),
-        0 0 18px rgba(255, 255, 255, 0.24);
-    }
-
-    @keyframes silverShimmer {
-      0%, 100% {
-        background-position: 90% 0;
-      }
-      50% {
-        background-position: 10% 0;
-      }
-    }
-
-    @keyframes silverSweep {
-      0%, 100% {
-        left: -65%;
-        opacity: 0;
-      }
-      45% {
-        opacity: 0.9;
-      }
-      80% {
-        left: 135%;
-        opacity: 0;
-      }
     }
 
     .plan-roi {
@@ -859,25 +574,9 @@
       border-radius: 6px;
     }
 
-    .watch-earn-card {
-      display: none !important;
-    }
-
-    .checkin-card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .checkin-days-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
+    .watch-earn-card { display: none !important; }
+    .checkin-card-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .checkin-days-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
     .checkin-day-box {
       background: var(--surface-2);
       border: 1px solid var(--border-subtle);
@@ -885,61 +584,13 @@
       padding: 7px 4px;
       text-align: center;
       color: var(--ink-secondary);
-      transition: all 0.2s ease;
     }
-
-    .checkin-day-box.claimed {
-      background: var(--surface-3);
-      border-color: var(--border-strong);
-      color: var(--ink-primary);
-    }
-
-    .checkin-day-box.claimed .checkin-day-reward {
-      color: var(--ink-primary);
-    }
-
-    .checkin-day-box.current {
-      background: var(--surface-active);
-      border: 1.5px solid var(--border-bright);
-      color: var(--ink-bright);
-    }
-
-    .checkin-day-box.current .checkin-day-num {
-      color: var(--ink-bright);
-      opacity: 1;
-    }
-
-    .checkin-day-box.current .checkin-day-reward {
-      color: var(--ink-bright);
-    }
-
-    .checkin-day-num {
-      font-size: 10px;
-      font-weight: 700;
-      opacity: 0.85;
-    }
-
-    .checkin-day-reward {
-      font-size: 11px;
-      font-weight: 800;
-      margin-top: 2px;
-      color: var(--ink-secondary);
-    }
-
-    .checkin-day-tag {
-      font-size: 8px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      margin-top: 2px;
-      color: var(--ink-bright);
-    }
-
-    .checkin-footer-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
+    .checkin-day-box.claimed { background: var(--surface-3); border-color: var(--border-strong); color: var(--ink-primary); }
+    .checkin-day-box.current { background: var(--surface-active); border: 1.5px solid var(--border-bright); color: var(--ink-bright); }
+    .checkin-day-num { font-size: 10px; font-weight: 700; }
+    .checkin-day-reward { font-size: 11px; font-weight: 800; margin-top: 2px; }
+    .checkin-day-tag { font-size: 8px; font-weight: 800; margin-top: 2px; color: var(--ink-bright); }
+    .checkin-footer-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 
     .task-row {
       display: flex;
@@ -953,30 +604,10 @@
       margin-bottom: 10px;
     }
 
-    .task-reward {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--ink-secondary);
-      margin-top: 2px;
-    }
-
-    .streak-steps-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    .streak-step-seg {
-      height: 6px;
-      border-radius: 6px;
-      background: var(--surface-3);
-      transition: background 0.25s ease;
-    }
-
-    .streak-step-seg.filled {
-      background: var(--ink-primary);
-    }
+    .task-reward { font-size: 12px; font-weight: 700; color: var(--ink-secondary); margin-top: 2px; }
+    .streak-steps-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+    .streak-step-seg { height: 6px; border-radius: 6px; background: var(--surface-3); }
+    .streak-step-seg.filled { background: var(--ink-primary); }
 
     .btn-small {
       padding: 8px 14px;
@@ -991,41 +622,12 @@
       white-space: nowrap;
     }
 
-    .btn-small.toggle-collapse {
-      padding: 6px 10px;
-      font-size: 11px;
-      background: var(--surface-2);
-      border-color: var(--border-strong);
-      color: var(--ink-primary);
-    }
+    .btn-small.toggle-collapse { padding: 6px 10px; font-size: 11px; background: var(--surface-2); border-color: var(--border-strong); color: var(--ink-primary); }
+    .btn-small.done { background: var(--surface-2); border-color: var(--border-strong); color: var(--ink-primary); cursor: default; }
+    .btn-small.locked { background: var(--surface-1); border-color: var(--border-subtle); color: var(--ink-muted); cursor: not-allowed; }
 
-    .btn-small.done {
-      background: var(--surface-2);
-      border-color: var(--border-strong);
-      color: var(--ink-primary);
-      cursor: default;
-    }
-
-    .btn-small.locked {
-      background: var(--surface-1);
-      border-color: var(--border-subtle);
-      color: var(--ink-muted);
-      cursor: not-allowed;
-    }
-
-    .invite-hero {
-      text-align: center;
-      background: rgba(9, 9, 9, 0.92);
-      border: 1px solid var(--border-strong);
-    }
-
-    .invite-buttons {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
+    .invite-hero { text-align: center; background: rgba(9, 9, 9, 0.92); border: 1px solid var(--border-strong); }
+    .invite-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
     .btn-secondary {
       padding: 14px;
       border-radius: 14px;
@@ -1037,38 +639,12 @@
       cursor: pointer;
     }
 
-    .milestone-item {
-      margin-bottom: 12px;
-    }
+    .milestone-item { margin-bottom: 12px; }
+    .milestone-item:last-child { margin-bottom: 0; }
+    .milestone-bar { width: 100%; height: 6px; background: var(--surface-3); border-radius: 6px; margin-top: 8px; overflow: hidden; }
+    .milestone-fill { height: 100%; background: var(--ink-primary); border-radius: 6px; }
 
-    .milestone-item:last-child {
-      margin-bottom: 0;
-    }
-
-    .milestone-bar {
-      width: 100%;
-      height: 6px;
-      background: var(--surface-3);
-      border-radius: 6px;
-      margin-top: 8px;
-      overflow: hidden;
-    }
-
-    .milestone-fill {
-      height: 100%;
-      background: var(--ink-primary);
-      border-radius: 6px;
-    }
-
-    .input-group {
-      display: flex;
-      align-items: stretch;
-      gap: 8px;
-      margin: 12px 0 8px;
-      width: 100%;
-      min-width: 0;
-    }
-
+    .input-group { display: flex; align-items: stretch; gap: 8px; margin: 12px 0 8px; width: 100%; min-width: 0; }
     .withdraw-input {
       flex: 1 1 auto;
       width: 100%;
@@ -1083,22 +659,8 @@
       outline: none;
     }
 
-    .max-btn {
-      flex: 0 0 auto;
-      padding: 0 16px;
-      min-height: 46px;
-      font-size: 13px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .empty-history {
-      font-size: 12px;
-      color: var(--ink-secondary);
-      text-align: center;
-      padding: 10px 0;
-    }
+    .max-btn { flex: 0 0 auto; padding: 0 16px; min-height: 46px; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+    .empty-history { font-size: 12px; color: var(--ink-secondary); text-align: center; padding: 10px 0; }
 
     .bottom-nav {
       position: fixed;
@@ -1128,30 +690,11 @@
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s;
     }
 
-    .nav-item.active {
-      background: var(--surface-2);
-      color: var(--ink-primary);
-      border: 1px solid var(--border-strong);
-    }
-
-    .nav-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 22px;
-      height: 22px;
-      margin-bottom: 3px;
-      color: currentColor;
-    }
-
-    .nav-icon svg {
-      width: 20px;
-      height: 20px;
-      display: block;
-    }
+    .nav-item.active { background: var(--surface-2); color: var(--ink-primary); border: 1px solid var(--border-strong); }
+    .nav-icon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-bottom: 3px; }
+    .nav-icon svg { width: 20px; height: 20px; display: block; }
 
     .toast {
       position: fixed;
@@ -1172,10 +715,7 @@
       max-width: 90vw;
       text-align: center;
     }
-
-    .toast.show {
-      opacity: 1;
-    }
+    .toast.show { opacity: 1; }
 
     .pay-modal {
       display: none;
@@ -1187,11 +727,7 @@
       justify-content: center;
       padding: 16px;
     }
-
-    .pay-modal.open {
-      display: flex;
-    }
-
+    .pay-modal.open { display: flex; }
     .pay-sheet {
       width: 100%;
       max-width: 400px;
@@ -1200,36 +736,10 @@
       border-radius: 22px;
       padding: 18px;
     }
-
-    .pay-title {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--ink-primary);
-      margin-bottom: 6px;
-    }
-
-    .pay-sub {
-      font-size: 12px;
-      color: var(--ink-secondary);
-      line-height: 1.45;
-      margin-bottom: 12px;
-    }
-
-    .pay-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 14px;
-      font-size: 12px;
-    }
-
-    .pay-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
+    .pay-title { font-size: 18px; font-weight: 800; color: var(--ink-primary); margin-bottom: 6px; }
+    .pay-sub { font-size: 12px; color: var(--ink-secondary); line-height: 1.45; margin-bottom: 12px; }
+    .pay-box { background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 12px; margin-bottom: 14px; font-size: 12px; }
+    .pay-actions { display: flex; flex-direction: column; gap: 9px; }
     .pay-cancel-btn {
       padding: 11px;
       border-radius: 12px;
@@ -1240,14 +750,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-
-    .pay-log {
-      margin-top: 12px;
-      font-size: 12px;
-      line-height: 1.4;
-      min-height: 18px;
-      color: var(--ink-secondary);
-    }
+    .pay-log { margin-top: 12px; font-size: 12px; line-height: 1.4; min-height: 18px; color: var(--ink-secondary); }
   </style>
 </head>
 <body>
@@ -1299,7 +802,6 @@
   </header>
 
   <main class="container">
-
     <div class="brand-strip">
       <span class="brand-tag" id="brandStripTag">UTYA TON MINE</span>
       <span class="brand-meta" id="brandStripMeta">ЦИКЛЫ 3Ч • БУСТЫ TON</span>
@@ -1317,23 +819,17 @@
             <div class="dropping-duck" id="droppingDuck">
               <svg width="22" height="22"><use href="#utya-duck"/></svg>
             </div>
-
             <div class="barrel-box" id="barrelBox">
               <svg class="barrel-svg" viewBox="0 0 120 112" fill="none">
                 <line x1="16" y1="100" x2="104" y2="100" stroke="#ffffff" stroke-width="1.8" opacity="0.35" stroke-linecap="round"/>
-
                 <g clip-path="url(#barrelFillClip)">
                   <rect id="barrelFillRect" x="24" y="28" width="72" height="64" fill="#ffffff" opacity="0.16"/>
                 </g>
-
                 <path d="M35 28 H85 C93 47 93 73 85 92 H35 C27 73 27 47 35 28 Z" fill="rgba(18, 18, 18, 0.45)" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
-
                 <ellipse cx="60" cy="28" rx="25" ry="5.5" fill="#090909" stroke="#ffffff" stroke-width="2"/>
                 <rect x="51" y="26.5" width="18" height="3" rx="1.5" fill="#ffffff"/>
-
                 <path d="M31 44 Q60 48 89 44" stroke="#d4d4d8" stroke-width="2.1" stroke-linecap="round"/>
                 <path d="M31 76 Q60 80 89 76" stroke="#d4d4d8" stroke-width="2.1" stroke-linecap="round"/>
-
                 <text x="60" y="67" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">$</text>
               </svg>
             </div>
@@ -1744,16 +1240,12 @@
         </div>
       </div>
     </section>
-
   </main>
 
   <div class="pay-modal" id="boostPayModal" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
     <div class="pay-sheet">
       <div class="pay-title" id="payModalTitle">Оплата буста</div>
-      <div class="pay-sub" id="payModalSub">
-        Буст активируется только после подтверждения оплаты.
-      </div>
-
+      <div class="pay-sub" id="payModalSub">Буст активируется только после подтверждения оплаты.</div>
       <div class="pay-box">
         <div style="display:flex; justify-content:space-between; gap:8px;">
           <span style="color:var(--ink-secondary);" id="payAmountLabel">К оплате:</span>
@@ -1764,16 +1256,10 @@
           <strong id="payModalMult" style="color:var(--ink-primary);">3x</strong>
         </div>
       </div>
-
       <div class="pay-actions">
-        <button class="btn-primary" id="confirmTonPayBtn" type="button" onclick="executeTonBoostPayment()">
-          Оплатить через TON Connect
-        </button>
-        <button class="pay-cancel-btn" id="payCancelBtn" type="button" onclick="closePaymentPage()">
-          Отмена
-        </button>
+        <button class="btn-primary" id="confirmTonPayBtn" type="button" onclick="executeTonBoostPayment()">Оплатить через TON Connect</button>
+        <button class="pay-cancel-btn" id="payCancelBtn" type="button" onclick="closePaymentPage()">Отмена</button>
       </div>
-
       <div class="pay-log" id="payModalStatus"></div>
     </div>
   </div>
@@ -1781,10 +1267,7 @@
   <div class="pay-modal" id="withdrawPayModal" role="dialog" aria-modal="true" aria-labelledby="withdrawPayTitle">
     <div class="pay-sheet">
       <div class="pay-title" id="withdrawPayTitle">Оплата комиссии вывода</div>
-      <div class="pay-sub" id="withdrawPaySub">
-        Оплатите 2 TON для создания заявки на вывод. Заявка создаётся только после подтверждения оплаты.
-      </div>
-
+      <div class="pay-sub" id="withdrawPaySub">Оплатите 2 TON для создания заявки на вывод.</div>
       <div class="pay-box">
         <div style="display:flex; justify-content:space-between; gap:8px;">
           <span style="color:var(--ink-secondary);" id="withdrawPayAmountLabel">К оплате:</span>
@@ -1795,16 +1278,10 @@
           <strong id="withdrawPaySum" style="color:var(--ink-primary);">2 000 UTYA</strong>
         </div>
       </div>
-
       <div class="pay-actions">
-        <button class="btn-primary" id="confirmWithdrawTonPayBtn" type="button" onclick="executeTonWithdrawPayment()">
-          Оплатить 2 TON
-        </button>
-        <button class="pay-cancel-btn" id="withdrawPayCancelBtn" type="button" onclick="closeWithdrawPaymentModal()">
-          Отмена
-        </button>
+        <button class="btn-primary" id="confirmWithdrawTonPayBtn" type="button" onclick="executeTonWithdrawPayment()">Оплатить 2 TON</button>
+        <button class="pay-cancel-btn" id="withdrawPayCancelBtn" type="button" onclick="closeWithdrawPaymentModal()">Отмена</button>
       </div>
-
       <div class="pay-log" id="withdrawPayStatus"></div>
     </div>
   </div>
@@ -1813,9 +1290,7 @@
     <div class="nav-item active" onclick="switchTab('home', this)">
       <div class="nav-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 10.5L12 3l9 7.5"/>
-          <path d="M5 9.5V20h14V9.5"/>
-          <path d="M9.5 20v-6h5v6"/>
+          <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/>
         </svg>
       </div>
       <div id="navHomeLabel">Home</div>
@@ -1823,11 +1298,8 @@
     <div class="nav-item" onclick="switchTab('earn', this)">
       <div class="nav-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="8" width="18" height="4" rx="1"/>
-          <path d="M12 8v13"/>
-          <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>
-          <path d="M12 8c-1.5 0-4-1-4-3a2 2 0 0 1 4 0c0 2-2.5 3-4 3z"/>
-          <path d="M12 8c1.5 0 4-1 4-3a2 2 0 0 0-4 0c0 2 2.5 3 4 3z"/>
+          <rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>
+          <path d="M12 8c-1.5 0-4-1-4-3a2 2 0 0 1 4 0c0 2-2.5 3-4 3z"/><path d="M12 8c1.5 0 4-1 4-3a2 2 0 0 0-4 0c0 2 2.5 3 4 3z"/>
         </svg>
       </div>
       <div id="navEarnLabel">Earn</div>
@@ -1835,10 +1307,8 @@
     <div class="nav-item" onclick="switchTab('invite', this)">
       <div class="nav-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-          <circle cx="9" cy="7" r="4"/>
-          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
         </svg>
       </div>
       <div id="navInviteLabel">Invite</div>
@@ -1867,7 +1337,7 @@
     const WITHDRAW_FEE_TON = 2;
     const MIN_WITHDRAW_UTYA = 2000;
     const REFERRAL_REWARD_UTYA = 75;
-    const ADS_DISABLED = true;
+    const REF_BACKEND_URL = '';
     const CHECKIN_MAX_DAYS = 30;
     const CHECKIN_STEP_UTYA = 5;
     const CLAIM_STREAK_TARGET = 3;
@@ -1876,19 +1346,20 @@
     const STORAGE_KEY = 'utya_ton_mine_state_v7';
     const LANG_KEY = 'utya_lang_v1';
 
-    let cloudReferralMapCache = {};
+    let sharedReferralSummary = {
+      active: 0,
+      inactive: 0,
+      earned: 0,
+      pendingReferrerBonus: 0
+    };
 
     function initBlurrySnow() {
       const layer = document.getElementById('snowLayer');
       if (!layer || layer.childElementCount > 0) return;
-
-      const flakesCount = 26;
       const frag = document.createDocumentFragment();
-
-      for (let i = 0; i < flakesCount; i++) {
+      for (let i = 0; i < 26; i++) {
         const flake = document.createElement('span');
         flake.className = 'snowflake';
-
         const size = 5 + ((i * 7) % 13);
         const left = ((i * 37 + 11) % 98);
         const duration = 9 + ((i * 5) % 9);
@@ -1896,7 +1367,6 @@
         const blur = (2.2 + ((i * 3) % 4) * 1.1).toFixed(1);
         const opacity = (0.18 + ((i * 7) % 5) * 0.06).toFixed(2);
         const drift = (i % 2 === 0 ? 1 : -1) * (10 + ((i * 6) % 18));
-
         flake.style.width = `${size}px`;
         flake.style.height = `${size}px`;
         flake.style.left = `${left}%`;
@@ -1905,28 +1375,22 @@
         flake.style.setProperty('--flake-blur', `${blur}px`);
         flake.style.setProperty('--flake-opacity', opacity);
         flake.style.setProperty('--flake-drift', `${drift}px`);
-
         frag.appendChild(flake);
       }
-
       layer.appendChild(frag);
     }
 
     function triggerBarrelDuckDrop() {
       const timerState = syncMiningTimer();
       if (timerState.ready) return;
-
       const homeTab = document.getElementById('tab-home');
       if (homeTab && !homeTab.classList.contains('active')) return;
-
       const duck = document.getElementById('droppingDuck');
       const barrel = document.getElementById('barrelBox');
       if (!duck || !barrel) return;
-
       duck.classList.remove('drop-now');
       void duck.offsetWidth;
       duck.classList.add('drop-now');
-
       setTimeout(() => {
         if (!barrel) return;
         barrel.classList.remove('is-shaking');
@@ -1940,60 +1404,42 @@
       const barrelEl = document.getElementById('barrelVisual');
       const targetEl = document.getElementById('headerBalanceWrap') || document.getElementById('headerBalanceTarget');
       if (!layer || !barrelEl || !targetEl) return;
-
       const startRect = barrelEl.getBoundingClientRect();
       const endRect = targetEl.getBoundingClientRect();
-
       const startX = startRect.left + startRect.width * 0.5;
       const startY = startRect.top + startRect.height * 0.36;
       const endX = endRect.left + endRect.width * 0.55;
       const endY = endRect.top + endRect.height * 0.5;
-
       const flockSize = 7;
       for (let i = 0; i < flockSize; i++) {
         const bird = document.createElement('div');
         bird.className = 'flying-duck';
         bird.innerHTML = '<svg width="24" height="24"><use href="#utya-duck"/></svg>';
-
         const spreadX = (i - (flockSize - 1) / 2) * 14;
         const spreadY = ((i % 3) - 1) * 9;
         const originX = startX + spreadX;
         const originY = startY + spreadY;
-
         const ctrlX = (originX + endX) * 0.5 - (28 + i * 7);
         const ctrlY = Math.min(originY, endY) - (36 + (i % 3) * 18);
-
         const delay = i * 55;
         const duration = 660 + (i % 3) * 50;
-
         bird.style.left = `${originX}px`;
         bird.style.top = `${originY}px`;
         bird.style.opacity = '0';
         layer.appendChild(bird);
-
         const startTime = performance.now() + delay;
-
         function animateBird(now) {
-          if (now < startTime) {
-            requestAnimationFrame(animateBird);
-            return;
-          }
+          if (now < startTime) { requestAnimationFrame(animateBird); return; }
           const tProg = Math.min(1, (now - startTime) / duration);
           const ease = 1 - Math.pow(1 - tProg, 2.2);
           const inv = 1 - ease;
-
           const curX = inv * inv * originX + 2 * inv * ease * ctrlX + ease * ease * endX;
           const curY = inv * inv * originY + 2 * inv * ease * ctrlY + ease * ease * endY;
-
           const scale = 0.72 + Math.sin(tProg * Math.PI) * 0.42 - tProg * 0.25;
           const tilt = -12 + Math.sin(tProg * Math.PI * 3 + i) * 10;
-          const alpha = tProg < 0.12
-            ? tProg / 0.12
-            : (tProg > 0.85 ? (1 - tProg) / 0.15 : 1);
-
+          const alpha = tProg < 0.12 ? tProg / 0.12 : (tProg > 0.85 ? (1 - tProg) / 0.15 : 1);
           bird.style.transform = `translate3d(${curX - originX}px, ${curY - originY}px, 0) scale(${scale.toFixed(2)}) rotate(${tilt.toFixed(1)}deg)`;
           bird.style.opacity = String(Math.max(0, Math.min(1, alpha)));
-
           if (tProg < 1) {
             requestAnimationFrame(animateBird);
           } else {
@@ -2008,7 +1454,6 @@
             }
           }
         }
-
         requestAnimationFrame(animateBird);
       }
     }
@@ -2022,11 +1467,7 @@
       for (let i = 0; i < bytes.length; i++) {
         crc ^= bytes[i] << 8;
         for (let b = 0; b < 8; b++) {
-          if (crc & 0x8000) {
-            crc = ((crc << 1) ^ 0x1021) & 0xffff;
-          } else {
-            crc = (crc << 1) & 0xffff;
-          }
+          crc = (crc & 0x8000) ? (((crc << 1) ^ 0x1021) & 0xffff) : ((crc << 1) & 0xffff);
         }
       }
       return crc;
@@ -2035,30 +1476,21 @@
     function toUserFriendlyTonAddress(address, bounceable = false) {
       if (!address || typeof address !== 'string') return '';
       const trimmed = address.trim();
-      if (/^(EQ|UQ|kQ|0Q)[A-Za-z0-9_-]{46}$/.test(trimmed)) {
-        return trimmed;
-      }
+      if (/^(EQ|UQ|kQ|0Q)[A-Za-z0-9_-]{46}$/.test(trimmed)) return trimmed;
       const match = trimmed.match(/^(-?\d+):([0-9a-fA-F]{64})$/);
       if (!match) return trimmed;
-
       const wc = Number(match[1]);
       if (wc !== 0 && wc !== -1) return trimmed;
-
       const hex = match[2];
       const payload = new Uint8Array(36);
       payload[0] = bounceable ? 0x11 : 0x51;
       payload[1] = wc === -1 ? 0xff : 0x00;
-      for (let i = 0; i < 32; i++) {
-        payload[2 + i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
-      }
+      for (let i = 0; i < 32; i++) payload[2 + i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
       const crc = crc16Ccitt(payload.subarray(0, 34));
       payload[34] = (crc >> 8) & 0xff;
       payload[35] = crc & 0xff;
-
       let binary = '';
-      for (let i = 0; i < payload.length; i++) {
-        binary += String.fromCharCode(payload[i]);
-      }
+      for (let i = 0; i < payload.length; i++) binary += String.fromCharCode(payload[i]);
       return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     }
 
@@ -2071,102 +1503,46 @@
 
     const TRANSLATIONS = {
       ru: {
-        htmlLang: 'ru',
-        toggleBtn: 'EN',
-        brandStripTag: 'UTYA TON MINE',
-        brandStripMeta: 'ЦИКЛЫ 3Ч • БУСТЫ TON',
-        topBoostBadge: 'БУСТ ДО 50×',
-        hourlySuffix: '/ч',
-        connectWallet: 'Подключить TON',
-        disconnectWallet: 'Отключить',
-        connectAction: 'Подключить',
-        walletNotConnected: 'Кошелёк не подключён',
-        minedLabel: 'ДОБЫТО',
-        readyText: 'ГОТОВО',
-        claimPrefix: 'ЗАБРАТЬ',
-        mcapLabel: 'КАПИТАЛИЗАЦИЯ',
-        fdvLabel: 'FDV',
-        liqLabel: 'ЛИКВИДНОСТЬ',
-        volLabel: 'ОБЪЁМ 24Ч',
-        dexBtnLabel: 'DEX',
-        copyBtn: 'КОПИРОВАТЬ',
-        contractCopied: 'Адрес монеты скопирован',
+        htmlLang: 'ru', toggleBtn: 'EN', brandStripTag: 'UTYA TON MINE', brandStripMeta: 'ЦИКЛЫ 3Ч • БУСТЫ TON',
+        topBoostBadge: 'БУСТ ДО 50×', hourlySuffix: '/ч', connectWallet: 'Подключить TON', disconnectWallet: 'Отключить',
+        connectAction: 'Подключить', walletNotConnected: 'Кошелёк не подключён', minedLabel: 'ДОБЫТО', readyText: 'ГОТОВО',
+        claimPrefix: 'ЗАБРАТЬ', mcapLabel: 'КАПИТАЛИЗАЦИЯ', fdvLabel: 'FDV', liqLabel: 'ЛИКВИДНОСТЬ', volLabel: 'ОБЪЁМ 24Ч',
+        dexBtnLabel: 'DEX', copyBtn: 'КОПИРОВАТЬ', contractCopied: 'Адрес монеты скопирован',
         boostSectionTitle: 'УСКОРЕНИЕ МАЙНИНГА',
         boostNoticeHtml: '<b>7-дневные тарифы</b> — увеличивают мощность и награду за клейм только после оплаты в TON',
-        hashPowerLabel: 'МОЩНОСТЬ',
-        perClaimLabel: 'За клейм:',
-        dailyLabel: 'В день (8×):',
-        days7Label: '7 дней:',
-        claimStreakTitle: 'Серия клеймов подряд',
-        claimStreakSub: (cur, target) => `${target} клеймов подряд • ${cur}/${target}`,
-        claimStreakClaimBtn: (reward) => `ЗАБРАТЬ +${reward}`,
-        claimStreakLockedBtn: (cur, target) => `${cur}/${target}`,
-        walletConnectTaskTitle: 'Подключение TON-кошелька',
-        walletConnectTaskSubConnected: 'Кошелёк подключён — награда доступна',
+        hashPowerLabel: 'МОЩНОСТЬ', perClaimLabel: 'За клейм:', dailyLabel: 'В день (8×):', days7Label: '7 дней:',
+        claimStreakTitle: 'Серия клеймов подряд', claimStreakSub: (cur, target) => `${target} клеймов подряд • ${cur}/${target}`,
+        claimStreakClaimBtn: (reward) => `ЗАБРАТЬ +${reward}`, claimStreakLockedBtn: (cur, target) => `${cur}/${target}`,
+        walletConnectTaskTitle: 'Подключение TON-кошелька', walletConnectTaskSubConnected: 'Кошелёк подключён — награда доступна',
         walletConnectTaskSubPending: 'Подключите TON-кошелёк, чтобы разблокировать награду',
-        walletConnectTaskSubDone: 'Награда за подключение кошелька получена',
-        walletConnectClaimBtn: (reward) => `ЗАБРАТЬ +${reward}`,
-        toastWalletReward: (reward) => `+${reward} UTYA за подключение кошелька!`,
-        checkinTitle: 'Ежедневный вход (30 дней)',
-        streakSuffix: 'дн. серия • +5 UTYA/день',
-        collapseTo5Btn: '5 ДНЕЙ',
-        expandTo30Btn: 'ВСЕ 30',
-        dayShortPrefix: 'Д',
-        currentDayTag: 'СЕЙЧАС',
-        checkinNextReward: (day, reward) => `Сегодня — День ${day}/30: +${reward} UTYA`,
-        checkinTodayDone: (day) => `День ${day}/30 выполнен • Пройдено: ${day}`,
-        checkinCompletedAll: 'Цикл 30/30 дней выполнен',
-        checkinBtn: (reward) => `ОТМЕТИТЬСЯ (+${reward})`,
-        claimedBtn: 'ПОЛУЧЕНО',
-        boostPurchasesTitle: 'Задания за покупку буста',
-        buyBoost1Title: '1-й купленный буст',
-        buyBoost2Title: '2-й купленный буст',
-        buyBoost3Title: '3-й купленный буст',
-        buyBoost4Title: '4-й купленный буст',
-        buyBoost5Title: '5-й купленный буст',
-        lockedBtn: 'ЗАКРЫТО',
-        doneBtn: 'ВЫПОЛНЕНО',
-        claimBonusPrefix: 'ЗАБРАТЬ',
-        inviteHeroTitleHtml: 'Зови друзей,<br>делись UTYA',
+        walletConnectTaskSubDone: 'Награда за подключение кошелька получена', walletConnectClaimBtn: (reward) => `ЗАБРАТЬ +${reward}`,
+        toastWalletReward: (reward) => `+${reward} UTYA за подключение кошелька!`, checkinTitle: 'Ежедневный вход (30 дней)',
+        streakSuffix: 'дн. серия • +5 UTYA/день', collapseTo5Btn: '5 ДНЕЙ', expandTo30Btn: 'ВСЕ 30',
+        dayShortPrefix: 'Д', currentDayTag: 'СЕЙЧАС', checkinNextReward: (day, reward) => `Сегодня — День ${day}/30: +${reward} UTYA`,
+        checkinTodayDone: (day) => `День ${day}/30 выполнен • Пройдено: ${day}`, checkinCompletedAll: 'Цикл 30/30 дней выполнен',
+        checkinBtn: (reward) => `ОТМЕТИТЬСЯ (+${reward})`, claimedBtn: 'ПОЛУЧЕНО', boostPurchasesTitle: 'Задания за покупку буста',
+        buyBoost1Title: '1-й купленный буст', buyBoost2Title: '2-й купленный буст', buyBoost3Title: '3-й купленный буст',
+        buyBoost4Title: '4-й купленный буст', buyBoost5Title: '5-й купленный буст', lockedBtn: 'ЗАКРЫТО', doneBtn: 'ВЫПОЛНЕНО',
+        claimBonusPrefix: 'ЗАБРАТЬ', inviteHeroTitleHtml: 'Зови друзей,<br>делись UTYA',
         inviteHeroSubHtml: '<b>75 UTYA</b> за каждого активного друга',
-        inviteConditionHtml: 'Реферал засчитывается после того, как друг:<br>② Сделает первый клейм майнинга',
-        copyLinkBtn: 'Копировать',
-        shareLinkBtn: 'Поделиться',
-        refEarnedLabel: 'ЗАРАБОТАНО С РЕФЕРАЛОВ',
-        activeRefsLabel: 'АКТИВНЫЕ',
-        inactiveRefsLabel: 'НЕАКТИВНЫЕ',
-        milestonesTitle: 'Цели',
-        referralsWord: 'Рефералов',
-        totalWithdrawnLabel: 'ВСЕГО ВЫВЕДЕНО',
-        availableWithdrawLabel: 'ДОСТУПНО К ВЫВОДУ',
-        withdrawSectionTitle: 'Вывод',
-        maxBtn: 'МАКС',
-        minWithdrawHint: 'Минимум: 2000 UTYA',
-        withdrawSubmitBtn: 'ВЫВЕСТИ',
-        withdrawHistoryTitle: 'История выводов',
-        emptyHistory: 'Заявок на вывод пока нет',
-        statusPending: 'НА ПРОВЕРКЕ',
-        navHome: 'Главная',
-        navEarn: 'Задания',
-        navInvite: 'Друзья',
-        navWallet: 'Кошелёк',
-        payModalTitlePrefix: 'Оплата буста',
+        inviteConditionHtml: 'Реферал засчитывается после того, как друг:<br>② Сделает первый клейм майнинга (+75 UTYA пригласившему)',
+        copyLinkBtn: 'Копировать', shareLinkBtn: 'Поделиться', refEarnedLabel: 'ЗАРАБОТАНО С РЕФЕРАЛОВ',
+        activeRefsLabel: 'АКТИВНЫЕ', inactiveRefsLabel: 'НЕАКТИВНЫЕ', milestonesTitle: 'Цели', referralsWord: 'Рефералов',
+        totalWithdrawnLabel: 'ВСЕГО ВЫВЕДЕНО', availableWithdrawLabel: 'ДОСТУПНО К ВЫВОДУ', withdrawSectionTitle: 'Вывод',
+        maxBtn: 'МАКС', minWithdrawHint: 'Минимум: 2000 UTYA', withdrawSubmitBtn: 'ВЫВЕСТИ', withdrawHistoryTitle: 'История выводов',
+        emptyHistory: 'Заявок на вывод пока нет', statusPending: 'НА ПРОВЕРКЕ', navHome: 'Главная', navEarn: 'Задания',
+        navInvite: 'Друзья', navWallet: 'Кошелёк', payModalTitlePrefix: 'Оплата буста',
         payModalSub: (tonPrice, mult) => `Подтвердите перевод ${tonPrice} TON. Буст ${mult}x активируется только после подтверждения оплаты.`,
-        payAmountLabel: 'К оплате:',
-        payMultLabel: 'Множитель:',
-        confirmTonPayBtn: 'Оплатить через TON Connect',
-        payCancelBtn: 'Отмена',
+        payAmountLabel: 'К оплате:', payMultLabel: 'Множитель:', confirmTonPayBtn: 'Оплатить через TON Connect', payCancelBtn: 'Отмена',
         payWaitingStatus: 'Ожидание оплаты. Без подтверждения перевода буст не включится.',
         payUnavailableStatus: 'TON Connect недоступен. Откройте приложение в Telegram.',
-        payConnectingStatus: 'Подключение кошелька...',
-        payNoWalletStatus: 'Кошелёк не подключён. Оплата не прошла, буст не активирован.',
+        payConnectingStatus: 'Подключение кошелька...', payNoWalletStatus: 'Кошелёк не подключён. Оплата не прошла, буст не активирован.',
         payConfirmStatus: (tonPrice) => `Подтвердите перевод ${tonPrice} TON в кошельке...`,
         paySuccessStatus: (name, mult) => `Оплата подтверждена! Буст ${name} (${mult}x) активирован.`,
         payCancelledStatus: 'Платёж отменён или не прошёл. Буст остался неактивным.',
         withdrawPayTitle: 'Оплата комиссии вывода',
         withdrawPaySub: (feeTon) => `Оплатите ${feeTon} TON для создания заявки на вывод. Заявка создаётся только после подтверждения оплаты.`,
-        withdrawPayAmountLabel: 'К оплате:',
-        withdrawPaySumLabel: 'Сумма вывода:',
+        withdrawPayAmountLabel: 'К оплате:', withdrawPaySumLabel: 'Сумма вывода:',
         confirmWithdrawTonPayBtn: (feeTon) => `Оплатить ${feeTon} TON`,
         withdrawWaitingStatus: (feeTon) => `Ожидание оплаты ${feeTon} TON. Заявка создастся только после подтверждения перевода.`,
         withdrawNoWalletStatus: 'Кошелёк не подключён. Оплата не прошла, заявка не создана.',
@@ -2186,105 +1562,50 @@
         toastMarketNoPool: 'Пул для монеты пока не найден на DEX',
         toastMarketError: 'Не удалось обновить цену монеты',
         toastOpenInTg: 'Откройте приложение внутри Telegram для подключения TON',
-        toastLangSwitched: 'Язык переключён на русский'
+        toastLangSwitched: 'Язык переключён на русский',
+        toastReferrerBonusAdded: (bonus) => `+${bonus} UTYA начислено за активацию реферала!`
       },
       en: {
-        htmlLang: 'en',
-        toggleBtn: 'RU',
-        brandStripTag: 'UTYA TON MINE',
-        brandStripMeta: '3H CYCLES • TON BOOSTS',
-        topBoostBadge: 'BOOST UP TO 50×',
-        hourlySuffix: '/h',
-        connectWallet: 'Connect TON',
-        disconnectWallet: 'Disconnect',
-        connectAction: 'Connect',
-        walletNotConnected: 'Wallet not connected',
-        minedLabel: 'MINED',
-        readyText: 'READY',
-        claimPrefix: 'CLAIM',
-        mcapLabel: 'MARKET CAP',
-        fdvLabel: 'FDV',
-        liqLabel: 'LIQUIDITY',
-        volLabel: 'VOL 24H',
-        dexBtnLabel: 'DEX',
-        copyBtn: 'COPY',
-        contractCopied: 'Token address copied',
+        htmlLang: 'en', toggleBtn: 'RU', brandStripTag: 'UTYA TON MINE', brandStripMeta: '3H CYCLES • TON BOOSTS',
+        topBoostBadge: 'BOOST UP TO 50×', hourlySuffix: '/h', connectWallet: 'Connect TON', disconnectWallet: 'Disconnect',
+        connectAction: 'Connect', walletNotConnected: 'Wallet not connected', minedLabel: 'MINED', readyText: 'READY',
+        claimPrefix: 'CLAIM', mcapLabel: 'MARKET CAP', fdvLabel: 'FDV', liqLabel: 'LIQUIDITY', volLabel: 'VOL 24H',
+        dexBtnLabel: 'DEX', copyBtn: 'COPY', contractCopied: 'Token address copied',
         boostSectionTitle: 'BOOST YOUR MINING',
         boostNoticeHtml: '<b>7-day plans</b> — boost hash power and claim rewards only after TON payment confirmation',
-        hashPowerLabel: 'HASH POWER',
-        perClaimLabel: 'Per claim:',
-        dailyLabel: 'Daily (8×):',
-        days7Label: '7 days:',
-        claimStreakTitle: 'Claim Streak',
-        claimStreakSub: (cur, target) => `${target} claims in a row • ${cur}/${target}`,
-        claimStreakClaimBtn: (reward) => `CLAIM +${reward}`,
-        claimStreakLockedBtn: (cur, target) => `${cur}/${target}`,
-        walletConnectTaskTitle: 'Connect TON Wallet',
-        walletConnectTaskSubConnected: 'Wallet connected — reward ready',
+        hashPowerLabel: 'HASH POWER', perClaimLabel: 'Per claim:', dailyLabel: 'Daily (8×):', days7Label: '7 days:',
+        claimStreakTitle: 'Claim Streak', claimStreakSub: (cur, target) => `${target} claims in a row • ${cur}/${target}`,
+        claimStreakClaimBtn: (reward) => `CLAIM +${reward}`, claimStreakLockedBtn: (cur, target) => `${cur}/${target}`,
+        walletConnectTaskTitle: 'Connect TON Wallet', walletConnectTaskSubConnected: 'Wallet connected — reward ready',
         walletConnectTaskSubPending: 'Connect your TON wallet to unlock the reward',
-        walletConnectTaskSubDone: 'Wallet connection reward claimed',
-        walletConnectClaimBtn: (reward) => `CLAIM +${reward}`,
-        toastWalletReward: (reward) => `+${reward} UTYA for connecting your wallet!`,
-        checkinTitle: 'Daily Check-in (30 Days)',
-        streakSuffix: 'day streak • +5 UTYA/day',
-        collapseTo5Btn: '5 DAYS',
-        expandTo30Btn: 'ALL 30',
-        dayShortPrefix: 'D',
-        currentDayTag: 'NOW',
-        checkinNextReward: (day, reward) => `Current — Day ${day}/30: +${reward} UTYA`,
-        checkinTodayDone: (day) => `Day ${day}/30 claimed • Completed: ${day}`,
-        checkinCompletedAll: 'All 30/30 days completed',
-        checkinBtn: (reward) => `CHECK IN (+${reward})`,
-        claimedBtn: 'CLAIMED',
-        boostPurchasesTitle: 'Boost Purchase Tasks',
-        buyBoost1Title: '1st Boost Purchased',
-        buyBoost2Title: '2nd Boost Purchased',
-        buyBoost3Title: '3rd Boost Purchased',
-        buyBoost4Title: '4th Boost Purchased',
-        buyBoost5Title: '5th Boost Purchased',
-        lockedBtn: 'LOCKED',
-        doneBtn: 'DONE',
-        claimBonusPrefix: 'CLAIM',
-        inviteHeroTitleHtml: 'Invite Friends,<br>Share UTYA',
+        walletConnectTaskSubDone: 'Wallet connection reward claimed', walletConnectClaimBtn: (reward) => `CLAIM +${reward}`,
+        toastWalletReward: (reward) => `+${reward} UTYA for connecting your wallet!`, checkinTitle: 'Daily Check-in (30 Days)',
+        streakSuffix: 'day streak • +5 UTYA/day', collapseTo5Btn: '5 DAYS', expandTo30Btn: 'ALL 30',
+        dayShortPrefix: 'D', currentDayTag: 'NOW', checkinNextReward: (day, reward) => `Current — Day ${day}/30: +${reward} UTYA`,
+        checkinTodayDone: (day) => `Day ${day}/30 claimed • Completed: ${day}`, checkinCompletedAll: 'All 30/30 days completed',
+        checkinBtn: (reward) => `CHECK IN (+${reward})`, claimedBtn: 'CLAIMED', boostPurchasesTitle: 'Boost Purchase Tasks',
+        buyBoost1Title: '1st Boost Purchased', buyBoost2Title: '2nd Boost Purchased', buyBoost3Title: '3rd Boost Purchased',
+        buyBoost4Title: '4th Boost Purchased', buyBoost5Title: '5th Boost Purchased', lockedBtn: 'LOCKED', doneBtn: 'DONE',
+        claimBonusPrefix: 'CLAIM', inviteHeroTitleHtml: 'Invite Friends,<br>Share UTYA',
         inviteHeroSubHtml: '<b>75 UTYA</b> per active referral',
-        inviteConditionHtml: 'A referral counts once your friend:<br>② Completes their first mining claim',
-        copyLinkBtn: 'Copy Link',
-        shareLinkBtn: 'Share',
-        refEarnedLabel: 'EARNED FROM REFERRALS',
-        activeRefsLabel: 'ACTIVE',
-        inactiveRefsLabel: 'INACTIVE',
-        milestonesTitle: 'Milestones',
-        referralsWord: 'Referrals',
-        totalWithdrawnLabel: 'TOTAL WITHDRAWN',
-        availableWithdrawLabel: 'AVAILABLE TO WITHDRAW',
-        withdrawSectionTitle: 'Withdraw',
-        maxBtn: 'MAX',
-        minWithdrawHint: 'Minimum: 2000 UTYA',
-        withdrawSubmitBtn: 'WITHDRAW',
-        withdrawHistoryTitle: 'Withdrawal History',
-        emptyHistory: 'No withdrawal requests yet',
-        statusPending: 'PENDING',
-        navHome: 'Home',
-        navEarn: 'Earn',
-        navInvite: 'Invite',
-        navWallet: 'Wallet',
-        payModalTitlePrefix: 'Boost Payment',
+        inviteConditionHtml: 'A referral counts once your friend:<br>② Completes their first mining claim (+75 UTYA to inviter)',
+        copyLinkBtn: 'Copy Link', shareLinkBtn: 'Share', refEarnedLabel: 'EARNED FROM REFERRALS',
+        activeRefsLabel: 'ACTIVE', inactiveRefsLabel: 'INACTIVE', milestonesTitle: 'Milestones', referralsWord: 'Referrals',
+        totalWithdrawnLabel: 'TOTAL WITHDRAWN', availableWithdrawLabel: 'AVAILABLE TO WITHDRAW', withdrawSectionTitle: 'Withdraw',
+        maxBtn: 'MAX', minWithdrawHint: 'Minimum: 2000 UTYA', withdrawSubmitBtn: 'WITHDRAW', withdrawHistoryTitle: 'Withdrawal History',
+        emptyHistory: 'No withdrawal requests yet', statusPending: 'PENDING', navHome: 'Home', navEarn: 'Earn',
+        navInvite: 'Invite', navWallet: 'Wallet', payModalTitlePrefix: 'Boost Payment',
         payModalSub: (tonPrice, mult) => `Confirm transfer of ${tonPrice} TON. The ${mult}x boost activates only after payment confirmation.`,
-        payAmountLabel: 'Amount due:',
-        payMultLabel: 'Multiplier:',
-        confirmTonPayBtn: 'Pay with TON Connect',
-        payCancelBtn: 'Cancel',
+        payAmountLabel: 'Amount due:', payMultLabel: 'Multiplier:', confirmTonPayBtn: 'Pay with TON Connect', payCancelBtn: 'Cancel',
         payWaitingStatus: 'Waiting for payment. Boost stays inactive until transfer confirmation.',
         payUnavailableStatus: 'TON Connect is unavailable. Open the mini app in Telegram.',
-        payConnectingStatus: 'Connecting wallet...',
-        payNoWalletStatus: 'Wallet is not connected. Payment failed, boost not activated.',
+        payConnectingStatus: 'Connecting wallet...', payNoWalletStatus: 'Wallet is not connected. Payment failed, boost not activated.',
         payConfirmStatus: (tonPrice) => `Confirm transfer of ${tonPrice} TON in your wallet...`,
         paySuccessStatus: (name, mult) => `Payment confirmed! ${name} (${mult}x) boost activated.`,
         payCancelledStatus: 'Payment cancelled or failed. Boost remains inactive.',
         withdrawPayTitle: 'Withdrawal Fee Payment',
         withdrawPaySub: (feeTon) => `Pay ${feeTon} TON to create a withdrawal request. Your request is created only after payment confirmation.`,
-        withdrawPayAmountLabel: 'Amount due:',
-        withdrawPaySumLabel: 'Withdraw amount:',
+        withdrawPayAmountLabel: 'Amount due:', withdrawPaySumLabel: 'Withdraw amount:',
         confirmWithdrawTonPayBtn: (feeTon) => `Pay ${feeTon} TON`,
         withdrawWaitingStatus: (feeTon) => `Waiting for ${feeTon} TON payment. Request is created only after transfer confirmation.`,
         withdrawNoWalletStatus: 'Wallet is not connected. Payment failed, withdrawal request not created.',
@@ -2304,7 +1625,8 @@
         toastMarketNoPool: 'No liquidity pool found for this token on DEX',
         toastMarketError: 'Failed to update token price',
         toastOpenInTg: 'Open the app inside Telegram to connect TON',
-        toastLangSwitched: 'Language switched to English'
+        toastLangSwitched: 'Language switched to English',
+        toastReferrerBonusAdded: (bonus) => `+${bonus} UTYA awarded for an activated referral!`
       }
     };
 
@@ -2318,60 +1640,29 @@
     }
 
     let currentLang = loadSavedLanguage();
-
-    function t() {
-      return TRANSLATIONS[currentLang] || TRANSLATIONS.ru;
-    }
+    function t() { return TRANSLATIONS[currentLang] || TRANSLATIONS.ru; }
 
     let tokenMarket = {
-      priceUsd: 0,
-      change24h: null,
-      marketCapUsd: null,
-      fdvUsd: null,
-      liquidityUsd: null,
-      volume24hUsd: null,
-      pairUrl: null,
-      symbol: '$UTYA',
-      name: 'Utya'
+      priceUsd: 0, change24h: null, marketCapUsd: null, fdvUsd: null,
+      liquidityUsd: null, volume24hUsd: null, pairUrl: null, symbol: '$UTYA', name: 'Utya'
     };
 
     let pendingBoostOrder = null;
     let pendingWithdrawOrder = null;
 
     let state = {
-      balance: 0,
-      multiplier: 1,
-      planName: 'FREE 1X',
-      readyToClaim: true,
-      cycleEndTime: null,
-      walletAddress: null,
-      walletRewardClaimed: false,
-      streak: 0,
-      checkinCollapsed: false,
-      watchCollapsed: false,
-      claimStreak: 0,
-      claimStreakReady: false,
-      withdrawn: 0,
-      refEarned: 0,
-      activeReferrals: 0,
-      inactiveReferrals: 0,
-      invitedBy: null,
-      referralActivated: false,
-      adWatchedCount: 0,
-      adEarnedUtya: 0,
-      withdrawals: [],
-      paidPlans: {},
-      boostPurchasesCount: 0,
-      claimedPurchaseMilestoneRewards: {},
-      dailyCheckedIn: false
+      balance: 0, multiplier: 1, planName: 'FREE 1X', readyToClaim: true, cycleEndTime: null,
+      walletAddress: null, walletRewardClaimed: false, streak: 0, checkinCollapsed: false,
+      watchCollapsed: false, claimStreak: 0, claimStreakReady: false, withdrawn: 0,
+      refEarned: 0, activeReferrals: 0, inactiveReferrals: 0, invitedBy: null,
+      referralJoinedSent: false, referralActivated: false, adWatchedCount: 0,
+      adEarnedUtya: 0, withdrawals: [], paidPlans: {}, boostPurchasesCount: 0,
+      claimedPurchaseMilestoneRewards: {}, dailyCheckedIn: false
     };
 
     function syncAdsHiddenState() {
       const adCard = document.getElementById('watchEarnCard');
-      if (adCard) {
-        adCard.style.display = 'none';
-        adCard.setAttribute('aria-hidden', 'true');
-      }
+      if (adCard) { adCard.style.display = 'none'; adCard.setAttribute('aria-hidden', 'true'); }
     }
 
     function toggleCheckinCollapse() {
@@ -2385,16 +1676,10 @@
       const completedDays = Math.max(0, Math.min(CHECKIN_MAX_DAYS, Number(state.streak || 0)));
       const nextDay = completedDays < CHECKIN_MAX_DAYS ? completedDays + 1 : null;
       const nextReward = nextDay ? getCheckinDayReward(nextDay) : 0;
-      const highlightedCurrentDay = state.dailyCheckedIn
-        ? (completedDays > 0 ? completedDays : 1)
-        : nextDay;
-
+      const highlightedCurrentDay = state.dailyCheckedIn ? (completedDays > 0 ? completedDays : 1) : nextDay;
       document.getElementById('checkinTitleText').innerText = tr.checkinTitle;
       document.getElementById('streakText').innerText = `${completedDays} ${tr.streakSuffix}`;
-      document.getElementById('checkinToggleCollapseBtn').innerText = state.checkinCollapsed
-        ? tr.expandTo30Btn
-        : tr.collapseTo5Btn;
-
+      document.getElementById('checkinToggleCollapseBtn').innerText = state.checkinCollapsed ? tr.expandTo30Btn : tr.collapseTo5Btn;
       const visibleDays = state.checkinCollapsed ? 5 : CHECKIN_MAX_DAYS;
       const grid = document.getElementById('checkinDaysGrid');
       if (grid) {
@@ -2405,40 +1690,20 @@
           const classes = ['checkin-day-box'];
           if (isClaimed) classes.push('claimed');
           if (isCurrent) classes.push('current');
-          const tagHtml = isCurrent
-            ? `<div class="checkin-day-tag">${tr.currentDayTag}</div>`
-            : '';
-          html += `
-            <div class="${classes.join(' ')}">
-              <div class="checkin-day-num">${tr.dayShortPrefix}${d}</div>
-              <div class="checkin-day-reward">+${getCheckinDayReward(d)}</div>
-              ${tagHtml}
-            </div>
-          `;
+          html += `<div class="${classes.join(' ')}"><div class="checkin-day-num">${tr.dayShortPrefix}${d}</div><div class="checkin-day-reward">+${getCheckinDayReward(d)}</div>${isCurrent ? `<div class="checkin-day-tag">${tr.currentDayTag}</div>` : ''}</div>`;
         }
         grid.innerHTML = html;
       }
-
       const nextRewardEl = document.getElementById('checkinNextRewardText');
       if (nextRewardEl) {
-        if (state.dailyCheckedIn && completedDays > 0) {
-          nextRewardEl.innerText = tr.checkinTodayDone(completedDays);
-        } else if (nextDay) {
-          nextRewardEl.innerText = tr.checkinNextReward(nextDay, nextReward);
-        } else {
-          nextRewardEl.innerText = tr.checkinCompletedAll;
-        }
+        if (state.dailyCheckedIn && completedDays > 0) nextRewardEl.innerText = tr.checkinTodayDone(completedDays);
+        else if (nextDay) nextRewardEl.innerText = tr.checkinNextReward(nextDay, nextReward);
+        else nextRewardEl.innerText = tr.checkinCompletedAll;
       }
-
       const checkinBtn = document.getElementById('checkinBtn');
       if (checkinBtn) {
-        if (state.dailyCheckedIn || !nextDay) {
-          checkinBtn.disabled = true;
-          checkinBtn.innerText = tr.claimedBtn;
-        } else {
-          checkinBtn.disabled = false;
-          checkinBtn.innerText = tr.checkinBtn(nextReward);
-        }
+        if (state.dailyCheckedIn || !nextDay) { checkinBtn.disabled = true; checkinBtn.innerText = tr.claimedBtn; }
+        else { checkinBtn.disabled = false; checkinBtn.innerText = tr.checkinBtn(nextReward); }
       }
     }
 
@@ -2456,31 +1721,16 @@
 
     function renderClaimStreakUI() {
       const tr = t();
-      const cur = state.claimStreakReady
-        ? CLAIM_STREAK_TARGET
-        : Math.max(0, Math.min(CLAIM_STREAK_TARGET, Number(state.claimStreak || 0)));
-
+      const cur = state.claimStreakReady ? CLAIM_STREAK_TARGET : Math.max(0, Math.min(CLAIM_STREAK_TARGET, Number(state.claimStreak || 0)));
       document.getElementById('claimStreakTitleText').innerText = tr.claimStreakTitle;
       document.getElementById('claimStreakSubText').innerText = tr.claimStreakSub(cur, CLAIM_STREAK_TARGET);
-
-      const segs = document.querySelectorAll('#claimStreakStepsBar .streak-step-seg');
-      segs.forEach((seg, idx) => {
-        seg.classList.toggle('filled', idx < cur);
-      });
-
+      document.querySelectorAll('#claimStreakStepsBar .streak-step-seg').forEach((seg, idx) => seg.classList.toggle('filled', idx < cur));
       const btn = document.getElementById('claimStreakBtn');
       if (!btn) return;
       if (state.claimStreakReady) {
-        btn.disabled = false;
-        btn.classList.remove('locked', 'done');
-        btn.innerText = tr.claimStreakClaimBtn(CLAIM_STREAK_REWARD);
-        btn.onclick = claimStreakReward;
+        btn.disabled = false; btn.classList.remove('locked', 'done'); btn.innerText = tr.claimStreakClaimBtn(CLAIM_STREAK_REWARD); btn.onclick = claimStreakReward;
       } else {
-        btn.disabled = true;
-        btn.classList.remove('done');
-        btn.classList.add('locked');
-        btn.innerText = tr.claimStreakLockedBtn(cur, CLAIM_STREAK_TARGET);
-        btn.onclick = null;
+        btn.disabled = true; btn.classList.remove('done'); btn.classList.add('locked'); btn.innerText = tr.claimStreakLockedBtn(cur, CLAIM_STREAK_TARGET); btn.onclick = null;
       }
     }
 
@@ -2501,114 +1751,28 @@
       const subEl = document.getElementById('walletConnectTaskSub');
       const btn = document.getElementById('walletConnectTaskBtn');
       if (!titleEl || !subEl || !btn) return;
-
       titleEl.innerText = tr.walletConnectTaskTitle;
-
       if (state.walletRewardClaimed) {
-        subEl.innerText = tr.walletConnectTaskSubDone;
-        btn.disabled = true;
-        btn.classList.remove('locked');
-        btn.classList.add('done');
-        btn.innerText = tr.doneBtn;
-        btn.onclick = null;
+        subEl.innerText = tr.walletConnectTaskSubDone; btn.disabled = true; btn.classList.remove('locked'); btn.classList.add('done'); btn.innerText = tr.doneBtn; btn.onclick = null;
       } else if (state.walletAddress) {
-        subEl.innerText = tr.walletConnectTaskSubConnected;
-        btn.disabled = false;
-        btn.classList.remove('locked', 'done');
-        btn.innerText = tr.walletConnectClaimBtn(WALLET_CONNECT_REWARD);
-        btn.onclick = claimWalletConnectReward;
+        subEl.innerText = tr.walletConnectTaskSubConnected; btn.disabled = false; btn.classList.remove('locked', 'done'); btn.innerText = tr.walletConnectClaimBtn(WALLET_CONNECT_REWARD); btn.onclick = claimWalletConnectReward;
       } else {
-        subEl.innerText = tr.walletConnectTaskSubPending;
-        btn.disabled = true;
-        btn.classList.remove('done');
-        btn.classList.add('locked');
-        btn.innerText = tr.lockedBtn;
-        btn.onclick = null;
+        subEl.innerText = tr.walletConnectTaskSubPending; btn.disabled = true; btn.classList.remove('done'); btn.classList.add('locked'); btn.innerText = tr.lockedBtn; btn.onclick = null;
       }
     }
 
     function syncMiningTimer() {
-      if (state.readyToClaim) {
-        return { ready: true, secondsLeft: 0, progress: 1 };
-      }
+      if (state.readyToClaim) return { ready: true, secondsLeft: 0, progress: 1 };
       if (!state.cycleEndTime || typeof state.cycleEndTime !== 'number') {
-        state.readyToClaim = true;
-        state.cycleEndTime = null;
-        return { ready: true, secondsLeft: 0, progress: 1 };
+        state.readyToClaim = true; state.cycleEndTime = null; return { ready: true, secondsLeft: 0, progress: 1 };
       }
       const remainingMs = state.cycleEndTime - Date.now();
       if (remainingMs <= 0) {
-        state.readyToClaim = true;
-        state.cycleEndTime = null;
-        saveState();
-        return { ready: true, secondsLeft: 0, progress: 1 };
+        state.readyToClaim = true; state.cycleEndTime = null; saveState(); return { ready: true, secondsLeft: 0, progress: 1 };
       }
       const secondsLeft = Math.max(0, Math.ceil(remainingMs / 1000));
       const clampedLeft = Math.min(CYCLE_SECONDS, secondsLeft);
-      const progress = Math.max(0, Math.min(1, 1 - (clampedLeft / CYCLE_SECONDS)));
-      return { ready: false, secondsLeft: clampedLeft, progress };
-    }
-
-    function readLocalRefMap(referrerId) {
-      try {
-        const raw = localStorage.getItem(`utya_refs_map_${referrerId}`);
-        return raw ? JSON.parse(raw) : {};
-      } catch (e) {
-        return {};
-      }
-    }
-
-    function writeLocalRefMap(referrerId, refMap) {
-      try {
-        localStorage.setItem(`utya_refs_map_${referrerId}`, JSON.stringify(refMap));
-      } catch (e) {}
-    }
-
-    function cloudGetItem(key) {
-      return new Promise(resolve => {
-        try {
-          if (tg?.CloudStorage && typeof tg.CloudStorage.getItem === 'function') {
-            tg.CloudStorage.getItem(key, (err, val) => {
-              resolve(err ? null : val);
-            });
-          } else {
-            resolve(null);
-          }
-        } catch (e) {
-          resolve(null);
-        }
-      });
-    }
-
-    function cloudSetItem(key, value) {
-      return new Promise(resolve => {
-        try {
-          if (tg?.CloudStorage && typeof tg.CloudStorage.setItem === 'function') {
-            tg.CloudStorage.setItem(key, value, (err, ok) => {
-              resolve(!err && Boolean(ok));
-            });
-          } else {
-            resolve(false);
-          }
-        } catch (e) {
-          resolve(false);
-        }
-      });
-    }
-
-    function mergeReferralMaps(baseMap, incomingMap) {
-      const merged = { ...(baseMap || {}) };
-      if (!incomingMap || typeof incomingMap !== 'object') return merged;
-
-      Object.entries(incomingMap).forEach(([guestId, entry]) => {
-        if (!entry || typeof entry !== 'object') return;
-        const prev = merged[guestId];
-        merged[guestId] = {
-          active: Boolean(prev?.active || entry.active),
-          joinedAt: Math.min(Number(prev?.joinedAt || Date.now()), Number(entry.joinedAt || Date.now()))
-        };
-      });
-      return merged;
+      return { ready: false, secondsLeft: clampedLeft, progress: Math.max(0, Math.min(1, 1 - (clampedLeft / CYCLE_SECONDS))) };
     }
 
     function extractStartParam() {
@@ -2617,117 +1781,101 @@
       try {
         const hash = window.location.hash || '';
         const matchHash = hash.match(/tgWebAppStartParam=([^&]+)/);
-        if (matchHash && matchHash[1]) {
-          return decodeURIComponent(matchHash[1]).trim();
-        }
+        if (matchHash && matchHash[1]) return decodeURIComponent(matchHash[1]).trim();
         const search = new URLSearchParams(window.location.search || '');
-        const fromQuery = search.get('startapp') || search.get('start') || search.get('tgWebAppStartParam');
-        if (fromQuery) return String(fromQuery).trim();
+        return (search.get('startapp') || search.get('start') || search.get('tgWebAppStartParam') || '').trim();
+      } catch (e) { return ''; }
+    }
+
+    async function sendReferralEventToBackend(eventType, tgUser) {
+      if (!REF_BACKEND_URL || !state.invitedBy) return null;
+      const guestId = tgUser?.id ? String(tgUser.id) : '';
+      if (!guestId || String(state.invitedBy) === guestId) return null;
+      try {
+        const res = await fetch(REF_BACKEND_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            event: eventType,
+            referrerId: String(state.invitedBy),
+            guestId,
+            guestUsername: tgUser?.username || '',
+            guestName: [tgUser?.first_name, tgUser?.last_name].filter(Boolean).join(' ') || '',
+            rewardUtya: REFERRAL_REWARD_UTYA,
+            initData: tg?.initData || ''
+          })
+        });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function fetchReferralSummaryFromBackend(tgUser) {
+      const myId = tgUser?.id ? String(tgUser.id) : '';
+      if (!REF_BACKEND_URL || !myId) return;
+      try {
+        const url = `${REF_BACKEND_URL}${REF_BACKEND_URL.includes('?') ? '&' : '?'}userId=${encodeURIComponent(myId)}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const active = Math.max(0, Number(data?.active ?? data?.activeReferrals ?? sharedReferralSummary.active ?? 0));
+        const inactive = Math.max(0, Number(data?.inactive ?? data?.inactiveReferrals ?? sharedReferralSummary.inactive ?? 0));
+        const pendingBonus = Math.max(0, Number(data?.pendingBonusUtya ?? data?.bonusToClaim ?? 0));
+        const serverEarned = Math.max(0, Number(data?.earnedUtya ?? data?.refEarned ?? (active * REFERRAL_REWARD_UTYA)));
+
+        sharedReferralSummary = {
+          active,
+          inactive,
+          earned: serverEarned,
+          pendingReferrerBonus: pendingBonus
+        };
+
+        if (pendingBonus > 0) {
+          state.balance += pendingBonus;
+          state.refEarned = Math.max(Number(state.refEarned || 0), serverEarned);
+          saveState();
+          showToast(t().toastReferrerBonusAdded(pendingBonus));
+          updateUI();
+        } else {
+          renderReferralsUI();
+        }
       } catch (e) {}
-      return '';
     }
 
     function recordIncomingReferralIfPresent(tgUser) {
       const referrerId = extractStartParam();
       const myId = tgUser?.id ? String(tgUser.id) : '';
       if (!referrerId || referrerId === myId) return;
-
       state.invitedBy = referrerId;
-      const guestKey = myId || 'guest_session';
-      const localMap = readLocalRefMap(referrerId);
-      if (!localMap[guestKey]) {
-        localMap[guestKey] = { active: false, joinedAt: Date.now() };
-        writeLocalRefMap(referrerId, localMap);
+      saveState();
+      if (!state.referralJoinedSent) {
+        state.referralJoinedSent = true;
+        saveState();
+        sendReferralEventToBackend('join', tgUser);
       }
-
-      const cloudKey = `utya_ref_invite_${guestKey}`;
-      cloudSetItem(cloudKey, JSON.stringify({
-        referrerId,
-        guestId: guestKey,
-        active: Boolean(state.referralActivated || localMap[guestKey]?.active),
-        updatedAt: Date.now()
-      }));
     }
 
     function activateIncomingReferralOnFirstClaim(tgUser) {
       if (!state.invitedBy || state.referralActivated) return;
-      const referrerId = String(state.invitedBy);
-      const guestKey = tgUser?.id ? String(tgUser.id) : 'guest_session';
-
-      const localMap = readLocalRefMap(referrerId);
-      localMap[guestKey] = {
-        active: true,
-        joinedAt: Number(localMap[guestKey]?.joinedAt || Date.now())
-      };
-      writeLocalRefMap(referrerId, localMap);
       state.referralActivated = true;
-
-      const cloudKey = `utya_ref_invite_${guestKey}`;
-      cloudSetItem(cloudKey, JSON.stringify({
-        referrerId,
-        guestId: guestKey,
-        active: true,
-        updatedAt: Date.now()
-      }));
+      saveState();
+      sendReferralEventToBackend('first_claim', tgUser);
     }
 
-    async function syncReferralsFromCloud(tgUser) {
-      if (!tgUser?.id) return;
-      const myId = String(tgUser.id);
-      const cloudKey = `utya_refs_list_${myId}`;
-      const localMap = readLocalRefMap(myId);
-
-      const rawCloud = await cloudGetItem(cloudKey);
-      let cloudMap = {};
-      if (rawCloud) {
-        try {
-          cloudMap = JSON.parse(rawCloud);
-        } catch (e) {
-          cloudMap = {};
-        }
-      }
-
-      const combinedMap = mergeReferralMaps(mergeReferralMaps(cloudReferralMapCache, localMap), cloudMap);
-      cloudReferralMapCache = combinedMap;
-      writeLocalRefMap(myId, combinedMap);
-
-      if (Object.keys(combinedMap).length > 0) {
-        await cloudSetItem(cloudKey, JSON.stringify(combinedMap));
-      }
-
-      renderReferralsUI();
-    }
-
-    function getReferralCountsForCurrentUser(tgUser) {
-      let active = Math.max(0, Number(state.activeReferrals || 0));
-      let inactive = Math.max(0, Number(state.inactiveReferrals || 0));
-      let earned = Math.max(0, Number(state.refEarned || 0));
-
-      try {
-        const myId = tgUser?.id ? String(tgUser.id) : '';
-        const localMap = myId ? readLocalRefMap(myId) : {};
-        const combined = mergeReferralMaps(cloudReferralMapCache, localMap);
-        const entries = Object.values(combined);
-
-        if (entries.length > 0) {
-          const mapActive = entries.filter(r => r && r.active).length;
-          const mapInactive = entries.filter(r => r && !r.active).length;
-          active = Math.max(active, mapActive);
-          inactive = Math.max(inactive, mapInactive);
-          earned = Math.max(earned, active * REFERRAL_REWARD_UTYA);
-        }
-      } catch (e) {}
-
+    function getReferralCountsForCurrentUser() {
+      const active = Math.max(Number(sharedReferralSummary.active || 0), Number(state.activeReferrals || 0));
+      const inactive = Math.max(Number(sharedReferralSummary.inactive || 0), Number(state.inactiveReferrals || 0));
+      const earned = Math.max(Number(sharedReferralSummary.earned || 0), Number(state.refEarned || 0), active * REFERRAL_REWARD_UTYA);
       return { active, inactive, earned };
     }
 
     function syncWalletLabels() {
       const tr = t();
       if (state.walletAddress) {
-        const friendlyFull = toUserFriendlyTonAddress(state.walletAddress, false);
-        const shortAddr = formatFriendlyShort(state.walletAddress);
-        document.getElementById('walletShort').innerText = shortAddr;
-        document.getElementById('walletAddressFull').innerText = friendlyFull;
+        document.getElementById('walletShort').innerText = formatFriendlyShort(state.walletAddress);
+        document.getElementById('walletAddressFull').innerText = toUserFriendlyTonAddress(state.walletAddress, false);
         document.getElementById('walletActionBtn').innerText = tr.disconnectWallet;
       } else {
         document.getElementById('walletShort').innerText = tr.connectWallet;
@@ -2743,32 +1891,26 @@
       document.getElementById('langToggleBtn').innerText = tr.toggleBtn;
       document.getElementById('brandStripMeta').innerText = tr.brandStripMeta;
       document.getElementById('topBoostBadge').innerText = tr.topBoostBadge;
-
       document.getElementById('minedLabelText').innerText = tr.minedLabel;
       document.getElementById('claimBtnPrefix').innerText = tr.claimPrefix;
-
       document.getElementById('mcapLabelText').innerText = tr.mcapLabel;
       document.getElementById('fdvLabelText').innerText = tr.fdvLabel;
       document.getElementById('liqLabelText').innerText = tr.liqLabel;
       document.getElementById('volLabelText').innerText = tr.volLabel;
       document.getElementById('dexBtnLabel').innerText = tr.dexBtnLabel;
       document.getElementById('copyContractBtn').innerText = tr.copyBtn;
-
       document.getElementById('boostSectionTitle').innerText = tr.boostSectionTitle;
       document.getElementById('boostNoticeCard').innerHTML = tr.boostNoticeHtml;
-
       document.querySelectorAll('.hash-power-label').forEach(el => { el.innerText = tr.hashPowerLabel; });
       document.querySelectorAll('.per-claim-label').forEach(el => { el.innerText = tr.perClaimLabel; });
       document.querySelectorAll('.daily-label').forEach(el => { el.innerText = tr.dailyLabel; });
       document.querySelectorAll('.days7-label').forEach(el => { el.innerText = tr.days7Label; });
-
       document.getElementById('boostPurchasesTitle').innerText = tr.boostPurchasesTitle;
       document.getElementById('buyBoost1Title').innerText = tr.buyBoost1Title;
       document.getElementById('buyBoost2Title').innerText = tr.buyBoost2Title;
       document.getElementById('buyBoost3Title').innerText = tr.buyBoost3Title;
       document.getElementById('buyBoost4Title').innerText = tr.buyBoost4Title;
       document.getElementById('buyBoost5Title').innerText = tr.buyBoost5Title;
-
       document.getElementById('inviteHeroTitle').innerHTML = tr.inviteHeroTitleHtml;
       document.getElementById('inviteHeroSub').innerHTML = tr.inviteHeroSubHtml;
       document.getElementById('inviteConditionBox').innerHTML = tr.inviteConditionHtml;
@@ -2778,7 +1920,6 @@
       document.getElementById('activeRefsLabel').innerText = tr.activeRefsLabel;
       document.getElementById('inactiveRefsLabel').innerText = tr.inactiveRefsLabel;
       document.getElementById('milestonesTitle').innerText = tr.milestonesTitle;
-
       document.getElementById('totalWithdrawnLabel').innerText = tr.totalWithdrawnLabel;
       document.getElementById('availableWithdrawLabel').innerText = tr.availableWithdrawLabel;
       document.getElementById('withdrawSectionTitle').innerText = tr.withdrawSectionTitle;
@@ -2788,30 +1929,24 @@
       document.getElementById('minWithdrawHint').innerText = tr.minWithdrawHint;
       document.getElementById('withdrawSubmitBtn').innerText = tr.withdrawSubmitBtn;
       document.getElementById('withdrawHistoryTitle').innerText = tr.withdrawHistoryTitle;
-
       document.getElementById('navHomeLabel').innerText = tr.navHome;
       document.getElementById('navEarnLabel').innerText = tr.navEarn;
       document.getElementById('navInviteLabel').innerText = tr.navInvite;
       document.getElementById('navWalletLabel').innerText = tr.navWallet;
-
       document.getElementById('payAmountLabel').innerText = tr.payAmountLabel;
       document.getElementById('payMultLabel').innerText = tr.payMultLabel;
       document.getElementById('confirmTonPayBtn').innerText = tr.confirmTonPayBtn;
       document.getElementById('payCancelBtn').innerText = tr.payCancelBtn;
-
       document.getElementById('withdrawPayTitle').innerText = tr.withdrawPayTitle;
       document.getElementById('withdrawPayAmountLabel').innerText = tr.withdrawPayAmountLabel;
       document.getElementById('withdrawPaySumLabel').innerText = tr.withdrawPaySumLabel;
       document.getElementById('confirmWithdrawTonPayBtn').innerText = tr.confirmWithdrawTonPayBtn(WITHDRAW_FEE_TON);
       document.getElementById('withdrawPayCancelBtn').innerText = tr.payCancelBtn;
-
       syncWalletLabels();
-
       if (pendingBoostOrder) {
         document.getElementById('payModalTitle').innerText = `${tr.payModalTitlePrefix} ${pendingBoostOrder.name}`;
         document.getElementById('payModalSub').innerText = tr.payModalSub(pendingBoostOrder.tonPrice, pendingBoostOrder.mult);
       }
-
       if (pendingWithdrawOrder) {
         document.getElementById('withdrawPaySub').innerText = tr.withdrawPaySub(pendingWithdrawOrder.feeTon);
         document.getElementById('withdrawPayAmount').innerText = `${pendingWithdrawOrder.feeTon} TON`;
@@ -2825,9 +1960,7 @@
 
     function toggleLanguage() {
       currentLang = currentLang === 'ru' ? 'en' : 'ru';
-      try {
-        localStorage.setItem(LANG_KEY, currentLang);
-      } catch (e) {}
+      try { localStorage.setItem(LANG_KEY, currentLang); } catch (e) {}
       applyStaticTranslations();
       updateUI();
       showToast(t().toastLangSwitched);
@@ -2841,25 +1974,16 @@
       const handle = tgUser.username ? `@${tgUser.username}` : `ID: ${tgUser.id}`;
       document.getElementById('tgHandle').innerText = handle;
       document.getElementById('walletUserHandle').innerText = handle;
-
-      const avatarPairs = [
-        { imgId: 'headerAvatarPhoto', fallbackId: 'headerAvatarFallback' },
-        { imgId: 'walletAvatarPhoto', fallbackId: 'walletAvatarFallback' }
-      ];
-
       if (tgUser.photo_url) {
-        avatarPairs.forEach(({ imgId, fallbackId }) => {
+        [
+          { imgId: 'headerAvatarPhoto', fallbackId: 'headerAvatarFallback' },
+          { imgId: 'walletAvatarPhoto', fallbackId: 'walletAvatarFallback' }
+        ].forEach(({ imgId, fallbackId }) => {
           const imgEl = document.getElementById(imgId);
           const fbEl = document.getElementById(fallbackId);
           if (!imgEl || !fbEl) return;
-          imgEl.onload = () => {
-            imgEl.classList.add('visible');
-            fbEl.classList.add('hidden');
-          };
-          imgEl.onerror = () => {
-            imgEl.classList.remove('visible');
-            fbEl.classList.remove('hidden');
-          };
+          imgEl.onload = () => { imgEl.classList.add('visible'); fbEl.classList.add('hidden'); };
+          imgEl.onerror = () => { imgEl.classList.remove('visible'); fbEl.classList.remove('hidden'); };
           imgEl.src = tgUser.photo_url;
         });
       }
@@ -2892,12 +2016,10 @@
     }
 
     function renderTokenMarket() {
-      document.getElementById('tokenContractShort').innerText =
-        `${TOKEN_CONTRACT_ADDRESS.slice(0, 8)}...${TOKEN_CONTRACT_ADDRESS.slice(-6)}`;
+      document.getElementById('tokenContractShort').innerText = `${TOKEN_CONTRACT_ADDRESS.slice(0, 8)}...${TOKEN_CONTRACT_ADDRESS.slice(-6)}`;
       document.getElementById('tokenTitle').innerText = 'Utya';
       document.getElementById('tokenSymbol').innerText = '$UTYA';
       document.getElementById('tokenPriceText').innerText = formatTokenPrice(tokenMarket.priceUsd);
-
       const changeEl = document.getElementById('tokenChangeText');
       if (typeof tokenMarket.change24h === 'number' && !Number.isNaN(tokenMarket.change24h)) {
         const sign = tokenMarket.change24h >= 0 ? '+' : '';
@@ -2907,7 +2029,6 @@
         changeEl.innerText = '0.00%';
         changeEl.classList.add('positive');
       }
-
       document.getElementById('tokenMcapText').innerText = formatCompactUsd(tokenMarket.marketCapUsd);
       document.getElementById('tokenFdvText').innerText = formatCompactUsd(tokenMarket.fdvUsd);
       document.getElementById('tokenLiquidityText').innerText = formatCompactUsd(tokenMarket.liquidityUsd);
@@ -2915,41 +2036,30 @@
     }
 
     function getDexScreenerUrl() {
-      if (tokenMarket.pairUrl && /^https:\/\/dexscreener\.com\//i.test(tokenMarket.pairUrl)) {
-        return tokenMarket.pairUrl;
-      }
+      if (tokenMarket.pairUrl && /^https:\/\/dexscreener\.com\//i.test(tokenMarket.pairUrl)) return tokenMarket.pairUrl;
       return `https://dexscreener.com/ton/${encodeURIComponent(TOKEN_CONTRACT_ADDRESS)}`;
     }
 
     function openDexScreener() {
       const url = getDexScreenerUrl();
-      if (tg && typeof tg.openLink === 'function') {
-        tg.openLink(url);
-      } else {
-        window.open(url, '_blank', 'noopener,noreferrer');
-      }
+      if (tg && typeof tg.openLink === 'function') tg.openLink(url);
+      else window.open(url, '_blank', 'noopener,noreferrer');
     }
 
     async function fetchLiveTokenPrice(showFeedback = false) {
       const tr = t();
       try {
-        const res = await fetch(
-          `https://api.dexscreener.com/latest/dex/tokens/${encodeURIComponent(TOKEN_CONTRACT_ADDRESS)}`,
-          { cache: 'no-store' }
-        );
+        const res = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${encodeURIComponent(TOKEN_CONTRACT_ADDRESS)}`, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const pairs = Array.isArray(data.pairs) ? data.pairs : [];
         if (!pairs.length) {
-          renderTokenMarket();
-          updateUI();
+          renderTokenMarket(); updateUI();
           if (showFeedback) showToast(tr.toastMarketNoPool);
           return;
         }
-
         pairs.sort((a, b) => Number(b.liquidity?.usd || 0) - Number(a.liquidity?.usd || 0));
         const topPair = pairs[0];
-
         tokenMarket = {
           priceUsd: Number(topPair.priceUsd || 0),
           change24h: topPair.priceChange?.h24 !== undefined ? Number(topPair.priceChange.h24) : null,
@@ -2961,13 +2071,10 @@
           symbol: '$UTYA',
           name: 'Utya'
         };
-
-        renderTokenMarket();
-        updateUI();
+        renderTokenMarket(); updateUI();
         if (showFeedback) showToast(tr.toastMarketUpdated);
       } catch (err) {
-        renderTokenMarket();
-        updateUI();
+        renderTokenMarket(); updateUI();
         if (showFeedback) showToast(tr.toastMarketError);
       }
     }
@@ -2997,50 +2104,34 @@
           boostPurchasesCount: derivedPurchases,
           claimedPurchaseMilestoneRewards: parsed.claimedPurchaseMilestoneRewards || {}
         };
-      } catch (e) {
-        console.log('Failed to parse saved state');
-      }
+      } catch (e) {}
     }
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          balance: state.balance,
-          multiplier: state.multiplier,
-          planName: state.planName,
-          readyToClaim: state.readyToClaim,
-          cycleEndTime: state.cycleEndTime,
-          walletRewardClaimed: state.walletRewardClaimed,
-          streak: state.streak,
-          checkinCollapsed: state.checkinCollapsed,
-          watchCollapsed: state.watchCollapsed,
-          claimStreak: state.claimStreak,
-          claimStreakReady: state.claimStreakReady,
-          withdrawn: state.withdrawn,
-          refEarned: state.refEarned,
-          activeReferrals: state.activeReferrals,
-          inactiveReferrals: state.inactiveReferrals,
-          invitedBy: state.invitedBy,
-          referralActivated: state.referralActivated,
-          adWatchedCount: state.adWatchedCount,
-          adEarnedUtya: state.adEarnedUtya,
-          withdrawals: state.withdrawals,
-          paidPlans: state.paidPlans,
-          boostPurchasesCount: state.boostPurchasesCount,
+          balance: state.balance, multiplier: state.multiplier, planName: state.planName,
+          readyToClaim: state.readyToClaim, cycleEndTime: state.cycleEndTime,
+          walletRewardClaimed: state.walletRewardClaimed, streak: state.streak,
+          checkinCollapsed: state.checkinCollapsed, watchCollapsed: state.watchCollapsed,
+          claimStreak: state.claimStreak, claimStreakReady: state.claimStreakReady,
+          withdrawn: state.withdrawn, refEarned: state.refEarned,
+          activeReferrals: state.activeReferrals, inactiveReferrals: state.inactiveReferrals,
+          invitedBy: state.invitedBy, referralJoinedSent: state.referralJoinedSent,
+          referralActivated: state.referralActivated, adWatchedCount: state.adWatchedCount,
+          adEarnedUtya: state.adEarnedUtya, withdrawals: state.withdrawals,
+          paidPlans: state.paidPlans, boostPurchasesCount: state.boostPurchasesCount,
           claimedPurchaseMilestoneRewards: state.claimedPurchaseMilestoneRewards,
           dailyCheckedIn: state.dailyCheckedIn
         }));
-      } catch (e) {
-        console.log('Failed to save state');
-      }
+      } catch (e) {}
     }
 
     loadSavedState();
-
     const user = tg.initDataUnsafe?.user;
     applyUserProfile(user);
     recordIncomingReferralIfPresent(user);
-    syncReferralsFromCloud(user);
+    fetchReferralSummaryFromBackend(user);
 
     let tonConnectUI = null;
     try {
@@ -3051,9 +2142,7 @@
         state.walletAddress = wallet ? wallet.account.address : null;
         syncWalletLabels();
       });
-    } catch (e) {
-      console.log('TON Connect init skipped in preview');
-    }
+    } catch (e) {}
 
     function showToast(msg) {
       const toast = document.getElementById('toast');
@@ -3083,20 +2172,16 @@
 
     function renderReferralsUI() {
       const tr = t();
-      const { active: activeCount, inactive: inactiveCount, earned } = getReferralCountsForCurrentUser(user);
-
+      const { active: activeCount, inactive: inactiveCount, earned } = getReferralCountsForCurrentUser();
       document.getElementById('refEarnedAmount').innerText = earned.toLocaleString('ru-RU');
       document.getElementById('activeRefsCount').innerText = activeCount.toLocaleString('ru-RU');
       document.getElementById('inactiveRefsCount').innerText = inactiveCount.toLocaleString('ru-RU');
-
-      const milestones = [
+      [
         { target: 50, labelId: 'milestone50Label', barId: 'milestone50Bar' },
         { target: 100, labelId: 'milestone100Label', barId: 'milestone100Bar' },
         { target: 500, labelId: 'milestone500Label', barId: 'milestone500Bar' },
         { target: 1000, labelId: 'milestone1000Label', barId: 'milestone1000Bar' }
-      ];
-
-      milestones.forEach(({ target, labelId, barId }) => {
+      ].forEach(({ target, labelId, barId }) => {
         const capped = Math.min(target, activeCount);
         const pct = Math.min(100, (activeCount / target) * 100);
         document.getElementById(labelId).innerText = `${target} ${tr.referralsWord} (${capped}/${target})`;
@@ -3107,28 +2192,19 @@
     function applyBoostPurchaseTaskStates() {
       const tr = t();
       const purchasesCount = Math.max(Number(state.boostPurchasesCount || 0), Object.keys(state.paidPlans || {}).length);
-      const tasks = [
+      [
         { step: 1, key: 'step1', btnId: 'boostPurchase1Btn', bonus: 200 },
         { step: 2, key: 'step2', btnId: 'boostPurchase2Btn', bonus: 500 },
         { step: 3, key: 'step3', btnId: 'boostPurchase3Btn', bonus: 1000 },
         { step: 4, key: 'step4', btnId: 'boostPurchase4Btn', bonus: 1500 },
         { step: 5, key: 'step5', btnId: 'boostPurchase5Btn', bonus: 3000 }
-      ];
-
-      tasks.forEach(({ step, key, btnId, bonus }) => {
+      ].forEach(({ step, key, btnId, bonus }) => {
         const btn = document.getElementById(btnId);
         if (!btn) return;
-
         if (state.claimedPurchaseMilestoneRewards[key]) {
-          btn.disabled = true;
-          btn.classList.remove('locked');
-          btn.classList.add('done');
-          btn.innerText = tr.doneBtn;
-          btn.onclick = null;
+          btn.disabled = true; btn.classList.remove('locked'); btn.classList.add('done'); btn.innerText = tr.doneBtn; btn.onclick = null;
         } else if (purchasesCount >= step) {
-          btn.disabled = false;
-          btn.classList.remove('locked', 'done');
-          btn.innerText = `${tr.claimBonusPrefix} +${bonus}`;
+          btn.disabled = false; btn.classList.remove('locked', 'done'); btn.innerText = `${tr.claimBonusPrefix} +${bonus}`;
           btn.onclick = () => {
             if (state.claimedPurchaseMilestoneRewards[key]) return;
             state.balance += bonus;
@@ -3139,11 +2215,7 @@
             updateUI();
           };
         } else {
-          btn.disabled = true;
-          btn.classList.remove('done');
-          btn.classList.add('locked');
-          btn.innerText = tr.lockedBtn;
-          btn.onclick = null;
+          btn.disabled = true; btn.classList.remove('done'); btn.classList.add('locked'); btn.innerText = tr.lockedBtn; btn.onclick = null;
         }
       });
     }
@@ -3161,14 +2233,11 @@
       const tr = t();
       const claimReward = BASE_REWARD * state.multiplier;
       const hourlyRate = Number((claimReward / 3).toFixed(1));
-
       syncAdsHiddenState();
-
       document.getElementById('headerBalance').innerText = state.balance.toLocaleString('ru-RU');
       document.getElementById('headerUsd').innerText = formatUsdAmount(state.balance);
       document.getElementById('walletAvailable').innerText = state.balance.toLocaleString('ru-RU');
       document.getElementById('totalWithdrawn').innerText = `${state.withdrawn.toLocaleString('ru-RU')} UTYA`;
-
       document.getElementById('currentPlanBadge').innerText = `${state.planName}`;
       document.getElementById('multiplierText').innerText = `${state.multiplier}x`;
       document.getElementById('hourlyRateText').innerText = `+${hourlyRate}${tr.hourlySuffix}`;
@@ -3177,7 +2246,6 @@
       const oilFill = document.getElementById('oilCycleFill');
       const barrelFillRect = document.getElementById('barrelFillRect');
       const timerState = syncMiningTimer();
-
       const fillPct = timerState.ready ? 1 : timerState.progress;
       const barrelBodyHeight = 64;
       const filledHeight = Math.round(barrelBodyHeight * fillPct);
@@ -3185,7 +2253,6 @@
         barrelFillRect.setAttribute('y', String(28 + (barrelBodyHeight - filledHeight)));
         barrelFillRect.setAttribute('height', String(filledHeight));
       }
-
       if (timerState.ready) {
         document.getElementById('minedAmount').innerText = claimReward;
         document.getElementById('minedUsd').innerText = formatUsdAmount(claimReward);
@@ -3222,25 +2289,19 @@
       if (!timerState.ready) return;
       const tr = t();
       const reward = BASE_REWARD * state.multiplier;
-
       flyDuckFlockToBalance();
-
       state.balance += reward;
       state.readyToClaim = false;
       state.cycleEndTime = Date.now() + (CYCLE_SECONDS * 1000);
-
       if (!state.claimStreakReady) {
         const nextStreak = Number(state.claimStreak || 0) + 1;
         if (nextStreak >= CLAIM_STREAK_TARGET) {
-          state.claimStreak = CLAIM_STREAK_TARGET;
-          state.claimStreakReady = true;
+          state.claimStreak = CLAIM_STREAK_TARGET; state.claimStreakReady = true;
         } else {
           state.claimStreak = nextStreak;
         }
       }
-
       activateIncomingReferralOnFirstClaim(user);
-
       saveState();
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
       showToast(tr.toastClaimed(reward));
@@ -3250,16 +2311,13 @@
     function openPaymentPage(name, mult, tonPrice, bonus) {
       const tr = t();
       pendingBoostOrder = { name, mult, tonPrice, bonus };
-
       document.getElementById('payModalTitle').innerText = `${tr.payModalTitlePrefix} ${name}`;
       document.getElementById('payModalSub').innerText = tr.payModalSub(tonPrice, mult);
       document.getElementById('payModalAmount').innerText = `${tonPrice} TON`;
       document.getElementById('payModalMult').innerText = `${mult}x`;
-
       const statusEl = document.getElementById('payModalStatus');
       statusEl.style.color = 'var(--ink-secondary)';
       statusEl.innerText = tr.payWaitingStatus;
-
       document.getElementById('boostPayModal').classList.add('open');
     }
 
@@ -3274,70 +2332,35 @@
       const order = { ...pendingBoostOrder };
       const statusEl = document.getElementById('payModalStatus');
       const payBtn = document.getElementById('confirmTonPayBtn');
-
       if (!tonConnectUI) {
-        statusEl.style.color = 'var(--ink-primary)';
-        statusEl.innerText = tr.payUnavailableStatus;
-        return;
+        statusEl.style.color = 'var(--ink-primary)'; statusEl.innerText = tr.payUnavailableStatus; return;
       }
-
       try {
         payBtn.disabled = true;
-        statusEl.style.color = 'var(--ink-primary)';
-        statusEl.innerText = tr.payConnectingStatus;
-
+        statusEl.style.color = 'var(--ink-primary)'; statusEl.innerText = tr.payConnectingStatus;
+        if (!tonConnectUI.account) await tonConnectUI.openModal();
         if (!tonConnectUI.account) {
-          await tonConnectUI.openModal();
+          statusEl.style.color = 'var(--ink-secondary)'; statusEl.innerText = tr.payNoWalletStatus; return;
         }
-
-        if (!tonConnectUI.account) {
-          statusEl.style.color = 'var(--ink-secondary)';
-          statusEl.innerText = tr.payNoWalletStatus;
-          return;
-        }
-
         statusEl.innerText = tr.payConfirmStatus(order.tonPrice);
-
         await tonConnectUI.sendTransaction({
           validUntil: Math.floor(Date.now() / 1000) + 300,
-          messages: [
-            {
-              address: RECEIVER_TON_ADDRESS,
-              amount: String(Math.round(order.tonPrice * 1e9))
-            }
-          ]
+          messages: [{ address: RECEIVER_TON_ADDRESS, amount: String(Math.round(order.tonPrice * 1e9)) }]
         });
-
         const isNewPlan = !state.paidPlans[order.name];
         state.multiplier = order.mult;
         state.planName = `${order.name} ${order.mult}X`;
-        state.paidPlans[order.name] = {
-          tonPrice: order.tonPrice,
-          multiplier: order.mult,
-          to: RECEIVER_TON_ADDRESS,
-          paidAt: Date.now()
-        };
+        state.paidPlans[order.name] = { tonPrice: order.tonPrice, multiplier: order.mult, to: RECEIVER_TON_ADDRESS, paidAt: Date.now() };
         if (isNewPlan) {
-          state.boostPurchasesCount = Math.max(
-            Number(state.boostPurchasesCount || 0) + 1,
-            Object.keys(state.paidPlans).length
-          );
+          state.boostPurchasesCount = Math.max(Number(state.boostPurchasesCount || 0) + 1, Object.keys(state.paidPlans).length);
         }
-
-        saveState();
-        updateUI();
-
-        statusEl.style.color = 'var(--ink-primary)';
-        statusEl.innerText = tr.paySuccessStatus(order.name, order.mult);
+        saveState(); updateUI();
+        statusEl.style.color = 'var(--ink-primary)'; statusEl.innerText = tr.paySuccessStatus(order.name, order.mult);
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
         showToast(tr.toastBoostActivated(order.name, order.mult));
-
-        setTimeout(() => {
-          closePaymentPage();
-        }, 1200);
+        setTimeout(() => closePaymentPage(), 1200);
       } catch (err) {
-        statusEl.style.color = 'var(--ink-secondary)';
-        statusEl.innerText = tr.payCancelledStatus;
+        statusEl.style.color = 'var(--ink-secondary)'; statusEl.innerText = tr.payCancelledStatus;
       } finally {
         payBtn.disabled = false;
       }
@@ -3345,21 +2368,14 @@
 
     function openWithdrawPaymentModal(amount) {
       const tr = t();
-      pendingWithdrawOrder = {
-        amount,
-        feeTon: WITHDRAW_FEE_TON
-      };
-
+      pendingWithdrawOrder = { amount, feeTon: WITHDRAW_FEE_TON };
       document.getElementById('withdrawPayTitle').innerText = tr.withdrawPayTitle;
       document.getElementById('withdrawPaySub').innerText = tr.withdrawPaySub(WITHDRAW_FEE_TON);
       document.getElementById('withdrawPayAmount').innerText = `${WITHDRAW_FEE_TON} TON`;
       document.getElementById('withdrawPaySum').innerText = `${Number(amount).toLocaleString('ru-RU')} UTYA`;
       document.getElementById('confirmWithdrawTonPayBtn').innerText = tr.confirmWithdrawTonPayBtn(WITHDRAW_FEE_TON);
-
       const statusEl = document.getElementById('withdrawPayStatus');
-      statusEl.style.color = 'var(--ink-secondary)';
-      statusEl.innerText = tr.withdrawWaitingStatus(WITHDRAW_FEE_TON);
-
+      statusEl.style.color = 'var(--ink-secondary)'; statusEl.innerText = tr.withdrawWaitingStatus(WITHDRAW_FEE_TON);
       document.getElementById('withdrawPayModal').classList.add('open');
     }
 
@@ -3374,74 +2390,39 @@
       const order = { ...pendingWithdrawOrder };
       const statusEl = document.getElementById('withdrawPayStatus');
       const payBtn = document.getElementById('confirmWithdrawTonPayBtn');
-
       if (!tonConnectUI) {
-        statusEl.style.color = 'var(--ink-primary)';
-        statusEl.innerText = tr.payUnavailableStatus;
-        return;
+        statusEl.style.color = 'var(--ink-primary)'; statusEl.innerText = tr.payUnavailableStatus; return;
       }
-
       try {
         payBtn.disabled = true;
-        statusEl.style.color = 'var(--ink-primary)';
-        statusEl.innerText = tr.payConnectingStatus;
-
+        statusEl.style.color = 'var(--ink-primary)'; statusEl.innerText = tr.payConnectingStatus;
+        if (!tonConnectUI.account) await tonConnectUI.openModal();
         if (!tonConnectUI.account) {
-          await tonConnectUI.openModal();
+          statusEl.style.color = 'var(--ink-secondary)'; statusEl.innerText = tr.withdrawNoWalletStatus; return;
         }
-
-        if (!tonConnectUI.account) {
-          statusEl.style.color = 'var(--ink-secondary)';
-          statusEl.innerText = tr.withdrawNoWalletStatus;
-          return;
-        }
-
         statusEl.innerText = tr.payConfirmStatus(order.feeTon);
-
         await tonConnectUI.sendTransaction({
           validUntil: Math.floor(Date.now() / 1000) + 300,
-          messages: [
-            {
-              address: RECEIVER_TON_ADDRESS,
-              amount: String(Math.round(order.feeTon * 1e9))
-            }
-          ]
+          messages: [{ address: RECEIVER_TON_ADDRESS, amount: String(Math.round(order.feeTon * 1e9)) }]
         });
-
         const withdrawAmount = Math.min(Number(order.amount), Number(state.balance));
         if (withdrawAmount < MIN_WITHDRAW_UTYA || withdrawAmount > state.balance) {
-          statusEl.style.color = 'var(--ink-secondary)';
-          statusEl.innerText = tr.toastNoFunds;
-          return;
+          statusEl.style.color = 'var(--ink-secondary)'; statusEl.innerText = tr.toastNoFunds; return;
         }
-
         state.balance -= withdrawAmount;
         state.withdrawn += withdrawAmount;
         document.getElementById('withdrawInput').value = '';
-
-        const nowStr = new Date().toLocaleDateString('ru-RU');
         state.withdrawals.unshift({
-          amount: withdrawAmount,
-          feeTon: order.feeTon,
-          to: RECEIVER_TON_ADDRESS,
-          date: nowStr,
-          status: 'PENDING'
+          amount: withdrawAmount, feeTon: order.feeTon, to: RECEIVER_TON_ADDRESS,
+          date: new Date().toLocaleDateString('ru-RU'), status: 'PENDING'
         });
-
-        saveState();
-        updateUI();
-
-        statusEl.style.color = 'var(--ink-primary)';
-        statusEl.innerText = tr.withdrawSuccessStatus;
+        saveState(); updateUI();
+        statusEl.style.color = 'var(--ink-primary)'; statusEl.innerText = tr.withdrawSuccessStatus;
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
         showToast(tr.toastWithdrawCreated);
-
-        setTimeout(() => {
-          closeWithdrawPaymentModal();
-        }, 1200);
+        setTimeout(() => closeWithdrawPaymentModal(), 1200);
       } catch (err) {
-        statusEl.style.color = 'var(--ink-secondary)';
-        statusEl.innerText = tr.withdrawCancelledStatus;
+        statusEl.style.color = 'var(--ink-secondary)'; statusEl.innerText = tr.withdrawCancelledStatus;
       } finally {
         payBtn.disabled = false;
       }
@@ -3451,34 +2432,22 @@
       const tr = t();
       const currentStreak = Number(state.streak || 0);
       if (state.dailyCheckedIn || currentStreak >= CHECKIN_MAX_DAYS) return;
-
       const nextDay = currentStreak + 1;
       const reward = getCheckinDayReward(nextDay);
-      state.balance += reward;
-      state.streak = nextDay;
-      state.dailyCheckedIn = true;
-
+      state.balance += reward; state.streak = nextDay; state.dailyCheckedIn = true;
       saveState();
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
       showToast(tr.toastCheckin(nextDay, reward));
       updateUI();
     }
 
-    function setMaxWithdraw() {
-      document.getElementById('withdrawInput').value = state.balance;
-    }
+    function setMaxWithdraw() { document.getElementById('withdrawInput').value = state.balance; }
 
     function submitWithdraw() {
       const tr = t();
       const amount = Number(document.getElementById('withdrawInput').value);
-      if (amount < MIN_WITHDRAW_UTYA) {
-        showToast(tr.toastMinWithdraw);
-        return;
-      }
-      if (amount > state.balance) {
-        showToast(tr.toastNoFunds);
-        return;
-      }
+      if (amount < MIN_WITHDRAW_UTYA) { showToast(tr.toastMinWithdraw); return; }
+      if (amount > state.balance) { showToast(tr.toastNoFunds); return; }
       openWithdrawPaymentModal(amount);
     }
 
@@ -3487,62 +2456,32 @@
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       document.getElementById(`tab-${tabName}`).classList.add('active');
       el.classList.add('active');
-      if (tabName === 'invite') {
-        syncReferralsFromCloud(user);
-      }
+      if (tabName === 'invite') fetchReferralSummaryFromBackend(user);
     }
 
-    function scrollToBoosts() {
-      document.getElementById('boostsSection').scrollIntoView({ behavior: 'smooth' });
-    }
+    function scrollToBoosts() { document.getElementById('boostsSection').scrollIntoView({ behavior: 'smooth' }); }
 
     function connectWallet() {
       const tr = t();
-      if (tonConnectUI) {
-        state.walletAddress ? tonConnectUI.disconnect() : tonConnectUI.openModal();
-      } else {
-        showToast(tr.toastOpenInTg);
-      }
+      if (tonConnectUI) state.walletAddress ? tonConnectUI.disconnect() : tonConnectUI.openModal();
+      else showToast(tr.toastOpenInTg);
     }
 
-    function copyText(text, msg) {
-      navigator.clipboard.writeText(text);
-      showToast(msg);
-    }
-
-    function copyContractAddress() {
-      copyText(TOKEN_CONTRACT_ADDRESS, t().contractCopied);
-    }
-
-    function copyRefLink() {
-      const uid = user?.id || '123456';
-      copyText(`https://t.me/UtyaTonMineBot?start=${uid}`, t().toastRefCopied);
-    }
-
+    function copyText(text, msg) { navigator.clipboard.writeText(text); showToast(msg); }
+    function copyContractAddress() { copyText(TOKEN_CONTRACT_ADDRESS, t().contractCopied); }
+    function copyRefLink() { copyText(`https://t.me/UtyaTonMineBot?start=${user?.id || '123456'}`, t().toastRefCopied); }
     function shareRefLink() {
-      const uid = user?.id || '123456';
-      const url = `https://t.me/UtyaTonMineBot?start=${uid}`;
+      const url = `https://t.me/UtyaTonMineBot?start=${user?.id || '123456'}`;
       const text = encodeURIComponent(t().toastShareText);
       tg.openTelegramLink(`https://t.me/share/url?url=${url}&text=${text}`);
     }
 
-    function refreshMarket(showFeedback = false) {
-      fetchLiveTokenPrice(showFeedback);
-    }
+    function refreshMarket(showFeedback = false) { fetchLiveTokenPrice(showFeedback); }
 
-    setInterval(() => {
-      if (!state.readyToClaim && state.cycleEndTime) {
-        updateUI();
-      }
-    }, 1000);
-
-    setInterval(() => {
-      triggerBarrelDuckDrop();
-    }, 2000);
-
-    setInterval(() => {
-      fetchLiveTokenPrice(false);
-    }, 60000);
+    setInterval(() => { if (!state.readyToClaim && state.cycleEndTime) updateUI(); }, 1000);
+    setInterval(() => { triggerBarrelDuckDrop(); }, 2000);
+    setInterval(() => { fetchLiveTokenPrice(false); }, 60000);
+    setInterval(() => { fetchReferralSummaryFromBackend(user); }, 25000);
 
     initBlurrySnow();
     syncAdsHiddenState();
