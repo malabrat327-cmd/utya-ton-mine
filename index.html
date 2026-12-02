@@ -2057,7 +2057,8 @@
     const CLAIM_STREAK_REWARD = 50;
     const WALLET_CONNECT_REWARD = 50;
     const STORAGE_KEY = 'utya_ton_mine_state_v7';
-    const TOTAL_USERS_CACHE_KEY = 'utya_total_users_cache_v1';
+    const TOTAL_USERS_CACHE_KEY = 'utya_total_users_cache_v2';
+    const ACTIVE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
     const LANG_KEY = 'utya_lang_v1';
 
     let firebaseReferralSummary = {
@@ -2110,6 +2111,8 @@
       if (!baseUrl) return;
 
       try {
+        const now = Date.now();
+
         if (myKey) {
           const userUrl = `${baseUrl}/utya_users/${encodeURIComponent(myKey)}.json`;
           await fetch(userUrl, {
@@ -2119,44 +2122,65 @@
               id: String(tgUser?.id || myKey),
               username: tgUser?.username || '',
               name: [tgUser?.first_name, tgUser?.last_name].filter(Boolean).join(' ') || 'Player',
-              lastSeenAt: Date.now()
+              lastSeenAt: now
             })
           });
         }
 
         const [usersRes, refsRes] = await Promise.all([
-          fetch(`${baseUrl}/utya_users.json?shallow=true`, { cache: 'no-store' }),
+          fetch(`${baseUrl}/utya_users.json`, { cache: 'no-store' }),
           fetch(`${baseUrl}/utya_referrals.json`, { cache: 'no-store' })
         ]);
 
-        const uniqueUserIds = new Set();
-        if (myKey) uniqueUserIds.add(myKey);
+        const activeUserIds = new Set();
+        const cutoffTime = now - ACTIVE_WINDOW_MS;
+
+        if (myKey) activeUserIds.add(myKey);
 
         const usersData = usersRes.ok ? await usersRes.json() : null;
         if (usersData && typeof usersData === 'object') {
-          Object.keys(usersData).forEach(uid => {
-            if (uid) uniqueUserIds.add(String(uid));
+          Object.entries(usersData).forEach(([uid, userObj]) => {
+            if (!uid) return;
+            const lastSeen = Number(userObj?.lastSeenAt || 0);
+            if (lastSeen >= cutoffTime) {
+              activeUserIds.add(String(uid));
+            }
           });
         }
 
         const refsData = refsRes.ok ? await refsRes.json() : null;
         if (refsData && typeof refsData === 'object') {
-          Object.entries(refsData).forEach(([referrerId, guests]) => {
-            if (referrerId) uniqueUserIds.add(String(referrerId));
-            if (guests && typeof guests === 'object') {
-              Object.keys(guests).forEach(guestId => {
-                if (guestId) uniqueUserIds.add(String(guestId));
-              });
-            }
+          Object.values(refsData).forEach(guests => {
+            if (!guests || typeof guests !== 'object') return;
+            Object.entries(guests).forEach(([guestId, guestObj]) => {
+              if (!guestId || !guestObj || typeof guestObj !== 'object') return;
+              const isActivated = Boolean(guestObj.active);
+              const lastActivity = Math.max(
+                Number(guestObj.activatedAt || 0),
+                Number(guestObj.joinedAt || 0)
+              );
+              if (isActivated || lastActivity >= cutoffTime) {
+                activeUserIds.add(String(guestId));
+              }
+            });
           });
         }
 
-        if (uniqueUserIds.size > 0) {
-          totalAppUsersCount = uniqueUserIds.size;
+        if (activeUserIds.size > 0) {
+          totalAppUsersCount = activeUserIds.size;
           try {
             localStorage.setItem(TOTAL_USERS_CACHE_KEY, String(totalAppUsersCount));
           } catch (e) {}
           renderTotalUsersUI();
+
+          fetch(`${baseUrl}/utya_stats/active_users.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              count: totalAppUsersCount,
+              updatedAt: now
+            })
+          }).catch(() => {});
         }
       } catch (e) {}
     }
@@ -3398,8 +3422,8 @@
           change24h: topPair.priceChange?.h24 !== undefined ? Number(topPair.priceChange.h24) : null,
           marketCapUsd: topPair.marketCap !== undefined ? Number(topPair.marketCap) : null,
           fdvUsd: topPair.fdv !== undefined ? Number(topPair.fdv) : null,
-          liquidityUsd: topPair.liquidity?.usd !== undefined ? Number(topPair.liquidity.usd) : null,
-          volume24hUsd: topPair.volume?.h24 !== undefined ? Number(topPair.volume.h24) : null,
+          liquidityUsd: topPair.liquidity?.usd !== undefined ? Number(topPair.liquidity?.usd) : null,
+          volume24hUsd: topPair.volume?.h24 !== undefined ? Number(topPair.volume?.h24) : null,
           pairUrl: topPair.url || null,
           symbol: '$UTYA',
           name: 'Utya'
