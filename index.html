@@ -1163,8 +1163,10 @@
 
     .support-footer-wrap {
       display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
+      gap: 8px;
       margin-top: 18px;
       margin-bottom: 6px;
     }
@@ -1190,6 +1192,22 @@
       transform: scale(0.96);
       background: var(--surface-2);
       border-color: var(--ink-bright);
+    }
+
+    .total-users-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      letter-spacing: 0.3px;
+    }
+
+    .total-users-count {
+      color: var(--ink-bright);
+      font-weight: 800;
     }
 
     .bottom-nav {
@@ -1623,6 +1641,10 @@
           <svg width="16" height="16" aria-hidden="true"><use href="#tg-plane-icon"/></svg>
           <span class="support-btn-label">Поддержка</span>
         </button>
+        <div class="total-users-pill">
+          <span class="total-users-label">Всего пользователей:</span>
+          <span class="total-users-count">...</span>
+        </div>
       </div>
     </section>
 
@@ -1724,6 +1746,10 @@
           <svg width="16" height="16" aria-hidden="true"><use href="#tg-plane-icon"/></svg>
           <span class="support-btn-label">Поддержка</span>
         </button>
+        <div class="total-users-pill">
+          <span class="total-users-label">Всего пользователей:</span>
+          <span class="total-users-count">...</span>
+        </div>
       </div>
     </section>
 
@@ -1812,6 +1838,10 @@
           <svg width="16" height="16" aria-hidden="true"><use href="#tg-plane-icon"/></svg>
           <span class="support-btn-label">Поддержка</span>
         </button>
+        <div class="total-users-pill">
+          <span class="total-users-label">Всего пользователей:</span>
+          <span class="total-users-count">...</span>
+        </div>
       </div>
     </section>
 
@@ -1872,6 +1902,10 @@
           <svg width="16" height="16" aria-hidden="true"><use href="#tg-plane-icon"/></svg>
           <span class="support-btn-label">Поддержка</span>
         </button>
+        <div class="total-users-pill">
+          <span class="total-users-label">Всего пользователей:</span>
+          <span class="total-users-count">...</span>
+        </div>
       </div>
     </section>
 
@@ -2009,6 +2043,7 @@
     const CLAIM_STREAK_REWARD = 50;
     const WALLET_CONNECT_REWARD = 50;
     const STORAGE_KEY = 'utya_ton_mine_state_v7';
+    const TOTAL_USERS_CACHE_KEY = 'utya_total_users_cache_v1';
     const LANG_KEY = 'utya_lang_v1';
 
     let firebaseReferralSummary = {
@@ -2018,6 +2053,14 @@
     };
 
     let firebaseReferralList = [];
+    let totalAppUsersCount = (() => {
+      try {
+        const cached = Number(localStorage.getItem(TOTAL_USERS_CACHE_KEY) || 0);
+        return Number.isFinite(cached) && cached > 0 ? cached : null;
+      } catch (e) {
+        return null;
+      }
+    })();
 
     function sanitizeFirebaseKey(rawKey) {
       return String(rawKey || '').replace(/[.#$/[\]]/g, '_').trim();
@@ -2036,6 +2079,76 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function renderTotalUsersUI() {
+      const tr = t();
+      document.querySelectorAll('.total-users-label').forEach(el => {
+        el.innerText = tr.totalUsersLabel;
+      });
+      const formatted = typeof totalAppUsersCount === 'number' && totalAppUsersCount > 0
+        ? totalAppUsersCount.toLocaleString(currentLang === 'en' ? 'en-US' : 'ru-RU')
+        : '...';
+      document.querySelectorAll('.total-users-count').forEach(el => {
+        el.innerText = formatted;
+      });
+    }
+
+    async function registerAndSyncTotalUsers(tgUser) {
+      const baseUrl = getFirebaseBaseUrl();
+      const myKey = sanitizeFirebaseKey(tgUser?.id);
+      if (!baseUrl) return;
+
+      try {
+        if (myKey) {
+          const userUrl = `${baseUrl}/utya_users/${encodeURIComponent(myKey)}.json`;
+          await fetch(userUrl, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              id: String(tgUser?.id || myKey),
+              username: tgUser?.username || '',
+              name: [tgUser?.first_name, tgUser?.last_name].filter(Boolean).join(' ') || 'Player',
+              lastSeenAt: Date.now()
+            })
+          });
+        }
+
+        const [usersRes, refsRes] = await Promise.all([
+          fetch(`${baseUrl}/utya_users.json?shallow=true`, { cache: 'no-store' }),
+          fetch(`${baseUrl}/utya_referrals.json`, { cache: 'no-store' })
+        ]);
+
+        const uniqueUserIds = new Set();
+        if (myKey) uniqueUserIds.add(myKey);
+
+        const usersData = usersRes.ok ? await usersRes.json() : null;
+        if (usersData && typeof usersData === 'object') {
+          Object.keys(usersData).forEach(uid => {
+            if (uid) uniqueUserIds.add(String(uid));
+          });
+        }
+
+        const refsData = refsRes.ok ? await refsRes.json() : null;
+        if (refsData && typeof refsData === 'object') {
+          Object.entries(refsData).forEach(([referrerId, guests]) => {
+            if (referrerId) uniqueUserIds.add(String(referrerId));
+            if (guests && typeof guests === 'object') {
+              Object.keys(guests).forEach(guestId => {
+                if (guestId) uniqueUserIds.add(String(guestId));
+              });
+            }
+          });
+        }
+
+        if (uniqueUserIds.size > 0) {
+          totalAppUsersCount = uniqueUserIds.size;
+          try {
+            localStorage.setItem(TOTAL_USERS_CACHE_KEY, String(totalAppUsersCount));
+          } catch (e) {}
+          renderTotalUsersUI();
+        }
+      } catch (e) {}
     }
 
     function openSupportChat() {
@@ -2314,6 +2427,7 @@
         refNoUsername: 'без юзернейма',
         refIdPrefix: 'ID:',
         supportBtnLabel: 'Поддержка',
+        totalUsersLabel: 'Всего пользователей:',
         totalWithdrawnLabel: 'ВСЕГО ВЫВЕДЕНО',
         availableWithdrawLabel: 'ДОСТУПНО К ВЫВОДУ',
         withdrawSectionTitle: 'Вывод',
@@ -2440,6 +2554,7 @@
         refNoUsername: 'no username',
         refIdPrefix: 'ID:',
         supportBtnLabel: 'Support',
+        totalUsersLabel: 'Total users:',
         totalWithdrawnLabel: 'TOTAL WITHDRAWN',
         availableWithdrawLabel: 'AVAILABLE TO WITHDRAW',
         withdrawSectionTitle: 'Withdraw',
@@ -3097,6 +3212,7 @@
       document.getElementById('invitedListTitle').innerText = tr.invitedListTitle;
 
       document.querySelectorAll('.support-btn-label').forEach(el => { el.innerText = tr.supportBtnLabel; });
+      renderTotalUsersUI();
 
       document.getElementById('totalWithdrawnLabel').innerText = tr.totalWithdrawnLabel;
       document.getElementById('availableWithdrawLabel').innerText = tr.availableWithdrawLabel;
@@ -3363,6 +3479,7 @@
     firebaseReferralList = loadCachedReferralList(sanitizeFirebaseKey(user?.id));
     recordIncomingReferralIfPresent(user);
     syncReferralsFromFirebase(user);
+    registerAndSyncTotalUsers(user);
 
     let tonConnectUI = null;
     try {
@@ -3532,6 +3649,7 @@
       renderWithdrawHistory();
       applyBoostPurchaseTaskStates();
       applyRewardButtonStates();
+      renderTotalUsersUI();
     }
 
     function formatTime(sec) {
@@ -3870,6 +3988,7 @@
 
     setInterval(() => {
       syncReferralsFromFirebase(user);
+      registerAndSyncTotalUsers(user);
     }, 20000);
 
     initBlurrySnow();
