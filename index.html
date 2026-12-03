@@ -2025,7 +2025,7 @@
       <div class="nav-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
-          <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+          <path d="M3 5v14a2 2 0 0 0 2 2h15a1 2 0 0 0 1-1v-4"/>
         </svg>
       </div>
       <div id="navWalletLabel">Wallet</div>
@@ -2053,6 +2053,7 @@
     const ADS_DISABLED = true;
     const CHECKIN_MAX_DAYS = 30;
     const CHECKIN_STEP_UTYA = 5;
+    const CHECKIN_COOLDOWN_MS = 24 * 60 * 60 * 1000;
     const CLAIM_STREAK_TARGET = 3;
     const CLAIM_STREAK_REWARD = 50;
     const WALLET_CONNECT_REWARD = 50;
@@ -2680,6 +2681,7 @@
       walletAddress: null,
       walletRewardClaimed: false,
       streak: 0,
+      lastCheckinAt: null,
       checkinCollapsed: false,
       watchCollapsed: false,
       claimStreak: 0,
@@ -2700,6 +2702,34 @@
       dailyCheckedIn: false
     };
 
+    function syncDailyCheckinCooldown() {
+      const completedDays = Math.max(0, Math.min(CHECKIN_MAX_DAYS, Number(state.streak || 0)));
+      if (completedDays >= CHECKIN_MAX_DAYS) {
+        state.dailyCheckedIn = true;
+        return { ready: false, msLeft: 0 };
+      }
+
+      if (!state.dailyCheckedIn) {
+        return { ready: true, msLeft: 0 };
+      }
+
+      const lastAt = Number(state.lastCheckinAt || 0);
+      if (!lastAt) {
+        state.dailyCheckedIn = false;
+        saveState();
+        return { ready: true, msLeft: 0 };
+      }
+
+      const elapsed = Date.now() - lastAt;
+      if (elapsed >= CHECKIN_COOLDOWN_MS) {
+        state.dailyCheckedIn = false;
+        saveState();
+        return { ready: true, msLeft: 0 };
+      }
+
+      return { ready: false, msLeft: CHECKIN_COOLDOWN_MS - elapsed };
+    }
+
     function syncAdsHiddenState() {
       const adCard = document.getElementById('watchEarnCard');
       if (adCard) {
@@ -2715,6 +2745,7 @@
     }
 
     function renderCheckinUI() {
+      syncDailyCheckinCooldown();
       const tr = t();
       const completedDays = Math.max(0, Math.min(CHECKIN_MAX_DAYS, Number(state.streak || 0)));
       const nextDay = completedDays < CHECKIN_MAX_DAYS ? completedDays + 1 : null;
@@ -3449,11 +3480,16 @@
         const parsed = JSON.parse(raw);
         const paidPlans = parsed.paidPlans || {};
         const derivedPurchases = Math.max(Number(parsed.boostPurchasesCount || 0), Object.keys(paidPlans).length);
+        const parsedLastCheckinAt = Number(parsed.lastCheckinAt || 0) || null;
+        const isCooldownExpired = Boolean(parsed.dailyCheckedIn)
+          && (!parsedLastCheckinAt || (Date.now() - parsedLastCheckinAt >= CHECKIN_COOLDOWN_MS));
+
         state = {
           ...state,
           ...parsed,
           walletRewardClaimed: Boolean(parsed.walletRewardClaimed),
           streak: Math.max(0, Math.min(CHECKIN_MAX_DAYS, Number(parsed.streak || 0))),
+          lastCheckinAt: parsedLastCheckinAt,
           checkinCollapsed: Boolean(parsed.checkinCollapsed),
           watchCollapsed: Boolean(parsed.watchCollapsed),
           claimStreak: Number(parsed.claimStreak || 0),
@@ -3464,7 +3500,7 @@
           paidPlans,
           boostPurchasesCount: derivedPurchases,
           claimedPurchaseMilestoneRewards: parsed.claimedPurchaseMilestoneRewards || {},
-          dailyCheckedIn: Boolean(parsed.dailyCheckedIn)
+          dailyCheckedIn: isCooldownExpired ? false : Boolean(parsed.dailyCheckedIn)
         };
       } catch (e) {
         console.log('Failed to parse saved state');
@@ -3481,6 +3517,7 @@
           cycleEndTime: state.cycleEndTime,
           walletRewardClaimed: state.walletRewardClaimed,
           streak: state.streak,
+          lastCheckinAt: state.lastCheckinAt,
           checkinCollapsed: state.checkinCollapsed,
           watchCollapsed: state.watchCollapsed,
           claimStreak: state.claimStreak,
@@ -3636,6 +3673,7 @@
       const claimReward = BASE_REWARD * state.multiplier;
       const hourlyRate = Number((claimReward / 3).toFixed(1));
 
+      syncDailyCheckinCooldown();
       syncAdsHiddenState();
 
       document.getElementById('headerBalance').innerText = state.balance.toLocaleString('ru-RU');
@@ -3923,6 +3961,7 @@
     }
 
     function dailyCheckIn() {
+      syncDailyCheckinCooldown();
       const tr = t();
       const currentStreak = Number(state.streak || 0);
       if (state.dailyCheckedIn || currentStreak >= CHECKIN_MAX_DAYS) return;
@@ -3932,6 +3971,7 @@
       state.balance += reward;
       state.streak = nextDay;
       state.dailyCheckedIn = true;
+      state.lastCheckinAt = Date.now();
 
       saveState();
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
@@ -4006,7 +4046,9 @@
     }
 
     setInterval(() => {
-      if (!state.readyToClaim && state.cycleEndTime) {
+      const wasCheckedIn = state.dailyCheckedIn;
+      const cooldown = syncDailyCheckinCooldown();
+      if ((!state.readyToClaim && state.cycleEndTime) || (wasCheckedIn && cooldown.ready)) {
         updateUI();
       }
     }, 1000);
