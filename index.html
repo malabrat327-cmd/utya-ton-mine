@@ -859,6 +859,204 @@
       border-radius: 6px;
     }
 
+    /* Bonus 50-cell grid styles */
+    .bonus-top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .bonus-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink-bright);
+    }
+
+    .bonus-subtitle {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+      margin-top: 3px;
+    }
+
+    .bonus-attempt-pill {
+      flex-shrink: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 7px 11px;
+      text-align: right;
+      min-width: 102px;
+    }
+
+    .bonus-attempt-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+    }
+
+    .bonus-attempt-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-bright);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bonus-timers-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .bonus-timer-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 9px 10px;
+    }
+
+    .bonus-timer-label {
+      font-size: 10px;
+      color: var(--ink-secondary);
+      font-weight: 700;
+    }
+
+    .bonus-timer-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-bright);
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bonus-active-boost-banner {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-bright);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bonus-grid-50 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .bonus-cell {
+      aspect-ratio: 1 / 1.06;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--ink-bright);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 2px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .bonus-cell:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .bonus-cell.unopened-ready {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+    }
+
+    .bonus-cell.unopened-ready:hover {
+      background: var(--surface-3);
+      border-color: var(--border-bright);
+    }
+
+    .bonus-cell.unopened-locked {
+      background: var(--surface-1);
+      border-color: var(--border-subtle);
+      color: var(--ink-muted);
+      cursor: not-allowed;
+    }
+
+    .bonus-cell.opened-reward {
+      background: var(--surface-active);
+      border-color: var(--border-bright);
+      color: var(--ink-bright);
+      cursor: default;
+    }
+
+    .bonus-cell.opened-bomb {
+      background: var(--bg-pure);
+      border-color: var(--border-subtle);
+      color: var(--ink-muted);
+      cursor: default;
+    }
+
+    .bonus-cell-num {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      line-height: 1;
+    }
+
+    .bonus-cell.unopened-locked .bonus-cell-num,
+    .bonus-cell.opened-bomb .bonus-cell-num {
+      color: var(--ink-muted);
+    }
+
+    .bonus-cell-icon {
+      font-size: 14px;
+      line-height: 1.1;
+      font-weight: 800;
+    }
+
+    .bonus-cell-text {
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1.1;
+      text-align: center;
+      letter-spacing: -0.2px;
+    }
+
+    .bonus-legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }
+
+    .bonus-legend-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .bonus-legend-item b {
+      color: var(--ink-primary);
+    }
+
     .watch-earn-card {
       display: none !important;
     }
@@ -1221,17 +1419,17 @@
     .bottom-nav {
       position: fixed;
       bottom: 12px;
-      left: 16px;
-      right: 16px;
-      max-width: 448px;
+      left: 12px;
+      right: 12px;
+      max-width: 456px;
       margin: 0 auto;
-      background: rgba(9, 9, 9, 0.94);
+      background: rgba(9, 9, 9, 0.95);
       backdrop-filter: blur(8px);
       border: 1px solid var(--border-strong);
       border-radius: 26px;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 6px;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 5px;
       z-index: 100;
     }
 
@@ -1240,13 +1438,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 8px 4px;
+      padding: 7px 2px;
       border-radius: 20px;
       color: var(--ink-secondary);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
+      min-width: 0;
     }
 
     .nav-item.active {
@@ -1259,15 +1458,15 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 22px;
-      height: 22px;
-      margin-bottom: 3px;
+      width: 21px;
+      height: 21px;
+      margin-bottom: 2px;
       color: currentColor;
     }
 
     .nav-icon svg {
-      width: 20px;
-      height: 20px;
+      width: 19px;
+      height: 19px;
       display: block;
     }
 
@@ -1767,6 +1966,60 @@
       </div>
     </section>
 
+    <section id="tab-bonus" class="tab-view">
+      <div class="card" style="margin-bottom: 12px;">
+        <div class="bonus-top-header">
+          <div>
+            <div class="bonus-title" id="bonusTabTitle">Бонусное поле</div>
+            <div class="bonus-subtitle" id="bonusTabSubtitle">50 ячеек (5 в ряд). Попытка каждые 30 мин. Пропуск 2 ч или новый день — сброс и перемешивание.</div>
+          </div>
+          <div class="bonus-attempt-pill">
+            <div class="bonus-attempt-label" id="bonusAttemptLabel">ПОПЫТКА</div>
+            <div class="bonus-attempt-val" id="bonusAttemptValue">1 / 1</div>
+          </div>
+        </div>
+
+        <div class="bonus-timers-row">
+          <div class="bonus-timer-box">
+            <div class="bonus-timer-label" id="bonusNextAttemptLabel">До попытки (30м)</div>
+            <div class="bonus-timer-val" id="bonusNextAttemptTimer">ДОСТУПНА</div>
+          </div>
+          <div class="bonus-timer-box">
+            <div class="bonus-timer-label" id="bonusExpireResetLabel">Сброс при пропуске (2ч)</div>
+            <div class="bonus-timer-val" id="bonusExpireResetTimer">—</div>
+          </div>
+        </div>
+
+        <div class="bonus-active-boost-banner" id="bonusActiveBoostBanner" style="display: none;">
+          <span id="bonusActiveBoostText">Активен буст 3x</span>
+          <strong id="bonusActiveBoostTimer">00:00:00</strong>
+        </div>
+
+        <div class="bonus-grid-50" id="bonusGrid50"></div>
+
+        <div class="bonus-legend-grid" id="bonusLegendGrid">
+          <div class="bonus-legend-item"><span id="legendGrandLabel">Главный приз (1):</span> <b>3x • 9ч (3 цикла)</b></div>
+          <div class="bonus-legend-item"><span id="legendHourBoostLabel">Буст 3x • 1ч (2):</span> <b>3x • 1ч</b></div>
+          <div class="bonus-legend-item"><span id="legend50CoinsLabel">50 монет (1):</span> <b>50 UTYA</b></div>
+          <div class="bonus-legend-item"><span id="legend20CoinsLabel">20 монет (3):</span> <b>20 UTYA × 3</b></div>
+          <div class="bonus-legend-item"><span id="legend10CoinsLabel">10 монет (5):</span> <b>10 UTYA × 5</b></div>
+          <div class="bonus-legend-item"><span id="legend5CoinsLabel">5 монет (10):</span> <b>5 UTYA × 10</b></div>
+          <div class="bonus-legend-item" style="grid-column: 1 / -1;"><span id="legendBombLabel">Остальные ячейки (28):</span> <b id="legendBombValue">Бомба</b></div>
+        </div>
+      </div>
+
+      <div class="support-footer-wrap">
+        <button class="support-btn" type="button" onclick="openSupportChat()">
+          <svg width="16" height="16" aria-hidden="true"><use href="#tg-plane-icon"/></svg>
+          <span class="support-btn-label">Поддержка</span>
+        </button>
+        <div class="total-users-pill">
+          <svg class="headset-metric-icon" aria-hidden="true"><use href="#support-headset-icon"/></svg>
+          <span class="total-users-count">...</span>
+        </div>
+      </div>
+    </section>
+
     <section id="tab-invite" class="tab-view">
       <div class="card invite-hero">
         <div style="font-size: 22px; font-weight: 800; margin-bottom: 6px;" id="inviteHeroTitle">Invite Friends,<br>Share UTYA</div>
@@ -1988,7 +2241,7 @@
   </div>
 
   <nav class="bottom-nav">
-    <div class="nav-item active" onclick="switchTab('home', this)">
+    <div class="nav-item active" data-tab="home" onclick="switchTab('home', this)">
       <div class="nav-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 10.5L12 3l9 7.5"/>
@@ -1996,9 +2249,9 @@
           <path d="M9.5 20v-6h5v6"/>
         </svg>
       </div>
-      <div id="navHomeLabel">Home</div>
+      <div id="navHomeLabel">Главная</div>
     </div>
-    <div class="nav-item" onclick="switchTab('earn', this)">
+    <div class="nav-item" data-tab="earn" onclick="switchTab('earn', this)">
       <div class="nav-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="8" width="18" height="4" rx="1"/>
@@ -2008,9 +2261,17 @@
           <path d="M12 8c1.5 0 4-1 4-3a2 2 0 0 0-4 0c0 2 2.5 3 4 3z"/>
         </svg>
       </div>
-      <div id="navEarnLabel">Earn</div>
+      <div id="navEarnLabel">Задания</div>
     </div>
-    <div class="nav-item" onclick="switchTab('invite', this)">
+    <div class="nav-item" data-tab="bonus" onclick="switchTab('bonus', this)">
+      <div class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+      </div>
+      <div id="navBonusLabel">Бонус</div>
+    </div>
+    <div class="nav-item" data-tab="invite" onclick="switchTab('invite', this)">
       <div class="nav-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
@@ -2019,16 +2280,16 @@
           <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
         </svg>
       </div>
-      <div id="navInviteLabel">Invite</div>
+      <div id="navInviteLabel">Друзья</div>
     </div>
-    <div class="nav-item" onclick="switchTab('wallet', this)">
+    <div class="nav-item" data-tab="wallet" onclick="switchTab('wallet', this)">
       <div class="nav-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
-          <path d="M3 5v14a2 2 0 0 0 2 2h15a1 2 0 0 0 1-1v-4"/>
+          <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
         </svg>
       </div>
-      <div id="navWalletLabel">Wallet</div>
+      <div id="navWalletLabel">Кошелёк</div>
     </div>
   </nav>
 
@@ -2057,7 +2318,10 @@
     const CLAIM_STREAK_TARGET = 3;
     const CLAIM_STREAK_REWARD = 50;
     const WALLET_CONNECT_REWARD = 50;
-    const STORAGE_KEY = 'utya_ton_mine_state_v7';
+    const BONUS_CELLS_COUNT = 50;
+    const BONUS_ATTEMPT_COOLDOWN_MS = 30 * 60 * 1000;
+    const BONUS_MISSED_EXPIRE_MS = 2 * 60 * 60 * 1000;
+    const STORAGE_KEY = 'utya_ton_mine_state_v8';
     const TOTAL_USERS_CACHE_KEY = 'utya_total_users_cache_v2';
     const ACTIVE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
     const LANG_KEY = 'utya_lang_v1';
@@ -2095,6 +2359,14 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function getLocalDayKey(ts = Date.now()) {
+      const d = new Date(ts);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
     }
 
     function renderTotalUsersUI() {
@@ -2473,8 +2745,38 @@
         statusPending: 'НА ПРОВЕРКЕ',
         navHome: 'Главная',
         navEarn: 'Задания',
+        navBonus: 'Бонус',
         navInvite: 'Друзья',
         navWallet: 'Кошелёк',
+        bonusTabTitle: 'Бонусное поле',
+        bonusTabSubtitle: '50 ячеек (5 в ряд). Попытка каждые 30 мин. Пропуск 2 ч или новый день — сброс и перемешивание.',
+        bonusAttemptLabel: 'ПОПЫТКА',
+        bonusNextAttemptLabel: 'До попытки (30м)',
+        bonusExpireResetLabel: 'Сброс при пропуске (2ч)',
+        bonusAvailableNow: 'ДОСТУПНА',
+        bonusActiveBoostPrefix: 'Активен буст 3x',
+        legendGrandLabel: 'Главный приз (1):',
+        legendGrandVal: '3x • 9ч (3 цикла)',
+        legendHourBoostLabel: 'Буст 3x • 1ч (2):',
+        legendHourBoostVal: '3x • 1ч',
+        legend50CoinsLabel: '50 монет (1):',
+        legend20CoinsLabel: '20 монет (3):',
+        legend10CoinsLabel: '10 монет (5):',
+        legend5CoinsLabel: '5 монет (10):',
+        legendBombLabel: 'Остальные ячейки (28):',
+        legendBombVal: 'Бомба',
+        bonusCellBombShort: 'БОМБА',
+        bonusCellBoost1hShort: '3x • 1Ч',
+        bonusCellBoost9hShort: '3x • 9Ч',
+        toastBonusNoAttempt: 'Попытка восстанавливается каждые 30 минут',
+        toastBonusAlreadyOpened: 'Эта ячейка уже открыта',
+        toastBonusBomb: 'Бомба! В этой ячейке награды нет.',
+        toastBonusCoins: (coins) => `Найдено +${coins} UTYA!`,
+        toastBonusBoost1h: 'Активирован буст 3x на 1 час!',
+        toastBonusBoost9h: 'Главный приз! Активирован буст 3x на 9 часов (3 цикла)!',
+        toastBonusReshuffledMissed: 'Попытка была пропущена 2 часа — поле обновлено и перемешано!',
+        toastBonusReshuffledNewDay: 'Новый день — бонусное поле обновлено и перемешано!',
+        toastBonusBoostExpired: 'Временный буст 3x завершился',
         payModalTitlePrefix: 'Оплата буста',
         payModalSub: (tonPrice, mult) => `Подтвердите перевод ${tonPrice} TON. Буст ${mult}x активируется только после подтверждения оплаты.`,
         payAmountLabel: 'К оплате:',
@@ -2599,8 +2901,38 @@
         statusPending: 'PENDING',
         navHome: 'Home',
         navEarn: 'Earn',
+        navBonus: 'Bonus',
         navInvite: 'Invite',
         navWallet: 'Wallet',
+        bonusTabTitle: 'Bonus Grid',
+        bonusTabSubtitle: '50 cells (5 per row). 1 attempt every 30m. Miss for 2h or new day — full reshuffle.',
+        bonusAttemptLabel: 'ATTEMPT',
+        bonusNextAttemptLabel: 'Next attempt (30m)',
+        bonusExpireResetLabel: 'Miss reset (2h)',
+        bonusAvailableNow: 'READY',
+        bonusActiveBoostPrefix: 'Active 3x boost',
+        legendGrandLabel: 'Grand prize (1):',
+        legendGrandVal: '3x • 9h (3 cycles)',
+        legendHourBoostLabel: '3x • 1h boost (2):',
+        legendHourBoostVal: '3x • 1h',
+        legend50CoinsLabel: '50 coins (1):',
+        legend20CoinsLabel: '20 coins (3):',
+        legend10CoinsLabel: '10 coins (5):',
+        legend5CoinsLabel: '5 coins (10):',
+        legendBombLabel: 'Remaining cells (28):',
+        legendBombVal: 'Bomb',
+        bonusCellBombShort: 'BOMB',
+        bonusCellBoost1hShort: '3x • 1H',
+        bonusCellBoost9hShort: '3x • 9H',
+        toastBonusNoAttempt: '1 attempt recovers every 30 minutes',
+        toastBonusAlreadyOpened: 'This cell is already opened',
+        toastBonusBomb: 'Bomb! No reward in this cell.',
+        toastBonusCoins: (coins) => `Found +${coins} UTYA!`,
+        toastBonusBoost1h: 'Activated 3x boost for 1 hour!',
+        toastBonusBoost9h: 'Grand prize! Activated 3x boost for 9 hours (3 cycles)!',
+        toastBonusReshuffledMissed: 'Attempt missed for 2 hours — grid reset & shuffled!',
+        toastBonusReshuffledNewDay: 'New day — bonus grid reset & shuffled!',
+        toastBonusBoostExpired: 'Temporary 3x boost expired',
         payModalTitlePrefix: 'Boost Payment',
         payModalSub: (tonPrice, mult) => `Confirm transfer of ${tonPrice} TON. The ${mult}x boost activates only after payment confirmation.`,
         payAmountLabel: 'Amount due:',
@@ -2699,8 +3031,336 @@
       paidPlans: {},
       boostPurchasesCount: 0,
       claimedPurchaseMilestoneRewards: {},
-      dailyCheckedIn: false
+      dailyCheckedIn: false,
+      bonusGrid: null,
+      bonusDayKey: null,
+      bonusAttemptAvailable: true,
+      bonusLastAttemptUsedAt: null,
+      bonusAttemptReadySince: null,
+      bonusTempBoostUntil: null,
+      bonusTempBoostLabel: null
     };
+
+    function createShuffledBonusGrid() {
+      const items = [
+        { type: 'boost_9h', coins: 0, durationMs: 9 * 60 * 60 * 1000, opened: false },
+        { type: 'boost_1h', coins: 0, durationMs: 1 * 60 * 60 * 1000, opened: false },
+        { type: 'boost_1h', coins: 0, durationMs: 1 * 60 * 60 * 1000, opened: false },
+        { type: 'coins', coins: 50, durationMs: 0, opened: false },
+        { type: 'coins', coins: 20, durationMs: 0, opened: false },
+        { type: 'coins', coins: 20, durationMs: 0, opened: false },
+        { type: 'coins', coins: 20, durationMs: 0, opened: false }
+      ];
+
+      for (let i = 0; i < 5; i++) {
+        items.push({ type: 'coins', coins: 10, durationMs: 0, opened: false });
+      }
+      for (let i = 0; i < 10; i++) {
+        items.push({ type: 'coins', coins: 5, durationMs: 0, opened: false });
+      }
+      while (items.length < BONUS_CELLS_COUNT) {
+        items.push({ type: 'bomb', coins: 0, durationMs: 0, opened: false });
+      }
+
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = items[i];
+        items[i] = items[j];
+        items[j] = tmp;
+      }
+
+      return items;
+    }
+
+    function resetBonusBoard(now = Date.now(), keepAttemptClock = false) {
+      state.bonusGrid = createShuffledBonusGrid();
+      state.bonusDayKey = getLocalDayKey(now);
+      if (!keepAttemptClock) {
+        state.bonusAttemptAvailable = true;
+        state.bonusAttemptReadySince = now;
+        state.bonusLastAttemptUsedAt = now;
+      }
+    }
+
+    function getEffectiveMiningMultiplier(now = Date.now()) {
+      const paidMult = Number(state.multiplier || 1);
+      const tempUntil = Number(state.bonusTempBoostUntil || 0);
+      if (tempUntil > now) {
+        return Math.max(paidMult, 3);
+      }
+      return paidMult;
+    }
+
+    function getEffectivePlanLabel(now = Date.now()) {
+      const tempUntil = Number(state.bonusTempBoostUntil || 0);
+      if (tempUntil > now && Number(state.multiplier || 1) < 3) {
+        return state.bonusTempBoostLabel || 'BONUS 3X';
+      }
+      return state.planName || 'FREE 1X';
+    }
+
+    function syncBonusState(now = Date.now(), notifyReason = null) {
+      let changed = false;
+      const tr = t();
+      const todayKey = getLocalDayKey(now);
+
+      if (!Array.isArray(state.bonusGrid) || state.bonusGrid.length !== BONUS_CELLS_COUNT) {
+        resetBonusBoard(now, false);
+        changed = true;
+      }
+
+      if (state.bonusDayKey && state.bonusDayKey !== todayKey) {
+        resetBonusBoard(now, false);
+        changed = true;
+        if (notifyReason === 'tick' || notifyReason === 'tab') {
+          showToast(tr.toastBonusReshuffledNewDay);
+        }
+      } else if (!state.bonusDayKey) {
+        state.bonusDayKey = todayKey;
+        changed = true;
+      }
+
+      if (state.bonusTempBoostUntil && Number(state.bonusTempBoostUntil) <= now) {
+        state.bonusTempBoostUntil = null;
+        state.bonusTempBoostLabel = null;
+        changed = true;
+        if (notifyReason === 'tick') {
+          showToast(tr.toastBonusBoostExpired);
+        }
+      }
+
+      if (state.bonusAttemptAvailable) {
+        if (!state.bonusAttemptReadySince) {
+          state.bonusAttemptReadySince = now;
+          changed = true;
+        }
+        const missedMs = now - Number(state.bonusAttemptReadySince);
+        if (missedMs >= BONUS_MISSED_EXPIRE_MS) {
+          resetBonusBoard(now, false);
+          changed = true;
+          if (notifyReason === 'tick' || notifyReason === 'tab') {
+            showToast(tr.toastBonusReshuffledMissed);
+          }
+        }
+      } else {
+        const baseTime = Number(state.bonusLastAttemptUsedAt || now);
+        const elapsed = now - baseTime;
+        if (elapsed >= BONUS_ATTEMPT_COOLDOWN_MS) {
+          state.bonusAttemptAvailable = true;
+          state.bonusAttemptReadySince = now;
+          changed = true;
+        }
+      }
+
+      if (changed) {
+        saveState();
+      }
+
+      const nextAttemptMsLeft = state.bonusAttemptAvailable
+        ? 0
+        : Math.max(0, BONUS_ATTEMPT_COOLDOWN_MS - (now - Number(state.bonusLastAttemptUsedAt || now)));
+
+      const missResetMsLeft = state.bonusAttemptAvailable
+        ? Math.max(0, BONUS_MISSED_EXPIRE_MS - (now - Number(state.bonusAttemptReadySince || now)))
+        : null;
+
+      const tempBoostMsLeft = state.bonusTempBoostUntil && Number(state.bonusTempBoostUntil) > now
+        ? Number(state.bonusTempBoostUntil) - now
+        : 0;
+
+      return {
+        attemptAvailable: Boolean(state.bonusAttemptAvailable),
+        nextAttemptMsLeft,
+        missResetMsLeft,
+        tempBoostMsLeft
+      };
+    }
+
+    function formatDurationClock(ms) {
+      const totalSec = Math.max(0, Math.ceil(Number(ms || 0) / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      if (h > 0) {
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderBonusGridUI() {
+      const tr = t();
+      const now = Date.now();
+      const info = syncBonusState(now, null);
+
+      const titleEl = document.getElementById('bonusTabTitle');
+      const subEl = document.getElementById('bonusTabSubtitle');
+      const attLabelEl = document.getElementById('bonusAttemptLabel');
+      const attValEl = document.getElementById('bonusAttemptValue');
+      const nextAttLblEl = document.getElementById('bonusNextAttemptLabel');
+      const nextAttValEl = document.getElementById('bonusNextAttemptTimer');
+      const expLblEl = document.getElementById('bonusExpireResetLabel');
+      const expValEl = document.getElementById('bonusExpireResetTimer');
+      const bannerEl = document.getElementById('bonusActiveBoostBanner');
+      const bannerTextEl = document.getElementById('bonusActiveBoostText');
+      const bannerTimerEl = document.getElementById('bonusActiveBoostTimer');
+      const gridEl = document.getElementById('bonusGrid50');
+
+      if (titleEl) titleEl.innerText = tr.bonusTabTitle;
+      if (subEl) subEl.innerText = tr.bonusTabSubtitle;
+      if (attLabelEl) attLabelEl.innerText = tr.bonusAttemptLabel;
+      if (attValEl) attValEl.innerText = info.attemptAvailable ? '1 / 1' : '0 / 1';
+
+      if (nextAttLblEl) nextAttLblEl.innerText = tr.bonusNextAttemptLabel;
+      if (nextAttValEl) {
+        nextAttValEl.innerText = info.attemptAvailable
+          ? tr.bonusAvailableNow
+          : formatDurationClock(info.nextAttemptMsLeft);
+      }
+
+      if (expLblEl) expLblEl.innerText = tr.bonusExpireResetLabel;
+      if (expValEl) {
+        expValEl.innerText = info.missResetMsLeft !== null
+          ? formatDurationClock(info.missResetMsLeft)
+          : '—';
+      }
+
+      if (bannerEl && bannerTextEl && bannerTimerEl) {
+        if (info.tempBoostMsLeft > 0) {
+          bannerEl.style.display = 'flex';
+          bannerTextEl.innerText = `${tr.bonusActiveBoostPrefix} (${state.bonusTempBoostLabel || '3X'})`;
+          bannerTimerEl.innerText = formatDurationClock(info.tempBoostMsLeft);
+        } else {
+          bannerEl.style.display = 'none';
+        }
+      }
+
+      const lGrand = document.getElementById('legendGrandLabel');
+      const lHour = document.getElementById('legendHourBoostLabel');
+      const l50 = document.getElementById('legend50CoinsLabel');
+      const l20 = document.getElementById('legend20CoinsLabel');
+      const l10 = document.getElementById('legend10CoinsLabel');
+      const l5 = document.getElementById('legend5CoinsLabel');
+      const lBomb = document.getElementById('legendBombLabel');
+      const lBombVal = document.getElementById('legendBombValue');
+      if (lGrand) lGrand.innerText = tr.legendGrandLabel;
+      if (lHour) lHour.innerText = tr.legendHourBoostLabel;
+      if (l50) l50.innerText = tr.legend50CoinsLabel;
+      if (l20) l20.innerText = tr.legend20CoinsLabel;
+      if (l10) l10.innerText = tr.legend10CoinsLabel;
+      if (l5) l5.innerText = tr.legend5CoinsLabel;
+      if (lBomb) lBomb.innerText = tr.legendBombLabel;
+      if (lBombVal) lBombVal.innerText = tr.legendBombVal;
+
+      if (!gridEl || !Array.isArray(state.bonusGrid)) return;
+
+      gridEl.innerHTML = state.bonusGrid.map((cell, idx) => {
+        const cellNum = idx + 1;
+        if (!cell.opened) {
+          const cls = info.attemptAvailable
+            ? 'bonus-cell unopened-ready'
+            : 'bonus-cell unopened-locked';
+          return `
+            <button type="button" class="${cls}" onclick="openBonusCell(${idx})" aria-label="Cell ${cellNum}">
+              <span class="bonus-cell-num">${cellNum}</span>
+              <span class="bonus-cell-icon">?</span>
+            </button>
+          `;
+        }
+
+        if (cell.type === 'bomb') {
+          return `
+            <button type="button" class="bonus-cell opened-bomb" disabled aria-label="Cell ${cellNum}">
+              <span class="bonus-cell-num">${cellNum}</span>
+              <span class="bonus-cell-icon">💣</span>
+              <span class="bonus-cell-text">${escapeHtml(tr.bonusCellBombShort)}</span>
+            </button>
+          `;
+        }
+
+        if (cell.type === 'coins') {
+          return `
+            <button type="button" class="bonus-cell opened-reward" disabled aria-label="Cell ${cellNum}">
+              <span class="bonus-cell-num">${cellNum}</span>
+              <span class="bonus-cell-icon">+${Number(cell.coins)}</span>
+              <span class="bonus-cell-text">UTYA</span>
+            </button>
+          `;
+        }
+
+        if (cell.type === 'boost_1h') {
+          return `
+            <button type="button" class="bonus-cell opened-reward" disabled aria-label="Cell ${cellNum}">
+              <span class="bonus-cell-num">${cellNum}</span>
+              <span class="bonus-cell-icon">⚡</span>
+              <span class="bonus-cell-text">${escapeHtml(tr.bonusCellBoost1hShort)}</span>
+            </button>
+          `;
+        }
+
+        return `
+          <button type="button" class="bonus-cell opened-reward" disabled aria-label="Cell ${cellNum}">
+            <span class="bonus-cell-num">${cellNum}</span>
+            <span class="bonus-cell-icon">★</span>
+            <span class="bonus-cell-text">${escapeHtml(tr.bonusCellBoost9hShort)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openBonusCell(index) {
+      const tr = t();
+      const now = Date.now();
+      const info = syncBonusState(now, null);
+
+      if (!info.attemptAvailable) {
+        showToast(tr.toastBonusNoAttempt);
+        renderBonusGridUI();
+        return;
+      }
+
+      const cell = state.bonusGrid?.[index];
+      if (!cell) return;
+
+      if (cell.opened) {
+        showToast(tr.toastBonusAlreadyOpened);
+        return;
+      }
+
+      cell.opened = true;
+      state.bonusAttemptAvailable = false;
+      state.bonusLastAttemptUsedAt = now;
+      state.bonusAttemptReadySince = null;
+
+      if (cell.type === 'coins') {
+        const coins = Number(cell.coins || 0);
+        state.balance += coins;
+        saveState();
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        showToast(tr.toastBonusCoins(coins));
+      } else if (cell.type === 'boost_1h') {
+        const duration = Number(cell.durationMs || 60 * 60 * 1000);
+        const currentUntil = Number(state.bonusTempBoostUntil || 0);
+        state.bonusTempBoostUntil = Math.max(currentUntil, now) + duration;
+        state.bonusTempBoostLabel = 'BONUS 3X • 1H';
+        saveState();
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        showToast(tr.toastBonusBoost1h);
+      } else if (cell.type === 'boost_9h') {
+        const duration = Number(cell.durationMs || 9 * 60 * 60 * 1000);
+        const currentUntil = Number(state.bonusTempBoostUntil || 0);
+        state.bonusTempBoostUntil = Math.max(currentUntil, now) + duration;
+        state.bonusTempBoostLabel = 'GRAND 3X • 9H';
+        saveState();
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        showToast(tr.toastBonusBoost9h);
+      } else {
+        saveState();
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
+        showToast(tr.toastBonusBomb);
+      }
+
+      updateUI();
+    }
 
     function syncDailyCheckinCooldown() {
       const completedDays = Math.max(0, Math.min(CHECKIN_MAX_DAYS, Number(state.streak || 0)));
@@ -3289,6 +3949,7 @@
 
       document.getElementById('navHomeLabel').innerText = tr.navHome;
       document.getElementById('navEarnLabel').innerText = tr.navEarn;
+      document.getElementById('navBonusLabel').innerText = tr.navBonus;
       document.getElementById('navInviteLabel').innerText = tr.navInvite;
       document.getElementById('navWalletLabel').innerText = tr.navWallet;
 
@@ -3473,6 +4134,7 @@
     function loadSavedState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('utya_ton_mine_state_v7')
           || localStorage.getItem('utya_ton_mine_state_v6')
           || localStorage.getItem('utya_ton_mine_state_v5')
           || localStorage.getItem('utya_ton_mine_state_v4');
@@ -3500,7 +4162,18 @@
           paidPlans,
           boostPurchasesCount: derivedPurchases,
           claimedPurchaseMilestoneRewards: parsed.claimedPurchaseMilestoneRewards || {},
-          dailyCheckedIn: isCooldownExpired ? false : Boolean(parsed.dailyCheckedIn)
+          dailyCheckedIn: isCooldownExpired ? false : Boolean(parsed.dailyCheckedIn),
+          bonusGrid: Array.isArray(parsed.bonusGrid) && parsed.bonusGrid.length === BONUS_CELLS_COUNT
+            ? parsed.bonusGrid
+            : null,
+          bonusDayKey: parsed.bonusDayKey || null,
+          bonusAttemptAvailable: parsed.bonusAttemptAvailable !== undefined
+            ? Boolean(parsed.bonusAttemptAvailable)
+            : true,
+          bonusLastAttemptUsedAt: Number(parsed.bonusLastAttemptUsedAt || 0) || null,
+          bonusAttemptReadySince: Number(parsed.bonusAttemptReadySince || 0) || Date.now(),
+          bonusTempBoostUntil: Number(parsed.bonusTempBoostUntil || 0) || null,
+          bonusTempBoostLabel: parsed.bonusTempBoostLabel || null
         };
       } catch (e) {
         console.log('Failed to parse saved state');
@@ -3535,7 +4208,14 @@
           paidPlans: state.paidPlans,
           boostPurchasesCount: state.boostPurchasesCount,
           claimedPurchaseMilestoneRewards: state.claimedPurchaseMilestoneRewards,
-          dailyCheckedIn: state.dailyCheckedIn
+          dailyCheckedIn: state.dailyCheckedIn,
+          bonusGrid: state.bonusGrid,
+          bonusDayKey: state.bonusDayKey,
+          bonusAttemptAvailable: state.bonusAttemptAvailable,
+          bonusLastAttemptUsedAt: state.bonusLastAttemptUsedAt,
+          bonusAttemptReadySince: state.bonusAttemptReadySince,
+          bonusTempBoostUntil: state.bonusTempBoostUntil,
+          bonusTempBoostLabel: state.bonusTempBoostLabel
         }));
       } catch (e) {
         console.log('Failed to save state');
@@ -3543,6 +4223,7 @@
     }
 
     loadSavedState();
+    syncBonusState(Date.now(), null);
 
     const user = tg.initDataUnsafe?.user;
     applyUserProfile(user);
@@ -3660,17 +4341,22 @@
     }
 
     function applyRewardButtonStates() {
+      const mult = getEffectiveMiningMultiplier();
       document.querySelectorAll('.plan-card').forEach(card => card.classList.remove('active-plan'));
-      if (state.multiplier === 3) document.getElementById('plan-card-SPARK')?.classList.add('active-plan');
-      if (state.multiplier === 8) document.getElementById('plan-card-BLAZE')?.classList.add('active-plan');
-      if (state.multiplier === 13) document.getElementById('plan-card-SURGE')?.classList.add('active-plan');
-      if (state.multiplier === 20) document.getElementById('plan-card-INFERNO')?.classList.add('active-plan');
-      if (state.multiplier === 50) document.getElementById('plan-card-SUPERNOVA')?.classList.add('active-plan');
+      if (mult === 3) document.getElementById('plan-card-SPARK')?.classList.add('active-plan');
+      if (mult === 8) document.getElementById('plan-card-BLAZE')?.classList.add('active-plan');
+      if (mult === 13) document.getElementById('plan-card-SURGE')?.classList.add('active-plan');
+      if (mult === 20) document.getElementById('plan-card-INFERNO')?.classList.add('active-plan');
+      if (mult === 50) document.getElementById('plan-card-SUPERNOVA')?.classList.add('active-plan');
     }
 
     function updateUI() {
       const tr = t();
-      const claimReward = BASE_REWARD * state.multiplier;
+      const now = Date.now();
+      syncBonusState(now, null);
+      const effectiveMult = getEffectiveMiningMultiplier(now);
+      const effectivePlan = getEffectivePlanLabel(now);
+      const claimReward = BASE_REWARD * effectiveMult;
       const hourlyRate = Number((claimReward / 3).toFixed(1));
 
       syncDailyCheckinCooldown();
@@ -3681,8 +4367,8 @@
       document.getElementById('walletAvailable').innerText = state.balance.toLocaleString('ru-RU');
       document.getElementById('totalWithdrawn').innerText = `${state.withdrawn.toLocaleString('ru-RU')} UTYA`;
 
-      document.getElementById('currentPlanBadge').innerText = `${state.planName}`;
-      document.getElementById('multiplierText').innerText = `${state.multiplier}x`;
+      document.getElementById('currentPlanBadge').innerText = effectivePlan;
+      document.getElementById('multiplierText').innerText = `${effectiveMult}x`;
       document.getElementById('hourlyRateText').innerText = `+${hourlyRate}${tr.hourlySuffix}`;
       document.getElementById('claimBtnAmount').innerText = claimReward;
 
@@ -3713,6 +4399,7 @@
         if (oilFill) oilFill.style.width = `${Math.round(timerState.progress * 100)}%`;
       }
 
+      renderBonusGridUI();
       renderCheckinUI();
       renderClaimStreakUI();
       renderWalletConnectTaskUI();
@@ -3734,7 +4421,8 @@
       const timerState = syncMiningTimer();
       if (!timerState.ready) return;
       const tr = t();
-      const reward = BASE_REWARD * state.multiplier;
+      const effectiveMult = getEffectiveMiningMultiplier(Date.now());
+      const reward = BASE_REWARD * effectiveMult;
 
       flyDuckFlockToBalance();
 
@@ -4001,8 +4689,15 @@
       document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       document.getElementById(`tab-${tabName}`).classList.add('active');
-      el.classList.add('active');
-      if (tabName === 'invite') {
+      if (el) {
+        el.classList.add('active');
+      } else {
+        document.querySelector(`.nav-item[data-tab="${tabName}"]`)?.classList.add('active');
+      }
+      if (tabName === 'bonus') {
+        syncBonusState(Date.now(), 'tab');
+        renderBonusGridUI();
+      } else if (tabName === 'invite') {
         syncReferralsFromFirebase(user);
       }
     }
@@ -4048,8 +4743,14 @@
     setInterval(() => {
       const wasCheckedIn = state.dailyCheckedIn;
       const cooldown = syncDailyCheckinCooldown();
-      if ((!state.readyToClaim && state.cycleEndTime) || (wasCheckedIn && cooldown.ready)) {
+      const prevTempUntil = Number(state.bonusTempBoostUntil || 0);
+      syncBonusState(Date.now(), 'tick');
+      const tempChanged = prevTempUntil > 0 && !state.bonusTempBoostUntil;
+
+      if ((!state.readyToClaim && state.cycleEndTime) || (wasCheckedIn && cooldown.ready) || tempChanged) {
         updateUI();
+      } else {
+        renderBonusGridUI();
       }
     }, 1000);
 
