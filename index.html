@@ -250,26 +250,76 @@
 
     .brand-strip {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      background: rgba(9, 9, 9, 0.9);
+      background: rgba(9, 9, 9, 0.92);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
-      padding: 8px 12px;
+      padding: 8px 10px;
       margin-bottom: 12px;
       font-size: 11px;
+      overflow: hidden;
+      position: relative;
+      min-height: 34px;
     }
 
-    .brand-tag {
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      color: var(--ink-primary);
+    .ticker-viewport {
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
     }
 
-    .brand-meta {
+    .ticker-track {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      will-change: transform;
+      animation: bonusTickerScroll 24s linear infinite;
+    }
+
+    .brand-strip:hover .ticker-track {
+      animation-play-state: paused;
+    }
+
+    .ticker-chunk {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding-right: 14px;
+    }
+
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       color: var(--ink-secondary);
       font-weight: 600;
+    }
+
+    .ticker-user {
+      color: var(--ink-bright);
+      font-weight: 800;
+    }
+
+    .ticker-prize {
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    .ticker-bomb {
+      color: #fca5a5;
+      font-weight: 800;
+    }
+
+    .ticker-sep {
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    @keyframes bonusTickerScroll {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
     }
 
     .tab-view {
@@ -303,11 +353,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
       margin-bottom: 12px;
     }
 
     .badge {
-      padding: 5px 12px;
+      padding: 5px 11px;
       border-radius: 20px;
       font-size: 11px;
       font-weight: 700;
@@ -324,6 +376,12 @@
       color: var(--ink-secondary);
     }
 
+    .badge-sector {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-bright);
+    }
+
     .badge-boost {
       background: var(--surface-2);
       border: 1px solid var(--border-strong);
@@ -332,20 +390,21 @@
     }
 
     .barrel-stage {
-      background: var(--bg-pure);
+      background: linear-gradient(180deg, rgba(16, 16, 18, 0.96) 0%, rgba(4, 4, 5, 0.98) 100%);
       border: 1px solid var(--border-subtle);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: grid;
-      grid-template-columns: 126px 1fr;
+      grid-template-columns: 122px minmax(0, 1fr);
       gap: 12px;
       align-items: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
     .barrel-visual {
-      width: 126px;
-      height: 116px;
+      width: 122px;
+      height: 122px;
       background: var(--surface-1);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
@@ -354,6 +413,31 @@
       justify-content: center;
       position: relative;
       overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .barrel-visual:active {
+      transform: scale(0.97);
+      border-color: var(--border-bright);
+    }
+
+    .sector-code-tag {
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(18, 18, 18, 0.92);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-bright);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      z-index: 4;
+      pointer-events: none;
     }
 
     .dropping-duck {
@@ -390,9 +474,14 @@
       transform-origin: 50% 88%;
       position: relative;
       z-index: 2;
+      transition: transform 0.2s ease, filter 0.2s ease;
     }
 
     .barrel-box.is-shaking { animation: barrelShake 0.42s ease-in-out; }
+
+    .barrel-box.sector-mode-2 { transform: scale(1.03); }
+    .barrel-box.sector-mode-3 { transform: scale(1.05); filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.14)); }
+    .barrel-box.sector-mode-4 { transform: scale(1.07); filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.24)); }
 
     @keyframes barrelShake {
       0% { transform: rotate(0deg) scale(1); }
@@ -433,56 +522,247 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
+      background: rgba(14, 14, 16, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px 11px;
+    }
+
+    .mined-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
     }
 
     .mined-label {
-      font-size: 11px;
-      letter-spacing: 1.4px;
+      font-size: 10px;
+      letter-spacing: 1.3px;
       color: var(--ink-secondary);
-      font-weight: 700;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .mined-mult-pill {
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-bright);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .mined-amount-row {
       display: flex;
       align-items: baseline;
+      justify-content: space-between;
       gap: 6px;
+      min-width: 0;
     }
 
     .mined-amount {
-      font-size: 32px;
-      font-weight: 800;
+      font-size: 30px;
+      font-weight: 900;
       color: var(--ink-bright);
       line-height: 1.05;
+      letter-spacing: -0.6px;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 18px rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .mined-ticker {
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 800;
-      color: var(--ink-secondary);
+      letter-spacing: 0.6px;
+      color: var(--ink-primary);
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      padding: 3px 7px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .mined-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 2px;
     }
 
     .mined-usd {
-      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
       color: var(--ink-secondary);
-      margin-bottom: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .mined-pct-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-bright);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .oil-cycle-track {
       width: 100%;
-      height: 8px;
-      background: var(--surface-3);
-      border: 1px solid var(--border-subtle);
+      height: 12px;
+      background: var(--bg-pure);
+      border: 1px solid var(--border-strong);
       border-radius: 999px;
+      padding: 2px;
       overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85);
     }
 
     .oil-cycle-fill {
       height: 100%;
       width: 100%;
-      background: var(--ink-bright);
+      min-width: 6%;
+      background: linear-gradient(90deg, #9ca3af 0%, #e5e7eb 55%, #ffffff 100%);
       border-radius: 999px;
-      transition: width 0.4s linear;
+      position: relative;
+      overflow: hidden;
+      transition: width 0.35s ease;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.28);
+    }
+
+    .oil-cycle-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.75) 50%, rgba(255, 255, 255, 0) 100%);
+      animation: oilShimmer 2.4s ease-in-out infinite;
+    }
+
+    @keyframes oilShimmer {
+      0% { left: -60%; }
+      100% { left: 130%; }
+    }
+
+    .sector-switcher-box {
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .sector-switcher-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: var(--ink-secondary);
+      font-weight: 700;
+    }
+
+    .sector-switcher-head b {
+      color: var(--ink-bright);
+      font-size: 12px;
+    }
+
+    .sector-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .sector-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 8px 9px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink-secondary);
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+
+    .sector-chip:active {
+      transform: scale(0.98);
+    }
+
+    .sector-chip.active {
+      background: var(--surface-active);
+      border-color: var(--border-bright);
+      color: var(--ink-bright);
+    }
+
+    .sector-chip.locked-sector {
+      border-style: dashed;
+    }
+
+    .sector-chip-name {
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .sector-chip-title-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .sector-chip-status-glyph {
+      flex-shrink: 0;
+    }
+
+    .sector-chip-state {
+      font-size: 10px;
+      color: var(--ink-secondary);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sector-chip-cost {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      margin-top: 3px;
+      line-height: 1.25;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .sector-chip.active .sector-chip-state {
+      color: var(--ink-primary);
     }
 
     .status-pills {
@@ -818,7 +1098,6 @@
       border-radius: 6px;
     }
 
-    /* Bonus 50-cell grid + 15-duck AdsGram card */
     .bonus-top-header {
       display: flex;
       justify-content: space-between;
@@ -1180,22 +1459,6 @@
       color: var(--ink-secondary);
       margin-top: 2px;
     }
-
-    .streak-steps-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    .streak-step-seg {
-      height: 6px;
-      border-radius: 6px;
-      background: var(--surface-3);
-      transition: background 0.25s ease;
-    }
-
-    .streak-step-seg.filled { background: var(--ink-primary); }
 
     .btn-small {
       padding: 8px 14px;
@@ -1636,33 +1899,38 @@
 
   <main class="container">
 
-    <div class="brand-strip">
-      <span class="brand-tag" id="brandStripTag">UTYA TON MINE</span>
-      <span class="brand-meta" id="brandStripMeta">ЦИКЛЫ 3Ч • БУСТЫ TON</span>
+    <div class="brand-strip" id="bonusTickerFrame" onclick="switchTab('bonus')">
+      <div class="ticker-viewport">
+        <div class="ticker-track" id="bonusTickerTrack"></div>
+      </div>
     </div>
 
     <section id="tab-home" class="tab-view active">
       <div class="card mining-card">
         <div class="mining-badges">
           <div class="badge badge-free" id="currentPlanBadge">FREE 1X</div>
+          <div class="badge badge-sector" id="activeSectorBadge">S1 • МЕЛКОВОДЬЕ</div>
           <div class="badge badge-boost" onclick="scrollToBoosts()" id="topBoostBadge">БУСТ ДО 50×</div>
         </div>
 
         <div class="barrel-stage" id="barrelStage">
-          <div class="barrel-visual" id="barrelVisual" aria-hidden="true">
+          <div class="barrel-visual" id="barrelVisual" onclick="handleBarrelTap()" title="Sector">
             <div class="dropping-duck" id="droppingDuck">
               <svg width="22" height="22"><use href="#utya-duck"/></svg>
             </div>
 
-            <div class="barrel-box" id="barrelBox">
+            <div class="barrel-box sector-mode-1" id="barrelBox">
               <svg class="barrel-svg" viewBox="0 0 120 112" fill="none">
                 <line x1="16" y1="100" x2="104" y2="100" stroke="#ffffff" stroke-width="1.8" opacity="0.35" stroke-linecap="round"/>
 
                 <g clip-path="url(#barrelFillClip)">
                   <rect id="barrelFillRect" x="24" y="28" width="72" height="64" fill="#ffffff" opacity="0.16"/>
+                  <line id="barrelMidRib" x1="25" y1="60" x2="95" y2="60" stroke="#ffffff" stroke-width="1.2" opacity="0.22" stroke-dasharray="3 3" style="display:none"/>
+                  <line id="barrelUpperRib" x1="27" y1="44" x2="93" y2="44" stroke="#ffffff" stroke-width="1.2" opacity="0.28" style="display:none"/>
+                  <line id="barrelLowerRib" x1="27" y1="76" x2="93" y2="76" stroke="#ffffff" stroke-width="1.2" opacity="0.28" style="display:none"/>
                 </g>
 
-                <path d="M35 28 H85 C93 47 93 73 85 92 H35 C27 73 27 47 35 28 Z" fill="rgba(18, 18, 18, 0.45)" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+                <path id="barrelShellPath" d="M35 28 H85 C93 47 93 73 85 92 H35 C27 73 27 47 35 28 Z" fill="rgba(18, 18, 18, 0.45)" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
 
                 <ellipse cx="60" cy="28" rx="25" ry="5.5" fill="#090909" stroke="#ffffff" stroke-width="2"/>
                 <rect x="51" y="26.5" width="18" height="3" rx="1.5" fill="#ffffff"/>
@@ -1670,22 +1938,38 @@
                 <path d="M31 44 Q60 48 89 44" stroke="#d4d4d8" stroke-width="2.1" stroke-linecap="round"/>
                 <path d="M31 76 Q60 80 89 76" stroke="#d4d4d8" stroke-width="2.1" stroke-linecap="round"/>
 
-                <text x="60" y="67" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">$</text>
+                <text id="barrelGlyphText" x="60" y="67" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">$</text>
               </svg>
             </div>
+
+            <span class="sector-code-tag" id="barrelSectorTag">С-01 • 3Ч</span>
           </div>
 
           <div class="barrel-readout">
-            <div class="mined-label" id="minedLabelText">ДОБЫТО</div>
+            <div class="mined-top-meta">
+              <div class="mined-label" id="minedLabelText">ДОБЫТО</div>
+              <span class="mined-mult-pill" id="minedMultBadge">1×</span>
+            </div>
             <div class="mined-amount-row">
               <div class="mined-amount" id="minedAmount">10</div>
               <div class="mined-ticker">UTYA</div>
             </div>
-            <div class="mined-usd">≈ $<span id="minedUsd">0.00</span></div>
+            <div class="mined-sub-row">
+              <div class="mined-usd">≈ $<span id="minedUsd">0.00</span></div>
+              <div class="mined-pct-label" id="minedCyclePct">100%</div>
+            </div>
             <div class="oil-cycle-track" aria-hidden="true">
               <div class="oil-cycle-fill" id="oilCycleFill"></div>
             </div>
           </div>
+        </div>
+
+        <div class="sector-switcher-box">
+          <div class="sector-switcher-head">
+            <span id="sectorSwitcherTitle">Секторы добычи</span>
+            <b id="sectorCycleStageText">Фаза 1/4 • 0%</b>
+          </div>
+          <div class="sector-grid-4" id="sectorGrid4"></div>
         </div>
 
         <div class="status-pills">
@@ -1891,22 +2175,6 @@
         </div>
       </div>
 
-      <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
-          <div>
-            <div style="font-weight: 800; font-size: 16px;" id="claimStreakTitleText">Серия клеймов подряд</div>
-            <div style="font-size: 12px; color: var(--ink-secondary); margin-top: 3px;" id="claimStreakSubText">3 клейма подряд • 0/3</div>
-            <div class="task-reward">+50 UTYA</div>
-          </div>
-          <button class="btn-small locked" id="claimStreakBtn" type="button">0/3</button>
-        </div>
-        <div class="streak-steps-bar" id="claimStreakStepsBar" aria-hidden="true">
-          <div class="streak-step-seg"></div>
-          <div class="streak-step-seg"></div>
-          <div class="streak-step-seg"></div>
-        </div>
-      </div>
-
       <div class="card" id="walletConnectTaskCard">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
           <div>
@@ -1978,21 +2246,21 @@
       <div class="card" style="margin-bottom: 12px;">
         <div class="ad-flock-header">
           <div>
-            <div class="ad-flock-title" id="adFlockTitle">15 утёнков за рекламу</div>
-            <div class="ad-flock-sub" id="adFlockSubtitle">Посмотрите 15 реклам AdsGram и заберите 100 UTYA. Следующий круг откроется через 3 часа.</div>
+            <div class="ad-flock-title" id="adFlockTitle">5 утёнков за рекламу</div>
+            <div class="ad-flock-sub" id="adFlockSubtitle">Посмотрите 5 реклам AdsGram (по 5 UTYA за показ) и заберите 25 UTYA. Следующий показ пяти просмотров доступен через 6 часов.</div>
           </div>
-          <div class="ad-flock-counter" id="adFlockCounter">0 / 15</div>
+          <div class="ad-flock-counter" id="adFlockCounter">0 / 5</div>
         </div>
 
         <div class="ad-ducks-grid" id="adDucksGrid"></div>
 
         <div class="ad-flock-footer">
-          <span id="adFlockRewardHint">Награда за 15 просмотров: <b>100 UTYA</b></span>
+          <span id="adFlockRewardHint">По 5 UTYA за показ • Итого за 5: <b>25 UTYA</b></span>
           <span class="ad-flock-timer" id="adFlockCooldownText"></span>
         </div>
 
         <button class="btn-primary" id="adFlockActionBtn" type="button" onclick="handleAdFlockAction()">
-          СМОТРЕТЬ РЕКЛАМУ (0/15)
+          СМОТРЕТЬ РЕКЛАМУ (0/5)
         </button>
       </div>
 
@@ -2207,6 +2475,39 @@
 
   </main>
 
+  <div class="pay-modal" id="sectorConfirmModal" role="dialog" aria-modal="true" aria-labelledby="sectorConfirmTitle">
+    <div class="pay-sheet">
+      <div class="pay-title" id="sectorConfirmTitle">Подтвердить покупку сектора</div>
+      <div class="pay-sub" id="sectorConfirmSub">
+        Проверьте параметры сектора перед списанием монет.
+      </div>
+
+      <div class="pay-box">
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <span style="color:var(--ink-secondary);" id="sectorConfirmNameLabel">Сектор:</span>
+          <strong id="sectorConfirmNameVal" style="color:var(--ink-primary);">S4 • Ядро утят</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; gap:8px; margin-top:6px;">
+          <span style="color:var(--ink-secondary);" id="sectorConfirmParamLabel">Параметры:</span>
+          <strong id="sectorConfirmParamVal" style="color:var(--ink-primary);">24ч • +1.5%</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; gap:8px; margin-top:6px;">
+          <span style="color:var(--ink-secondary);" id="sectorConfirmCostLabel">Стоимость:</span>
+          <strong id="sectorConfirmCostVal" style="color:var(--ink-bright);">500 UTYA</strong>
+        </div>
+      </div>
+
+      <div class="pay-actions">
+        <button class="btn-primary" id="confirmSectorBuyBtn" type="button" onclick="confirmSectorPurchase()">
+          Подтвердить покупку
+        </button>
+        <button class="pay-cancel-btn" id="sectorCancelBtn" type="button" onclick="closeSectorConfirmModal()">
+          Отмена
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div class="pay-modal" id="boostPayModal" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
     <div class="pay-sheet">
       <div class="pay-title" id="payModalTitle">Оплата буста</div>
@@ -2327,6 +2628,65 @@
     tg.ready();
     tg.expand();
 
+    let buttonAudioCtx = null;
+
+    function playButtonClickSound() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
+        if (!buttonAudioCtx) {
+          buttonAudioCtx = new AudioContextClass();
+        }
+        if (buttonAudioCtx.state === 'suspended') {
+          buttonAudioCtx.resume().catch(() => {});
+        }
+
+        const now = buttonAudioCtx.currentTime;
+        const osc = buttonAudioCtx.createOscillator();
+        const gain = buttonAudioCtx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(760, now);
+        osc.frequency.exponentialRampToValueAtTime(240, now + 0.045);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.08, now + 0.005);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.048);
+
+        osc.connect(gain);
+        gain.connect(buttonAudioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.05);
+      } catch (e) {}
+    }
+
+    const CLICKABLE_BUTTON_SELECTOR = [
+      'button',
+      '.btn-primary',
+      '.btn-secondary',
+      '.btn-small',
+      '.btn-dex',
+      '.plan-price-btn',
+      '.pay-cancel-btn',
+      '.wallet-pill',
+      '.lang-toggle-btn',
+      '.support-btn',
+      '.bonus-cell',
+      '.sector-chip',
+      '.nav-item'
+    ].join(', ');
+
+    document.addEventListener('pointerdown', (event) => {
+      const target = event.target instanceof Element
+        ? event.target.closest(CLICKABLE_BUTTON_SELECTOR)
+        : null;
+      if (!target) return;
+      if (target.matches(':disabled') || target.classList.contains('locked')) return;
+      playButtonClickSound();
+    }, { passive: true, capture: true });
+
     const TOKEN_CONTRACT_ADDRESS = 'EQBaCgUwOoc6gHCNln_oJzb0mVs79YG7wYoavh-o1ItaneLA';
     const INVITE_PREVIEW_IMAGE = 'https://malabrat327-cmd.github.io/utya-ton-mine/1796191153925.jpg';
     const BOT_USERNAME = 'UtyaTonMineBot';
@@ -2334,32 +2694,114 @@
     const SUPPORT_USERNAME = 'utyasuport';
     const SUPPORT_URL = `https://t.me/${SUPPORT_USERNAME}`;
     const BASE_REWARD = 10;
-    const CYCLE_SECONDS = 3 * 60 * 60;
+    const BASE_CYCLE_SECONDS = 3 * 60 * 60;
     const RECEIVER_TON_ADDRESS = 'UQCt4lue_6eXuVPQyOcrxWNQK-WMN_aFN-zk1uN4Af_V2LJX';
     const WITHDRAW_FEE_TON = 2;
     const MIN_WITHDRAW_UTYA = 2000;
     const REFERRAL_REWARD_UTYA = 75;
     const FIREBASE_DB_URL = 'https://utya-ton-mine-default-rtdb.europe-west1.firebasedatabase.app';
     const ADSGRAM_BLOCK_ID = '63669';
-    const AD_FLOCK_TARGET = 15;
-    const AD_FLOCK_REWARD_UTYA = 100;
-    const AD_FLOCK_COOLDOWN_MS = 3 * 60 * 60 * 1000;
+    const AD_FLOCK_TARGET = 5;
+    const AD_PER_VIEW_UTYA = 5;
+    const AD_FLOCK_REWARD_UTYA = AD_FLOCK_TARGET * AD_PER_VIEW_UTYA;
+    const AD_FLOCK_COOLDOWN_MS = 6 * 60 * 60 * 1000;
     const CHECKIN_MAX_DAYS = 30;
     const CHECKIN_STEP_UTYA = 5;
     const CHECKIN_COOLDOWN_MS = 24 * 60 * 60 * 1000;
-    const CLAIM_STREAK_TARGET = 3;
-    const CLAIM_STREAK_REWARD = 50;
     const WALLET_CONNECT_REWARD = 50;
     const BONUS_CELLS_COUNT = 50;
     const BONUS_ATTEMPT_COOLDOWN_MS = 30 * 60 * 1000;
     const BONUS_MISSED_EXPIRE_MS = 2 * 60 * 60 * 1000;
-    const STORAGE_KEY = 'utya_ton_mine_state_v9';
+    const BONUS_FEED_LIMIT = 24;
+    const BONUS_FEED_CACHE_KEY = 'utya_bonus_50_feed_v1';
+    const STORAGE_KEY = 'utya_ton_mine_state_v13';
     const TOTAL_USERS_CACHE_KEY = 'utya_total_users_cache_v2';
     const ACTIVE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
     const LANG_KEY = 'utya_lang_v1';
 
+    const MINING_SECTORS = [
+      {
+        id: 1,
+        code: 'S1',
+        cycleHours: 3,
+        cycleSeconds: 3 * 60 * 60,
+        anytimeClaim: false,
+        unlockCost: 0,
+        flatSpeedBonus: 0,
+        pctSpeedBonus: 0,
+        nameRu: 'Мелководье',
+        nameEn: 'Shallow Pond',
+        tagRu: 'С-01 • 3Ч',
+        tagEn: 'S-01 • 3H',
+        stateRu: 'Цикл 3ч • без бонуса',
+        stateEn: '3h cycle • no bonus',
+        perkRu: '3ч • Базовый',
+        perkEn: '3h • Base',
+        glyph: '$'
+      },
+      {
+        id: 2,
+        code: 'S2',
+        cycleHours: 6,
+        cycleSeconds: 6 * 60 * 60,
+        anytimeClaim: false,
+        unlockCost: 100,
+        flatSpeedBonus: 0.5,
+        pctSpeedBonus: 0,
+        nameRu: 'Глубокий бас',
+        nameEn: 'Deep Basin',
+        tagRu: 'С-02 • 6Ч',
+        tagEn: 'S-02 • 6H',
+        stateRu: 'Цикл 6ч • +0.5/ч',
+        stateEn: '6h cycle • +0.5/h',
+        perkRu: '6ч • +0.5/ч',
+        perkEn: '6h • +0.5/h',
+        glyph: '◈'
+      },
+      {
+        id: 3,
+        code: 'S3',
+        cycleHours: 9,
+        cycleSeconds: 9 * 60 * 60,
+        anytimeClaim: false,
+        unlockCost: 300,
+        flatSpeedBonus: 1,
+        pctSpeedBonus: 0,
+        nameRu: 'Термальный канал',
+        nameEn: 'Thermal Vent',
+        tagRu: 'С-03 • 9Ч',
+        tagEn: 'S-03 • 9H',
+        stateRu: 'Цикл 9ч • +1/ч',
+        stateEn: '9h cycle • +1/h',
+        perkRu: '9ч • +1/ч',
+        perkEn: '9h • +1/h',
+        glyph: '✦'
+      },
+      {
+        id: 4,
+        code: 'S4',
+        cycleHours: 24,
+        cycleSeconds: 24 * 60 * 60,
+        anytimeClaim: true,
+        unlockCost: 500,
+        flatSpeedBonus: 0,
+        pctSpeedBonus: 1.5,
+        nameRu: 'Ядро утят',
+        nameEn: 'Core Reactor',
+        tagRu: 'С-04 • 24Ч',
+        tagEn: 'S-04 • 24H',
+        stateRu: 'Цикл 24ч • сбор в любое время',
+        stateEn: '24h cycle • anytime claim',
+        perkRu: '24ч • +1.5%',
+        perkEn: '24h • +1.5%',
+        glyph: '★'
+      }
+    ];
+
     let adsgramController = null;
     let isAdShowing = false;
+    let bonus50Feed = [];
+    let pendingSectorPurchase = null;
 
     let firebaseReferralSummary = {
       active: 0,
@@ -2396,12 +2838,365 @@
         .replace(/'/g, '&#39;');
     }
 
+    function getCurrentActorLabel(tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user) {
+      const uname = String(tgUser?.username || '').trim().replace(/^@+/, '');
+      if (uname) return `@${uname}`;
+      const fullName = [tgUser?.first_name, tgUser?.last_name].filter(Boolean).join(' ').trim();
+      if (fullName) return fullName;
+      if (tgUser?.id) return `ID:${tgUser.id}`;
+      return currentLang === 'en' ? '@player' : '@игрок';
+    }
+
+    function formatBonusOutcomeText(outcome, lang = currentLang) {
+      if (!outcome || typeof outcome !== 'object') {
+        return lang === 'en' ? 'Bomb' : 'Бомба';
+      }
+      if (outcome.type === 'bomb') {
+        return lang === 'en' ? 'Bomb' : 'Бомба';
+      }
+      if (outcome.type === 'coins') {
+        return `+${Number(outcome.coins || 0)} UTYA`;
+      }
+      if (outcome.type === 'boost_1h') {
+        return lang === 'en' ? '3x • 1h' : '3x • 1ч';
+      }
+      if (outcome.type === 'boost_9h') {
+        return lang === 'en' ? '3x • 9h' : '3x • 9ч';
+      }
+      return lang === 'en' ? 'Bomb' : 'Бомба';
+    }
+
+    function loadCachedBonusFeed() {
+      try {
+        const raw = localStorage.getItem(BONUS_FEED_CACHE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCachedBonusFeed(list) {
+      try {
+        localStorage.setItem(BONUS_FEED_CACHE_KEY, JSON.stringify((list || []).slice(0, BONUS_FEED_LIMIT)));
+      } catch (e) {}
+    }
+
+    function renderBonusTicker() {
+      const track = document.getElementById('bonusTickerTrack');
+      if (!track) return;
+
+      const list = Array.isArray(bonus50Feed) && bonus50Feed.length > 0
+        ? bonus50Feed.slice(0, BONUS_FEED_LIMIT)
+        : [];
+
+      const tr = t();
+      if (list.length === 0) {
+        const emptyText = currentLang === 'en'
+          ? '50-cell bonus feed is live — open a cell in Bonus'
+          : 'Лента бонуса (50 ячеек) активна — откройте ячейку в «Бонус»';
+        const singleChunk = `
+          <div class="ticker-chunk">
+            <span class="ticker-item"><span class="ticker-user">${escapeHtml(tr.bonusTabTitle)}</span>: <span class="ticker-prize">${escapeHtml(emptyText)}</span></span>
+            <span class="ticker-sep">•</span>
+            <span class="ticker-item"><span class="ticker-user">${escapeHtml(tr.bonusTabTitle)}</span>: <span class="ticker-prize">${escapeHtml(emptyText)}</span></span>
+          </div>
+        `;
+        track.innerHTML = singleChunk + singleChunk;
+        return;
+      }
+
+      const itemsHtml = list.map(entry => {
+        const userLabel = escapeHtml(entry.user || '@player');
+        const cellPart = entry.cell ? ` #${Number(entry.cell)}` : '';
+        const isBomb = entry.kind === 'bomb';
+        const outcomeText = escapeHtml(
+          entry.customLabel || formatBonusOutcomeText({ type: entry.kind, coins: entry.coins }, currentLang)
+        );
+        const prizeClass = isBomb ? 'ticker-bomb' : 'ticker-prize';
+        return `
+          <span class="ticker-item">
+            <span class="ticker-user">${userLabel}</span>${escapeHtml(cellPart)}
+            <span class="${prizeClass}">${outcomeText}</span>
+          </span>
+        `;
+      }).join('<span class="ticker-sep">•</span>');
+
+      const chunk = `<div class="ticker-chunk">${itemsHtml}<span class="ticker-sep">•</span></div>`;
+      track.innerHTML = chunk + chunk;
+    }
+
+    async function publishBonus50FeedEntry(cellNumber, outcome, tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user) {
+      const entry = {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        user: getCurrentActorLabel(tgUser),
+        cell: Number(cellNumber || 0) || null,
+        kind: outcome?.type || 'bomb',
+        coins: Number(outcome?.coins || 0),
+        createdAt: Date.now()
+      };
+
+      bonus50Feed = [entry, ...bonus50Feed.filter(x => x.id !== entry.id)].slice(0, BONUS_FEED_LIMIT);
+      saveCachedBonusFeed(bonus50Feed);
+      renderBonusTicker();
+
+      const baseUrl = getFirebaseBaseUrl();
+      if (!baseUrl) return;
+
+      try {
+        await fetch(`${baseUrl}/utya_bonus_feed/${encodeURIComponent(entry.id)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(entry)
+        });
+      } catch (e) {}
+    }
+
+    async function syncBonus50FeedFromFirebase() {
+      const baseUrl = getFirebaseBaseUrl();
+      if (!baseUrl) return;
+
+      try {
+        const res = await fetch(`${baseUrl}/utya_bonus_feed.json`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || typeof data !== 'object') return;
+
+        const remoteItems = Object.entries(data)
+          .map(([key, item]) => {
+            if (!item || typeof item !== 'object') return null;
+            return {
+              id: String(item.id || key),
+              user: String(item.user || '@player'),
+              cell: Number(item.cell || 0) || null,
+              kind: String(item.kind || 'bomb'),
+              coins: Number(item.coins || 0),
+              createdAt: Number(item.createdAt || 0)
+            };
+          })
+          .filter(Boolean);
+
+        remoteItems.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        bonus50Feed = remoteItems.slice(0, BONUS_FEED_LIMIT);
+        saveCachedBonusFeed(bonus50Feed);
+        renderBonusTicker();
+      } catch (e) {}
+    }
+
     function getLocalDayKey(ts = Date.now()) {
       const d = new Date(ts);
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
+    }
+
+    function getActiveSector() {
+      const idx = Math.max(0, Math.min(MINING_SECTORS.length - 1, Number(state.activeSector || 1) - 1));
+      return MINING_SECTORS[idx];
+    }
+
+    function isSectorUnlocked(sectorId) {
+      if (Number(sectorId) === 1) return true;
+      return Boolean(state.unlockedSectors?.[String(sectorId)]);
+    }
+
+    function getMiningRates(now = Date.now(), sectorOverride = null) {
+      const effectiveMult = getEffectiveMiningMultiplier(now);
+      const sector = sectorOverride || getActiveSector();
+      const cycleHours = Number(sector.cycleHours || 3);
+      const cycleSeconds = Number(sector.cycleSeconds || cycleHours * 3600);
+      const baseCycle = BASE_REWARD * effectiveMult;
+      const baseHourly = baseCycle / (BASE_CYCLE_SECONDS / 3600);
+      const flatBonus = Number(sector.flatSpeedBonus || 0);
+      const pctMultiplier = 1 + (Number(sector.pctSpeedBonus || 0) / 100);
+      const hourlyRate = (baseHourly + flatBonus) * pctMultiplier;
+      const cycleReward = hourlyRate * cycleHours;
+      return {
+        effectiveMult,
+        sector,
+        cycleHours,
+        cycleSeconds,
+        hourlyRate,
+        cycleReward
+      };
+    }
+
+    function formatDisplayNumber(val, maxDecimals = 2) {
+      const num = Number(val || 0);
+      if (Number.isInteger(num)) return String(num);
+      const fixed = num.toFixed(maxDecimals);
+      return fixed.replace(/\.?0+$/, '');
+    }
+
+    function applyUnlockedSectorActivation(found) {
+      const tr = t();
+      const sName = currentLang === 'en' ? found.nameEn : found.nameRu;
+      const now = Date.now();
+      const prevTimer = syncMiningTimer(now);
+      const prevProgress = prevTimer.ready ? 1 : prevTimer.progress;
+
+      state.activeSector = found.id;
+
+      if (!state.readyToClaim && state.cycleEndTime) {
+        if (prevProgress >= 1) {
+          state.readyToClaim = true;
+          state.cycleEndTime = null;
+        } else {
+          const elapsedRatio = prevProgress;
+          const remainingRatio = Math.max(0, 1 - elapsedRatio);
+          state.cycleEndTime = now + Math.round(remainingRatio * found.cycleSeconds * 1000);
+        }
+      }
+
+      saveState();
+      triggerBarrelDuckDrop();
+      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+      showToast(tr.toastSectorSelected(sName, found.cycleHours));
+      updateUI();
+    }
+
+    function openSectorConfirmModal(sector) {
+      const tr = t();
+      const sName = currentLang === 'en' ? sector.nameEn : sector.nameRu;
+      const sPerk = currentLang === 'en' ? sector.perkEn : sector.perkRu;
+      const cost = Number(sector.unlockCost || 0);
+
+      pendingSectorPurchase = sector;
+
+      document.getElementById('sectorConfirmTitle').innerText = tr.sectorConfirmTitle;
+      document.getElementById('sectorConfirmSub').innerText = tr.sectorConfirmSub(sName, cost);
+      document.getElementById('sectorConfirmNameLabel').innerText = tr.sectorConfirmNameLabel;
+      document.getElementById('sectorConfirmParamLabel').innerText = tr.sectorConfirmParamLabel;
+      document.getElementById('sectorConfirmCostLabel').innerText = tr.sectorConfirmCostLabel;
+      document.getElementById('confirmSectorBuyBtn').innerText = tr.confirmSectorBuyBtn;
+      document.getElementById('sectorCancelBtn').innerText = tr.payCancelBtn;
+
+      document.getElementById('sectorConfirmNameVal').innerText = `${sector.code} • ${sName}`;
+      document.getElementById('sectorConfirmParamVal').innerText = sPerk;
+      document.getElementById('sectorConfirmCostVal').innerText = `${cost} UTYA`;
+
+      document.getElementById('sectorConfirmModal').classList.add('open');
+    }
+
+    function closeSectorConfirmModal() {
+      document.getElementById('sectorConfirmModal').classList.remove('open');
+      pendingSectorPurchase = null;
+    }
+
+    function confirmSectorPurchase() {
+      if (!pendingSectorPurchase) return;
+      const found = pendingSectorPurchase;
+      closeSectorConfirmModal();
+
+      const tr = t();
+      const sName = currentLang === 'en' ? found.nameEn : found.nameRu;
+      const cost = Number(found.unlockCost || 0);
+
+      if (Number(state.balance) < cost) {
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+        showToast(tr.toastSectorNeedCoins(cost, sName));
+        return;
+      }
+
+      state.balance -= cost;
+      state.unlockedSectors = { ...(state.unlockedSectors || {}), [String(found.id)]: true };
+      applyUnlockedSectorActivation(found);
+    }
+
+    function selectMiningSector(sectorId) {
+      const tr = t();
+      const found = MINING_SECTORS.find(s => s.id === Number(sectorId));
+      if (!found) return;
+
+      const sName = currentLang === 'en' ? found.nameEn : found.nameRu;
+
+      if (!isSectorUnlocked(found.id)) {
+        const cost = Number(found.unlockCost || 0);
+        if (Number(state.balance) < cost) {
+          if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+          showToast(tr.toastSectorNeedCoins(cost, sName));
+          return;
+        }
+        openSectorConfirmModal(found);
+        return;
+      }
+
+      applyUnlockedSectorActivation(found);
+    }
+
+    function handleBarrelTap() {
+      playButtonClickSound();
+      const barrel = document.getElementById('barrelBox');
+      if (barrel) {
+        barrel.classList.remove('is-shaking');
+        void barrel.offsetWidth;
+        barrel.classList.add('is-shaking');
+      }
+      triggerBarrelDuckDrop();
+      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+    }
+
+    function renderSectorsUI(progress) {
+      const tr = t();
+      const active = getActiveSector();
+      const phase = Math.max(1, Math.min(4, Math.floor(Number(progress || 0) * 4) + (progress >= 1 ? 0 : 1)));
+      const pct = Math.max(0, Math.min(100, Math.round(Number(progress || 0) * 100)));
+
+      const badgeEl = document.getElementById('activeSectorBadge');
+      const tagEl = document.getElementById('barrelSectorTag');
+      const titleEl = document.getElementById('sectorSwitcherTitle');
+      const stageEl = document.getElementById('sectorCycleStageText');
+      const gridEl = document.getElementById('sectorGrid4');
+      const boxEl = document.getElementById('barrelBox');
+      const glyphEl = document.getElementById('barrelGlyphText');
+      const midRib = document.getElementById('barrelMidRib');
+      const upperRib = document.getElementById('barrelUpperRib');
+      const lowerRib = document.getElementById('barrelLowerRib');
+
+      const activeName = currentLang === 'en' ? active.nameEn : active.nameRu;
+      const activeTag = currentLang === 'en' ? active.tagEn : active.tagRu;
+
+      if (badgeEl) badgeEl.innerText = `${active.code} • ${activeName.toUpperCase()} (${active.cycleHours}${tr.hourShort})`;
+      if (tagEl) tagEl.innerText = activeTag;
+      if (titleEl) titleEl.innerText = tr.sectorSwitcherTitle;
+      if (stageEl) stageEl.innerText = tr.sectorCycleStage(phase, pct);
+
+      if (boxEl) {
+        boxEl.classList.remove('sector-mode-1', 'sector-mode-2', 'sector-mode-3', 'sector-mode-4');
+        boxEl.classList.add(`sector-mode-${active.id}`);
+      }
+      if (glyphEl) {
+        glyphEl.textContent = active.glyph;
+      }
+      if (midRib) midRib.style.display = active.id >= 2 ? 'block' : 'none';
+      if (upperRib) upperRib.style.display = active.id >= 3 ? 'block' : 'none';
+      if (lowerRib) lowerRib.style.display = active.id >= 3 ? 'block' : 'none';
+
+      if (gridEl) {
+        gridEl.innerHTML = MINING_SECTORS.map(sec => {
+          const unlocked = isSectorUnlocked(sec.id);
+          const isAct = sec.id === active.id;
+          const sName = currentLang === 'en' ? sec.nameEn : sec.nameRu;
+          const sState = currentLang === 'en' ? sec.stateEn : sec.stateRu;
+          const sPerk = currentLang === 'en' ? sec.perkEn : sec.perkRu;
+          const statusGlyph = isAct ? '●' : (unlocked ? '○' : '🔒');
+          const costLine = unlocked
+            ? (isAct ? `${tr.sectorActiveLabel} • ${sPerk}` : `${tr.sectorOpenLabel} • ${sPerk}`)
+            : `${tr.sectorUnlockPrefix}: ${sec.unlockCost} (${sPerk})`;
+
+          return `
+            <button type="button" class="sector-chip ${isAct ? 'active' : ''} ${!unlocked ? 'locked-sector' : ''}" onclick="selectMiningSector(${sec.id})">
+              <div class="sector-chip-name">
+                <span class="sector-chip-title-text">${sec.code} • ${escapeHtml(sName)}</span>
+                <span class="sector-chip-status-glyph">${statusGlyph}</span>
+              </div>
+              <div class="sector-chip-state">${escapeHtml(sState)}</div>
+              <div class="sector-chip-cost">${escapeHtml(costLine)}</div>
+            </button>
+          `;
+        }).join('');
+      }
     }
 
     function renderTotalUsersUI() {
@@ -2538,9 +3333,6 @@
     }
 
     function triggerBarrelDuckDrop() {
-      const timerState = syncMiningTimer();
-      if (timerState.ready) return;
-
       const homeTab = document.getElementById('tab-home');
       if (homeTab && !homeTab.classList.contains('active')) return;
 
@@ -2698,9 +3490,21 @@
       ru: {
         htmlLang: 'ru',
         toggleBtn: 'EN',
-        brandStripTag: 'UTYA TON MINE',
-        brandStripMeta: 'ЦИКЛЫ 3Ч • БУСТЫ TON',
         topBoostBadge: 'БУСТ ДО 50×',
+        hourShort: 'ч',
+        sectorSwitcherTitle: 'Секторы добычи',
+        sectorCycleStage: (phase, pct) => `Фаза ${phase}/4 • ${pct}%`,
+        sectorActiveLabel: 'АКТИВЕН',
+        sectorOpenLabel: 'ОТКРЫТ',
+        sectorUnlockPrefix: 'ОТКРЫТЬ',
+        sectorConfirmTitle: 'Подтвердить покупку сектора',
+        sectorConfirmSub: (name, cost) => `Вы уверены, что хотите открыть сектор «${name}» за ${cost} UTYA?`,
+        sectorConfirmNameLabel: 'Сектор:',
+        sectorConfirmParamLabel: 'Параметры:',
+        sectorConfirmCostLabel: 'Стоимость:',
+        confirmSectorBuyBtn: 'Подтвердить покупку',
+        toastSectorSelected: (name, hours) => `Сектор «${name}» • цикл ${hours}ч`,
+        toastSectorNeedCoins: (cost, name) => `Нужно ${cost} UTYA для открытия «${name}»`,
         hourlySuffix: '/ч',
         connectWallet: 'Подключить TON',
         disconnectWallet: 'Отключить',
@@ -2722,10 +3526,6 @@
         perClaimLabel: 'За клейм:',
         dailyLabel: 'В день (8×):',
         days7Label: '7 дней:',
-        claimStreakTitle: 'Серия клеймов подряд',
-        claimStreakSub: (cur, target) => `${target} клеймов подряд • ${cur}/${target}`,
-        claimStreakClaimBtn: (reward) => `ЗАБРАТЬ +${reward}`,
-        claimStreakLockedBtn: (cur, target) => `${cur}/${target}`,
         walletConnectTaskTitle: 'Подключение TON-кошелька',
         walletConnectTaskSubConnected: 'Кошелёк подключён — награда доступна',
         walletConnectTaskSubPending: 'Подключите TON-кошелёк, чтобы разблокировать награду',
@@ -2783,17 +3583,17 @@
         navBonus: 'Бонус',
         navInvite: 'Друзья',
         navWallet: 'Кошелёк',
-        adFlockTitle: '15 утёнков за рекламу',
-        adFlockSubtitle: 'Посмотрите 15 реклам AdsGram и заберите 100 UTYA. Следующий круг откроется через 3 часа.',
-        adFlockRewardHintHtml: 'Награда за 15 просмотров: <b>100 UTYA</b>',
-        adFlockNextInPrefix: 'Следующий круг через:',
+        adFlockTitle: '5 утёнков за рекламу',
+        adFlockSubtitle: 'Посмотрите 5 реклам AdsGram (по 5 UTYA за показ) и заберите 25 UTYA. Следующий показ пяти просмотров доступен через 6 часов.',
+        adFlockRewardHintHtml: 'По 5 UTYA за показ • Итого за 5: <b>25 UTYA</b>',
+        adFlockNextInPrefix: 'Следующие 5 просмотров через:',
         adFlockReadyText: 'Готово к просмотру',
         adFlockWatchBtn: (cur, target) => `СМОТРЕТЬ РЕКЛАМУ (${cur}/${target})`,
         adFlockClaimBtn: (reward) => `ЗАБРАТЬ +${reward} UTYA`,
         adFlockCooldownBtn: (clock) => `ЧЕРЕЗ ${clock}`,
-        toastAdStepDone: (cur, target) => `Просмотр засчитан! Утёнок ${cur}/${target}`,
-        toastAdRewardClaimed: (reward) => `+${reward} UTYA зачислено! Следующий круг через 3 часа.`,
-        toastAdCooldown: 'Следующий круг рекламы откроется через 3 часа',
+        toastAdStepDone: (cur, target, perAd) => `+${perAd} UTYA за просмотр! Утёнок ${cur}/${target}`,
+        toastAdRewardClaimed: (reward) => `Бонус +${reward} UTYA за 5 реклам получен! Следующие 5 просмотров через 6 часов.`,
+        toastAdCooldown: 'Следующий показ пяти просмотров доступен через 6 часов',
         toastAdNotCompleted: 'Реклама не досмотрена до конца',
         toastAdUnavailable: 'Реклама AdsGram сейчас недоступна, попробуйте позже',
         bonusTabTitle: 'Бонусное поле',
@@ -2847,8 +3647,7 @@
         withdrawNoWalletStatus: 'Кошелёк не подключён. Оплата не прошла, заявка не создана.',
         withdrawSuccessStatus: 'Оплата подтверждена! Заявка на вывод создана.',
         withdrawCancelledStatus: 'Платёж отменён или не прошёл. Заявка на вывод не создана.',
-        toastClaimed: (reward) => `+${reward} UTYA зачислено! Новый отсчёт 3ч запущен.`,
-        toastClaimStreakReward: (reward) => `+${reward} UTYA за серию из 3 клеймов подряд!`,
+        toastClaimed: (reward, hours) => `+${reward} UTYA зачислено! Новый цикл ${hours}ч запущен.`,
         toastBoostActivated: (name, mult) => `Буст ${name} (${mult}x) активирован!`,
         toastCheckin: (day, reward) => `+${reward} UTYA за ${day}-й день чекина!`,
         toastBonus: (bonus) => `+${bonus} UTYA бонус за покупку буста!`,
@@ -2867,9 +3666,21 @@
       en: {
         htmlLang: 'en',
         toggleBtn: 'RU',
-        brandStripTag: 'UTYA TON MINE',
-        brandStripMeta: '3H CYCLES • TON BOOSTS',
         topBoostBadge: 'BOOST UP TO 50×',
+        hourShort: 'h',
+        sectorSwitcherTitle: 'Mining Sectors',
+        sectorCycleStage: (phase, pct) => `Phase ${phase}/4 • ${pct}%`,
+        sectorActiveLabel: 'ACTIVE',
+        sectorOpenLabel: 'UNLOCKED',
+        sectorUnlockPrefix: 'UNLOCK',
+        sectorConfirmTitle: 'Confirm Sector Purchase',
+        sectorConfirmSub: (name, cost) => `Unlock "${name}" for ${cost} UTYA?`,
+        sectorConfirmNameLabel: 'Sector:',
+        sectorConfirmParamLabel: 'Specs:',
+        sectorConfirmCostLabel: 'Cost:',
+        confirmSectorBuyBtn: 'Confirm Purchase',
+        toastSectorSelected: (name, hours) => `Sector "${name}" • ${hours}h cycle`,
+        toastSectorNeedCoins: (cost, name) => `Need ${cost} UTYA to unlock "${name}"`,
         hourlySuffix: '/h',
         connectWallet: 'Connect TON',
         disconnectWallet: 'Disconnect',
@@ -2891,10 +3702,6 @@
         perClaimLabel: 'Per claim:',
         dailyLabel: 'Daily (8×):',
         days7Label: '7 days:',
-        claimStreakTitle: 'Claim Streak',
-        claimStreakSub: (cur, target) => `${target} claims in a row • ${cur}/${target}`,
-        claimStreakClaimBtn: (reward) => `CLAIM +${reward}`,
-        claimStreakLockedBtn: (cur, target) => `${cur}/${target}`,
         walletConnectTaskTitle: 'Connect TON Wallet',
         walletConnectTaskSubConnected: 'Wallet connected — reward ready',
         walletConnectTaskSubPending: 'Connect your TON wallet to unlock the reward',
@@ -2952,17 +3759,17 @@
         navBonus: 'Bonus',
         navInvite: 'Invite',
         navWallet: 'Wallet',
-        adFlockTitle: '15 Ducks for Ads',
-        adFlockSubtitle: 'Watch 15 AdsGram ads and claim 100 UTYA. Next round unlocks in 3 hours.',
-        adFlockRewardHintHtml: 'Reward for 15 views: <b>100 UTYA</b>',
-        adFlockNextInPrefix: 'Next round in:',
+        adFlockTitle: '5 Ducks for Ads',
+        adFlockSubtitle: 'Watch 5 AdsGram ads (5 UTYA per view) and claim 25 UTYA. The next set of 5 views unlocks in 6 hours.',
+        adFlockRewardHintHtml: '5 UTYA per view • Total for 5: <b>25 UTYA</b>',
+        adFlockNextInPrefix: 'Next 5 views in:',
         adFlockReadyText: 'Ready to watch',
         adFlockWatchBtn: (cur, target) => `WATCH AD (${cur}/${target})`,
         adFlockClaimBtn: (reward) => `CLAIM +${reward} UTYA`,
         adFlockCooldownBtn: (clock) => `IN ${clock}`,
-        toastAdStepDone: (cur, target) => `Ad counted! Duck ${cur}/${target}`,
-        toastAdRewardClaimed: (reward) => `+${reward} UTYA claimed! Next round in 3 hours.`,
-        toastAdCooldown: 'Next ad round unlocks in 3 hours',
+        toastAdStepDone: (cur, target, perAd) => `+${perAd} UTYA earned! Duck ${cur}/${target}`,
+        toastAdRewardClaimed: (reward) => `+${reward} UTYA bonus claimed for 5 ads! Next 5 views in 6 hours.`,
+        toastAdCooldown: 'Next set of 5 ad views unlocks in 6 hours',
         toastAdNotCompleted: 'Ad was not completed',
         toastAdUnavailable: 'AdsGram ad is unavailable right now, try again later',
         bonusTabTitle: 'Bonus Grid',
@@ -3016,8 +3823,7 @@
         withdrawNoWalletStatus: 'Wallet is not connected. Payment failed, withdrawal request not created.',
         withdrawSuccessStatus: 'Payment confirmed! Withdrawal request created.',
         withdrawCancelledStatus: 'Payment cancelled or failed. Withdrawal request not created.',
-        toastClaimed: (reward) => `+${reward} UTYA claimed! New 3h cycle started.`,
-        toastClaimStreakReward: (reward) => `+${reward} UTYA for 3 claims in a row!`,
+        toastClaimed: (reward, hours) => `+${reward} UTYA claimed! New ${hours}h cycle started.`,
         toastBoostActivated: (name, mult) => `${name} (${mult}x) boost activated!`,
         toastCheckin: (day, reward) => `+${reward} UTYA for Day ${day} check-in!`,
         toastBonus: (bonus) => `+${bonus} UTYA boost purchase bonus!`,
@@ -3069,6 +3875,8 @@
       balance: 0,
       multiplier: 1,
       planName: 'FREE 1X',
+      activeSector: 1,
+      unlockedSectors: { 1: true },
       readyToClaim: true,
       cycleEndTime: null,
       walletAddress: null,
@@ -3077,8 +3885,6 @@
       lastCheckinAt: null,
       checkinCollapsed: false,
       watchCollapsed: false,
-      claimStreak: 0,
-      claimStreakReady: false,
       withdrawn: 0,
       refEarned: 0,
       activeReferrals: 0,
@@ -3133,7 +3939,7 @@
       const now = Date.now();
       const cd = syncAdFlockCooldown(now);
       const cur = Math.max(0, Math.min(AD_FLOCK_TARGET, Number(state.adFlockProgress || 0)));
-      const completed15 = !cd.coolingDown && cur >= AD_FLOCK_TARGET;
+      const completedCycle = !cd.coolingDown && cur >= AD_FLOCK_TARGET;
 
       const titleEl = document.getElementById('adFlockTitle');
       const subEl = document.getElementById('adFlockSubtitle');
@@ -3177,7 +3983,7 @@
         } else if (cd.coolingDown) {
           btnEl.disabled = true;
           btnEl.innerText = tr.adFlockCooldownBtn(formatDurationClock(cd.msLeft));
-        } else if (completed15) {
+        } else if (completedCycle) {
           btnEl.disabled = false;
           btnEl.innerText = tr.adFlockClaimBtn(AD_FLOCK_REWARD_UTYA);
         } else {
@@ -3237,12 +4043,17 @@
       try {
         await adsgramController.show();
         const nextCount = Math.min(AD_FLOCK_TARGET, Number(state.adFlockProgress || 0) + 1);
+        state.balance = Number(state.balance || 0) + AD_PER_VIEW_UTYA;
         state.adFlockProgress = nextCount;
         state.adWatchedCount = Number(state.adWatchedCount || 0) + 1;
+        state.adEarnedUtya = Number(state.adEarnedUtya || 0) + AD_PER_VIEW_UTYA;
+        if (nextCount >= AD_FLOCK_TARGET) {
+          state.adFlockCooldownUntil = now + AD_FLOCK_COOLDOWN_MS;
+        }
         saveState();
 
         if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
-        showToast(tr.toastAdStepDone(nextCount, AD_FLOCK_TARGET));
+        showToast(tr.toastAdStepDone(nextCount, AD_FLOCK_TARGET, AD_PER_VIEW_UTYA));
       } catch (err) {
         showToast(tr.toastAdNotCompleted);
       } finally {
@@ -3545,6 +4356,7 @@
         const coins = Number(cell.coins || 0);
         state.balance += coins;
         saveState();
+        publishBonus50FeedEntry(index + 1, { type: 'coins', coins }, user);
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
         showToast(tr.toastBonusCoins(coins));
       } else if (cell.type === 'boost_1h') {
@@ -3553,6 +4365,7 @@
         state.bonusTempBoostUntil = Math.max(currentUntil, now) + duration;
         state.bonusTempBoostLabel = 'BONUS 3X • 1H';
         saveState();
+        publishBonus50FeedEntry(index + 1, { type: 'boost_1h' }, user);
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
         showToast(tr.toastBonusBoost1h);
       } else if (cell.type === 'boost_9h') {
@@ -3561,10 +4374,12 @@
         state.bonusTempBoostUntil = Math.max(currentUntil, now) + duration;
         state.bonusTempBoostLabel = 'GRAND 3X • 9H';
         saveState();
+        publishBonus50FeedEntry(index + 1, { type: 'boost_9h' }, user);
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
         showToast(tr.toastBonusBoost9h);
       } else {
         saveState();
+        publishBonus50FeedEntry(index + 1, { type: 'bomb' }, user);
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
         showToast(tr.toastBonusBomb);
       }
@@ -3669,48 +4484,6 @@
       }
     }
 
-    function claimStreakReward() {
-      if (!state.claimStreakReady) return;
-      const tr = t();
-      state.balance += CLAIM_STREAK_REWARD;
-      state.claimStreak = 0;
-      state.claimStreakReady = false;
-      saveState();
-      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-      showToast(tr.toastClaimStreakReward(CLAIM_STREAK_REWARD));
-      updateUI();
-    }
-
-    function renderClaimStreakUI() {
-      const tr = t();
-      const cur = state.claimStreakReady
-        ? CLAIM_STREAK_TARGET
-        : Math.max(0, Math.min(CLAIM_STREAK_TARGET, Number(state.claimStreak || 0)));
-
-      document.getElementById('claimStreakTitleText').innerText = tr.claimStreakTitle;
-      document.getElementById('claimStreakSubText').innerText = tr.claimStreakSub(cur, CLAIM_STREAK_TARGET);
-
-      const segs = document.querySelectorAll('#claimStreakStepsBar .streak-step-seg');
-      segs.forEach((seg, idx) => {
-        seg.classList.toggle('filled', idx < cur);
-      });
-
-      const btn = document.getElementById('claimStreakBtn');
-      if (!btn) return;
-      if (state.claimStreakReady) {
-        btn.disabled = false;
-        btn.classList.remove('locked', 'done');
-        btn.innerText = tr.claimStreakClaimBtn(CLAIM_STREAK_REWARD);
-        btn.onclick = claimStreakReward;
-      } else {
-        btn.disabled = true;
-        btn.classList.remove('done');
-        btn.classList.add('locked');
-        btn.innerText = tr.claimStreakLockedBtn(cur, CLAIM_STREAK_TARGET);
-        btn.onclick = null;
-      }
-    }
-
     function claimWalletConnectReward() {
       if (!state.walletAddress || state.walletRewardClaimed) return;
       const tr = t();
@@ -3754,26 +4527,35 @@
       }
     }
 
-    function syncMiningTimer() {
+    function syncMiningTimer(now = Date.now()) {
+      const sector = getActiveSector();
+      const cycleSeconds = Number(sector.cycleSeconds || BASE_CYCLE_SECONDS);
+
       if (state.readyToClaim) {
-        return { ready: true, secondsLeft: 0, progress: 1 };
+        return { ready: true, canClaimNow: true, secondsLeft: 0, progress: 1, cycleSeconds };
       }
       if (!state.cycleEndTime || typeof state.cycleEndTime !== 'number') {
         state.readyToClaim = true;
         state.cycleEndTime = null;
-        return { ready: true, secondsLeft: 0, progress: 1 };
+        return { ready: true, canClaimNow: true, secondsLeft: 0, progress: 1, cycleSeconds };
       }
-      const remainingMs = state.cycleEndTime - Date.now();
+      const remainingMs = state.cycleEndTime - now;
       if (remainingMs <= 0) {
         state.readyToClaim = true;
         state.cycleEndTime = null;
         saveState();
-        return { ready: true, secondsLeft: 0, progress: 1 };
+        return { ready: true, canClaimNow: true, secondsLeft: 0, progress: 1, cycleSeconds };
       }
       const secondsLeft = Math.max(0, Math.ceil(remainingMs / 1000));
-      const clampedLeft = Math.min(CYCLE_SECONDS, secondsLeft);
-      const progress = Math.max(0, Math.min(1, 1 - (clampedLeft / CYCLE_SECONDS)));
-      return { ready: false, secondsLeft: clampedLeft, progress };
+      const clampedLeft = Math.min(cycleSeconds, secondsLeft);
+      const progress = Math.max(0, Math.min(1, 1 - (clampedLeft / cycleSeconds)));
+      return {
+        ready: false,
+        canClaimNow: Boolean(sector.anytimeClaim),
+        secondsLeft: clampedLeft,
+        progress,
+        cycleSeconds
+      };
     }
 
     function extractStartParam() {
@@ -4097,8 +4879,8 @@
       const tr = t();
       document.documentElement.lang = tr.htmlLang;
       document.getElementById('langToggleBtn').innerText = tr.toggleBtn;
-      document.getElementById('brandStripMeta').innerText = tr.brandStripMeta;
       document.getElementById('topBoostBadge').innerText = tr.topBoostBadge;
+      renderBonusTicker();
 
       document.getElementById('minedLabelText').innerText = tr.minedLabel;
       document.getElementById('claimBtnPrefix').innerText = tr.claimPrefix;
@@ -4154,6 +4936,23 @@
       document.getElementById('navBonusLabel').innerText = tr.navBonus;
       document.getElementById('navInviteLabel').innerText = tr.navInvite;
       document.getElementById('navWalletLabel').innerText = tr.navWallet;
+
+      document.getElementById('sectorConfirmTitle').innerText = tr.sectorConfirmTitle;
+      document.getElementById('sectorConfirmNameLabel').innerText = tr.sectorConfirmNameLabel;
+      document.getElementById('sectorConfirmParamLabel').innerText = tr.sectorConfirmParamLabel;
+      document.getElementById('sectorConfirmCostLabel').innerText = tr.sectorConfirmCostLabel;
+      document.getElementById('confirmSectorBuyBtn').innerText = tr.confirmSectorBuyBtn;
+      document.getElementById('sectorCancelBtn').innerText = tr.payCancelBtn;
+
+      if (pendingSectorPurchase) {
+        const sName = currentLang === 'en' ? pendingSectorPurchase.nameEn : pendingSectorPurchase.nameRu;
+        const sPerk = currentLang === 'en' ? pendingSectorPurchase.perkEn : pendingSectorPurchase.perkRu;
+        const cost = Number(pendingSectorPurchase.unlockCost || 0);
+        document.getElementById('sectorConfirmSub').innerText = tr.sectorConfirmSub(sName, cost);
+        document.getElementById('sectorConfirmNameVal').innerText = `${pendingSectorPurchase.code} • ${sName}`;
+        document.getElementById('sectorConfirmParamVal').innerText = sPerk;
+        document.getElementById('sectorConfirmCostVal').innerText = `${cost} UTYA`;
+      }
 
       document.getElementById('payAmountLabel').innerText = tr.payAmountLabel;
       document.getElementById('payMultLabel').innerText = tr.payMultLabel;
@@ -4336,6 +5135,10 @@
     function loadSavedState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('utya_ton_mine_state_v12')
+          || localStorage.getItem('utya_ton_mine_state_v11')
+          || localStorage.getItem('utya_ton_mine_state_v10')
+          || localStorage.getItem('utya_ton_mine_state_v9')
           || localStorage.getItem('utya_ton_mine_state_v8')
           || localStorage.getItem('utya_ton_mine_state_v7')
           || localStorage.getItem('utya_ton_mine_state_v6')
@@ -4349,16 +5152,23 @@
         const isCooldownExpired = Boolean(parsed.dailyCheckedIn)
           && (!parsedLastCheckinAt || (Date.now() - parsedLastCheckinAt >= CHECKIN_COOLDOWN_MS));
 
+        const unlockedMap = {
+          1: true,
+          ...(parsed.unlockedSectors && typeof parsed.unlockedSectors === 'object' ? parsed.unlockedSectors : {})
+        };
+        const chosenSector = Math.max(1, Math.min(MINING_SECTORS.length, Number(parsed.activeSector || 1)));
+        const safeActiveSector = (chosenSector === 1 || unlockedMap[String(chosenSector)]) ? chosenSector : 1;
+
         state = {
           ...state,
           ...parsed,
+          activeSector: safeActiveSector,
+          unlockedSectors: unlockedMap,
           walletRewardClaimed: Boolean(parsed.walletRewardClaimed),
           streak: Math.max(0, Math.min(CHECKIN_MAX_DAYS, Number(parsed.streak || 0))),
           lastCheckinAt: parsedLastCheckinAt,
           checkinCollapsed: Boolean(parsed.checkinCollapsed),
           watchCollapsed: Boolean(parsed.watchCollapsed),
-          claimStreak: Number(parsed.claimStreak || 0),
-          claimStreakReady: Boolean(parsed.claimStreakReady),
           claimedBonusFromRefs: parsed.claimedBonusFromRefs || {},
           adWatchedCount: Number(parsed.adWatchedCount || 0),
           adEarnedUtya: Number(parsed.adEarnedUtya || 0),
@@ -4392,6 +5202,8 @@
           balance: state.balance,
           multiplier: state.multiplier,
           planName: state.planName,
+          activeSector: state.activeSector,
+          unlockedSectors: state.unlockedSectors,
           readyToClaim: state.readyToClaim,
           cycleEndTime: state.cycleEndTime,
           walletRewardClaimed: state.walletRewardClaimed,
@@ -4399,8 +5211,6 @@
           lastCheckinAt: state.lastCheckinAt,
           checkinCollapsed: state.checkinCollapsed,
           watchCollapsed: state.watchCollapsed,
-          claimStreak: state.claimStreak,
-          claimStreakReady: state.claimStreakReady,
           withdrawn: state.withdrawn,
           refEarned: state.refEarned,
           activeReferrals: state.activeReferrals,
@@ -4433,6 +5243,8 @@
     loadSavedState();
     syncBonusState(Date.now(), null);
     syncAdFlockCooldown(Date.now());
+    bonus50Feed = loadCachedBonusFeed();
+    renderBonusTicker();
     initAdsgram();
 
     const user = tg.initDataUnsafe?.user;
@@ -4440,6 +5252,7 @@
     firebaseReferralList = loadCachedReferralList(sanitizeFirebaseKey(user?.id));
     recordIncomingReferralIfPresent(user);
     syncReferralsFromFirebase(user);
+    syncBonus50FeedFromFirebase();
     registerAndSyncTotalUsers(user);
 
     let tonConnectUI = null;
@@ -4565,28 +5378,33 @@
       const now = Date.now();
       syncBonusState(now, null);
       syncAdFlockCooldown(now);
-      const effectiveMult = getEffectiveMiningMultiplier(now);
       const effectivePlan = getEffectivePlanLabel(now);
-      const claimReward = BASE_REWARD * effectiveMult;
-      const hourlyRate = Number((claimReward / 3).toFixed(1));
+      const { effectiveMult, sector, hourlyRate, cycleReward } = getMiningRates(now);
+      const hourlyRateDisplay = formatDisplayNumber(hourlyRate, 2);
 
       syncDailyCheckinCooldown();
 
-      document.getElementById('headerBalance').innerText = state.balance.toLocaleString('ru-RU');
+      document.getElementById('headerBalance').innerText = formatDisplayNumber(state.balance, 2);
       document.getElementById('headerUsd').innerText = formatUsdAmount(state.balance);
-      document.getElementById('walletAvailable').innerText = state.balance.toLocaleString('ru-RU');
-      document.getElementById('totalWithdrawn').innerText = `${state.withdrawn.toLocaleString('ru-RU')} UTYA`;
+      document.getElementById('walletAvailable').innerText = formatDisplayNumber(state.balance, 2);
+      document.getElementById('totalWithdrawn').innerText = `${Number(state.withdrawn || 0).toLocaleString('ru-RU')} UTYA`;
 
       document.getElementById('currentPlanBadge').innerText = effectivePlan;
       document.getElementById('multiplierText').innerText = `${effectiveMult}x`;
-      document.getElementById('hourlyRateText').innerText = `+${hourlyRate}${tr.hourlySuffix}`;
-      document.getElementById('claimBtnAmount').innerText = claimReward;
+      document.getElementById('hourlyRateText').innerText = `+${hourlyRateDisplay}${tr.hourlySuffix}`;
+
+      const minedMultBadge = document.getElementById('minedMultBadge');
+      if (minedMultBadge) {
+        minedMultBadge.innerText = `${effectiveMult}×`;
+      }
 
       const oilFill = document.getElementById('oilCycleFill');
       const barrelFillRect = document.getElementById('barrelFillRect');
-      const timerState = syncMiningTimer();
+      const minedPctEl = document.getElementById('minedCyclePct');
+      const timerState = syncMiningTimer(now);
 
       const fillPct = timerState.ready ? 1 : timerState.progress;
+      const pctInt = Math.max(0, Math.min(100, Math.round(fillPct * 100)));
       const barrelBodyHeight = 64;
       const filledHeight = Math.round(barrelBodyHeight * fillPct);
       if (barrelFillRect) {
@@ -4594,25 +5412,32 @@
         barrelFillRect.setAttribute('height', String(filledHeight));
       }
 
-      if (timerState.ready) {
-        document.getElementById('minedAmount').innerText = claimReward;
-        document.getElementById('minedUsd').innerText = formatUsdAmount(claimReward);
-        document.getElementById('timerText').innerText = tr.readyText;
-        document.getElementById('claimBtn').disabled = false;
-        if (oilFill) oilFill.style.width = '100%';
-      } else {
-        const currentMined = Number((claimReward * timerState.progress).toFixed(2));
-        document.getElementById('minedAmount').innerText = currentMined;
-        document.getElementById('minedUsd').innerText = formatUsdAmount(currentMined);
-        document.getElementById('timerText').innerText = formatTime(timerState.secondsLeft);
-        document.getElementById('claimBtn').disabled = true;
-        if (oilFill) oilFill.style.width = `${Math.round(timerState.progress * 100)}%`;
+      if (minedPctEl) {
+        minedPctEl.innerText = `${pctInt}%`;
       }
 
+      const accruedAmount = timerState.ready ? cycleReward : (cycleReward * timerState.progress);
+      const accruedDisplay = formatDisplayNumber(accruedAmount, 2);
+
+      document.getElementById('minedAmount').innerText = accruedDisplay;
+      document.getElementById('minedUsd').innerText = formatUsdAmount(accruedAmount);
+      document.getElementById('claimBtnAmount').innerText = accruedDisplay;
+
+      if (timerState.ready) {
+        document.getElementById('timerText').innerText = tr.readyText;
+        document.getElementById('claimBtn').disabled = false;
+      } else {
+        document.getElementById('timerText').innerText = formatTime(timerState.secondsLeft);
+        document.getElementById('claimBtn').disabled = !timerState.canClaimNow;
+      }
+
+      if (oilFill) oilFill.style.width = `${pctInt}%`;
+
+      renderBonusTicker();
+      renderSectorsUI(fillPct);
       renderAdFlockUI();
       renderBonusGridUI();
       renderCheckinUI();
-      renderClaimStreakUI();
       renderWalletConnectTaskUI();
       renderReferralsUI();
       renderWithdrawHistory();
@@ -4629,33 +5454,27 @@
     }
 
     function claimTokens() {
-      const timerState = syncMiningTimer();
-      if (!timerState.ready) return;
+      const now = Date.now();
+      const timerState = syncMiningTimer(now);
+      if (!timerState.ready && !timerState.canClaimNow) return;
+
       const tr = t();
-      const effectiveMult = getEffectiveMiningMultiplier(Date.now());
-      const reward = BASE_REWARD * effectiveMult;
+      const { sector, cycleReward } = getMiningRates(now);
+      const rawReward = timerState.ready ? cycleReward : (cycleReward * timerState.progress);
+      const reward = Number(rawReward.toFixed(2));
+      if (reward <= 0) return;
 
       flyDuckFlockToBalance();
 
-      state.balance += reward;
+      state.balance = Number((Number(state.balance || 0) + reward).toFixed(2));
       state.readyToClaim = false;
-      state.cycleEndTime = Date.now() + (CYCLE_SECONDS * 1000);
-
-      if (!state.claimStreakReady) {
-        const nextStreak = Number(state.claimStreak || 0) + 1;
-        if (nextStreak >= CLAIM_STREAK_TARGET) {
-          state.claimStreak = CLAIM_STREAK_TARGET;
-          state.claimStreakReady = true;
-        } else {
-          state.claimStreak = nextStreak;
-        }
-      }
+      state.cycleEndTime = now + (sector.cycleSeconds * 1000);
 
       activateIncomingReferralOnFirstClaim(user);
 
       saveState();
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-      showToast(tr.toastClaimed(reward));
+      showToast(tr.toastClaimed(formatDisplayNumber(reward, 2), sector.cycleHours));
       updateUI();
     }
 
@@ -4869,8 +5688,8 @@
       const reward = getCheckinDayReward(nextDay);
       state.balance += reward;
       state.streak = nextDay;
-      state.dailyCheckedIn = true;
       state.lastCheckinAt = Date.now();
+      state.dailyCheckedIn = true;
 
       saveState();
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
@@ -4878,118 +5697,128 @@
       updateUI();
     }
 
+    function connectWallet() {
+      const tr = t();
+      if (!tonConnectUI) {
+        showToast(tr.toastOpenInTg);
+        return;
+      }
+      if (state.walletAddress) {
+        tonConnectUI.disconnect();
+      } else {
+        tonConnectUI.openModal();
+      }
+    }
+
+    function copyContractAddress() {
+      const tr = t();
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(TOKEN_CONTRACT_ADDRESS).catch(() => {});
+      }
+      showToast(tr.contractCopied);
+    }
+
     function setMaxWithdraw() {
-      document.getElementById('withdrawInput').value = state.balance;
+      document.getElementById('withdrawInput').value = Math.floor(Number(state.balance || 0));
     }
 
     function submitWithdraw() {
       const tr = t();
-      const amount = Number(document.getElementById('withdrawInput').value);
-      if (amount < MIN_WITHDRAW_UTYA) {
+      const val = Number(document.getElementById('withdrawInput').value);
+      if (!val || val < MIN_WITHDRAW_UTYA) {
         showToast(tr.toastMinWithdraw);
         return;
       }
-      if (amount > state.balance) {
+      if (val > state.balance) {
         showToast(tr.toastNoFunds);
         return;
       }
-      openWithdrawPaymentModal(amount);
+      openWithdrawPaymentModal(val);
     }
 
-    function switchTab(tabName, el) {
-      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      document.getElementById(`tab-${tabName}`).classList.add('active');
-      if (el) {
-        el.classList.add('active');
-      } else {
-        document.querySelector(`.nav-item[data-tab="${tabName}"]`)?.classList.add('active');
+    function copyRefLink() {
+      const tr = t();
+      const uid = user?.id || '123456';
+      const link = buildReferralLink(uid);
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(link).catch(() => {});
       }
-      if (tabName === 'bonus') {
-        syncBonusState(Date.now(), 'tab');
-        syncAdFlockCooldown(Date.now());
-        renderAdFlockUI();
-        renderBonusGridUI();
-      } else if (tabName === 'invite') {
-        syncReferralsFromFirebase(user);
+      showToast(tr.toastRefCopied);
+    }
+
+    function shareRefLink() {
+      const tr = t();
+      const uid = user?.id || '123456';
+      const link = buildReferralLink(uid);
+      const shareText = `${tr.toastShareText}\n${INVITE_PREVIEW_IMAGE}`;
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(shareText)}`;
+      if (tg && typeof tg.openTelegramLink === 'function') {
+        tg.openTelegramLink(shareUrl);
+      } else if (tg && typeof tg.openLink === 'function') {
+        tg.openLink(shareUrl);
+      } else {
+        window.open(shareUrl, '_blank', 'noopener,noreferrer');
       }
     }
 
     function scrollToBoosts() {
-      document.getElementById('boostsSection').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function connectWallet() {
-      const tr = t();
-      if (tonConnectUI) {
-        state.walletAddress ? tonConnectUI.disconnect() : tonConnectUI.openModal();
-      } else {
-        showToast(tr.toastOpenInTg);
+      const el = document.getElementById('boostsSection');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
-    }
-
-    function copyText(text, msg) {
-      navigator.clipboard.writeText(text);
-      showToast(msg);
-    }
-
-    function copyContractAddress() {
-      copyText(TOKEN_CONTRACT_ADDRESS, t().contractCopied);
-    }
-
-    function copyRefLink() {
-      const uid = user?.id || '123456';
-      copyText(buildReferralLink(uid), t().toastRefCopied);
-    }
-
-    function shareRefLink() {
-      const uid = user?.id || '123456';
-      const url = encodeURIComponent(buildReferralLink(uid));
-      const text = encodeURIComponent(t().toastShareText);
-      tg.openTelegramLink(`https://t.me/share/url?url=${url}&text=${text}`);
     }
 
     function refreshMarket(showFeedback = false) {
       fetchLiveTokenPrice(showFeedback);
     }
 
-    setInterval(() => {
-      const now = Date.now();
-      const wasCheckedIn = state.dailyCheckedIn;
-      const cooldown = syncDailyCheckinCooldown();
-      const prevTempUntil = Number(state.bonusTempBoostUntil || 0);
-      const prevAdCooldown = Number(state.adFlockCooldownUntil || 0);
-      syncBonusState(now, 'tick');
-      syncAdFlockCooldown(now);
-      const tempChanged = prevTempUntil > 0 && !state.bonusTempBoostUntil;
-      const adCooldownEnded = prevAdCooldown > 0 && !state.adFlockCooldownUntil;
+    function switchTab(tabName, navEl = null) {
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`tab-${tabName}`).classList.add('active');
 
-      if ((!state.readyToClaim && state.cycleEndTime) || (wasCheckedIn && cooldown.ready) || tempChanged || adCooldownEnded) {
-        updateUI();
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      if (navEl) {
+        navEl.classList.add('active');
       } else {
-        renderBonusGridUI();
-        renderAdFlockUI();
+        const targetNav = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
+        if (targetNav) targetNav.classList.add('active');
       }
+
+      if (tabName === 'bonus') {
+        syncBonusState(Date.now(), 'tab');
+        syncAdFlockCooldown(Date.now());
+        syncBonus50FeedFromFirebase();
+      }
+      if (tabName === 'invite') {
+        syncReferralsFromFirebase(user);
+      }
+
+      updateUI();
+    }
+
+    setInterval(() => {
+      syncBonusState(Date.now(), 'tick');
+      syncAdFlockCooldown(Date.now());
+      updateUI();
     }, 1000);
 
     setInterval(() => {
-      triggerBarrelDuckDrop();
-    }, 2000);
-
-    setInterval(() => {
-      fetchLiveTokenPrice(false);
-    }, 60000);
+      syncBonus50FeedFromFirebase();
+    }, 15000);
 
     setInterval(() => {
       syncReferralsFromFirebase(user);
       registerAndSyncTotalUsers(user);
     }, 20000);
 
+    setInterval(() => {
+      fetchLiveTokenPrice(false);
+    }, 30000);
+
     initBlurrySnow();
     applyStaticTranslations();
     renderTokenMarket();
     updateUI();
-    triggerBarrelDuckDrop();
     fetchLiveTokenPrice(false);
   </script>
 </body>
