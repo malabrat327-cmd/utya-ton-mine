@@ -309,11 +309,6 @@
       font-weight: 700;
     }
 
-    .ticker-bomb {
-      color: #fca5a5;
-      font-weight: 800;
-    }
-
     .ticker-sep {
       color: var(--ink-muted);
       font-weight: 700;
@@ -2774,20 +2769,20 @@
     const BONUS_CELLS_COUNT = 50;
     const BONUS_ATTEMPT_COOLDOWN_MS = 30 * 60 * 1000;
     const BONUS_MISSED_EXPIRE_MS = 2 * 60 * 60 * 1000;
-    const BONUS_FEED_LIMIT = 24;
-    const BONUS_FEED_CACHE_KEY = 'utya_bonus_50_feed_v1';
+    const BONUS_FEED_LIMIT = 30;
+    const BONUS_FEED_CACHE_KEY = 'utya_bonus_50_winners_v2';
     const STORAGE_KEY = 'utya_ton_mine_state_v13';
     const TOTAL_USERS_CACHE_KEY = 'utya_total_users_cache_v2';
     const ACTIVE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
     const LANG_KEY = 'utya_lang_v1';
 
-    const FALLBACK_LIVE_TICKER_ENTRIES = [
-      { id: 'live_1', user: '@utya_hunter', cell: 14, kind: 'coins', coins: 50, createdAt: 0 },
-      { id: 'live_2', user: '@ton_duck99', cell: 27, kind: 'boost_1h', coins: 0, createdAt: 0 },
-      { id: 'live_3', user: '@crypto_pond', cell: 8, kind: 'coins', coins: 20, createdAt: 0 },
-      { id: 'live_4', user: '@nebula_miner', cell: 41, kind: 'boost_9h', coins: 0, createdAt: 0 },
-      { id: 'live_5', user: '@quack_ton', cell: 19, kind: 'bomb', coins: 0, createdAt: 0 },
-      { id: 'live_6', user: '@duck_vault', cell: 33, kind: 'coins', coins: 20, createdAt: 0 }
+    const FALLBACK_WINNERS_TICKER_ENTRIES = [
+      { id: 'win_1', user: '@utya_hunter', cell: 14, kind: 'coins', coins: 50, createdAt: 0 },
+      { id: 'win_2', user: '@ton_duck99', cell: 27, kind: 'boost_1h', coins: 0, createdAt: 0 },
+      { id: 'win_3', user: '@crypto_pond', cell: 8, kind: 'coins', coins: 20, createdAt: 0 },
+      { id: 'win_4', user: '@nebula_miner', cell: 41, kind: 'boost_9h', coins: 0, createdAt: 0 },
+      { id: 'win_5', user: '@duck_vault', cell: 33, kind: 'coins', coins: 20, createdAt: 0 },
+      { id: 'win_6', user: '@quack_master', cell: 19, kind: 'coins', coins: 10, createdAt: 0 }
     ];
 
     const MINING_SECTORS = [
@@ -2909,6 +2904,14 @@
         .replace(/'/g, '&#39;');
     }
 
+    function isWinningBonusOutcome(outcome) {
+      const kind = String(outcome?.kind || outcome?.type || '').toLowerCase();
+      if (kind === 'bomb') return false;
+      if (kind === 'coins') return Number(outcome?.coins || 0) > 0;
+      if (kind === 'boost_1h' || kind === 'boost_9h') return true;
+      return false;
+    }
+
     function getCurrentActorLabel(tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user) {
       const uname = String(tgUser?.username || '').trim().replace(/^@+/, '');
       if (uname) return `@${uname}`;
@@ -2941,7 +2944,8 @@
       try {
         const raw = localStorage.getItem(BONUS_FEED_CACHE_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(item => item && typeof item === 'object' && isWinningBonusOutcome(item));
       } catch (e) {
         return [];
       }
@@ -2949,20 +2953,27 @@
 
     function saveCachedBonusFeed(list) {
       try {
-        localStorage.setItem(BONUS_FEED_CACHE_KEY, JSON.stringify((list || []).slice(0, BONUS_FEED_LIMIT)));
+        const winnersOnly = (list || [])
+          .filter(item => item && typeof item === 'object' && isWinningBonusOutcome(item))
+          .slice(0, BONUS_FEED_LIMIT);
+        localStorage.setItem(BONUS_FEED_CACHE_KEY, JSON.stringify(winnersOnly));
       } catch (e) {}
     }
 
     function getOnlineTickerEntries() {
-      const realList = Array.isArray(bonus50Feed) ? bonus50Feed.slice(0, BONUS_FEED_LIMIT) : [];
-      const seenIds = new Set(realList.map(x => String(x.id)));
-      const merged = [...realList];
-      for (const fallback of FALLBACK_LIVE_TICKER_ENTRIES) {
+      const realWinners = Array.isArray(bonus50Feed)
+        ? bonus50Feed.filter(x => isWinningBonusOutcome(x)).slice(0, BONUS_FEED_LIMIT)
+        : [];
+      const seenIds = new Set(realWinners.map(x => String(x.id)));
+      const merged = [...realWinners];
+
+      for (const fallback of FALLBACK_WINNERS_TICKER_ENTRIES) {
         if (merged.length >= 12) break;
         if (!seenIds.has(fallback.id)) {
           merged.push(fallback);
         }
       }
+
       return merged;
     }
 
@@ -2974,15 +2985,13 @@
       const itemsHtml = list.map(entry => {
         const userLabel = escapeHtml(entry.user || '@player');
         const cellPart = entry.cell ? ` #${Number(entry.cell)}` : '';
-        const isBomb = entry.kind === 'bomb';
         const outcomeText = escapeHtml(
-          entry.customLabel || formatBonusOutcomeText({ type: entry.kind, coins: entry.coins }, currentLang)
+          formatBonusOutcomeText({ type: entry.kind, coins: entry.coins }, currentLang)
         );
-        const prizeClass = isBomb ? 'ticker-bomb' : 'ticker-prize';
         return `
           <span class="ticker-item">
             <span class="ticker-user">${userLabel}</span>${escapeHtml(cellPart)}
-            <span class="${prizeClass}">${outcomeText}</span>
+            <span class="ticker-prize">${outcomeText}</span>
           </span>
         `;
       }).join('<span class="ticker-sep">•</span>');
@@ -2991,16 +3000,19 @@
     }
 
     async function publishBonus50FeedEntry(cellNumber, outcome, tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user) {
+      if (!isWinningBonusOutcome(outcome)) return;
+
       const entry = {
         id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         user: getCurrentActorLabel(tgUser),
         cell: Number(cellNumber || 0) || null,
-        kind: outcome?.type || 'bomb',
-        coins: Number(outcome?.coins || 0),
+        kind: outcome.type,
+        coins: Number(outcome.coins || 0),
         createdAt: Date.now()
       };
 
-      bonus50Feed = [entry, ...bonus50Feed.filter(x => x.id !== entry.id)].slice(0, BONUS_FEED_LIMIT);
+      bonus50Feed = [entry, ...bonus50Feed.filter(x => x.id !== entry.id && isWinningBonusOutcome(x))]
+        .slice(0, BONUS_FEED_LIMIT);
       saveCachedBonusFeed(bonus50Feed);
       renderBonusTicker();
 
@@ -3026,22 +3038,25 @@
         const data = await res.json();
         if (!data || typeof data !== 'object') return;
 
-        const remoteItems = Object.entries(data)
+        const remoteWinners = Object.entries(data)
           .map(([key, item]) => {
             if (!item || typeof item !== 'object') return null;
+            const kind = String(item.kind || '');
+            const coins = Number(item.coins || 0);
+            if (!isWinningBonusOutcome({ kind, coins })) return null;
             return {
               id: String(item.id || key),
               user: String(item.user || '@player'),
               cell: Number(item.cell || 0) || null,
-              kind: String(item.kind || 'bomb'),
-              coins: Number(item.coins || 0),
+              kind,
+              coins,
               createdAt: Number(item.createdAt || 0)
             };
           })
           .filter(Boolean);
 
-        remoteItems.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        bonus50Feed = remoteItems.slice(0, BONUS_FEED_LIMIT);
+        remoteWinners.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        bonus50Feed = remoteWinners.slice(0, BONUS_FEED_LIMIT);
         saveCachedBonusFeed(bonus50Feed);
         renderBonusTicker();
       } catch (e) {}
@@ -4443,7 +4458,6 @@
         showToast(tr.toastBonusBoost9h);
       } else {
         saveState();
-        publishBonus50FeedEntry(index + 1, { type: 'bomb' }, user);
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
         showToast(tr.toastBonusBomb);
       }
@@ -5715,8 +5729,10 @@
         state.withdrawals.unshift({
           amount,
           feeTon: order.feeTon,
-          date: new Date().toLocaleString(currentLang === 'en' ? 'en-US' : 'ru-RU')
+          date: new Date().toLocaleString(currentLang === 'en' ? 'en-US' : 'ru-RU'),
+          status: 'PENDING'
         });
+
         document.getElementById('withdrawInput').value = '';
         saveState();
         updateUI();
@@ -5738,28 +5754,109 @@
     }
 
     function dailyCheckIn() {
-      syncDailyCheckinCooldown();
       const tr = t();
+      syncDailyCheckinCooldown();
       const completedDays = Math.max(0, Math.min(CHECKIN_MAX_DAYS, Number(state.streak || 0)));
       if (state.dailyCheckedIn || completedDays >= CHECKIN_MAX_DAYS) return;
 
       const nextDay = completedDays + 1;
       const reward = getCheckinDayReward(nextDay);
-      const now = Date.now();
-
       state.streak = nextDay;
-      state.lastCheckinAt = now;
       state.dailyCheckedIn = true;
+      state.lastCheckinAt = Date.now();
       state.balance += reward;
       saveState();
-
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
       showToast(tr.toastCheckin(nextDay, reward));
       updateUI();
     }
 
+    function switchTab(tabName, el) {
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      if (el) {
+        el.classList.add('active');
+      } else {
+        const matchingNav = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
+        if (matchingNav) matchingNav.classList.add('active');
+      }
+
+      if (tabName === 'invite') {
+        syncReferralsFromFirebase(user);
+      } else if (tabName === 'bonus') {
+        syncBonusState(Date.now(), 'tab');
+        syncBonus50FeedFromFirebase();
+        updateUI();
+      } else if (tabName === 'home') {
+        triggerBarrelDuckDrop();
+      }
+      registerAndSyncTotalUsers(user);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function scrollToBoosts() {
+      const homeTab = document.getElementById('tab-home');
+      if (homeTab && !homeTab.classList.contains('active')) {
+        switchTab('home');
+        setTimeout(() => {
+          document.getElementById('boostsSection')?.scrollIntoView({ behavior: 'smooth' });
+        }, 120);
+        return;
+      }
+      document.getElementById('boostsSection')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function refreshMarket(showFeedback = false) {
+      fetchLiveTokenPrice(showFeedback);
+    }
+
+    function copyContractAddress() {
+      if (navigator.clipboard) navigator.clipboard.writeText(TOKEN_CONTRACT_ADDRESS);
+      showToast(t().contractCopied);
+    }
+
+    function getShareLink() {
+      return buildReferralLink(user?.id || '123456');
+    }
+
+    function copyRefLink() {
+      const link = getShareLink();
+      if (navigator.clipboard) navigator.clipboard.writeText(link);
+      showToast(t().toastRefCopied);
+    }
+
+    function shareRefLink() {
+      const tr = t();
+      const link = getShareLink();
+      const text = encodeURIComponent(`${tr.toastShareText}\n${INVITE_PREVIEW_IMAGE}`);
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${text}`;
+      if (tg.openTelegramLink) {
+        tg.openTelegramLink(shareUrl);
+      } else if (tg.openLink) {
+        tg.openLink(shareUrl);
+      } else {
+        window.open(shareUrl, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    async function connectWallet() {
+      const tr = t();
+      if (!tonConnectUI) {
+        showToast(tr.toastOpenInTg);
+        return;
+      }
+      if (state.walletAddress) {
+        await tonConnectUI.disconnect();
+      } else {
+        await tonConnectUI.openModal();
+      }
+    }
+
     function setMaxWithdraw() {
-      document.getElementById('withdrawInput').value = Math.floor(state.balance);
+      const maxInt = Math.floor(Number(state.balance || 0));
+      document.getElementById('withdrawInput').value = maxInt > 0 ? maxInt : '';
     }
 
     function submitWithdraw() {
@@ -5776,94 +5873,22 @@
       openWithdrawPaymentModal(amount);
     }
 
-    function copyContractAddress() {
-      navigator.clipboard?.writeText(TOKEN_CONTRACT_ADDRESS).catch(() => {});
-      showToast(t().contractCopied);
-    }
-
-    function copyRefLink() {
-      const refLink = buildReferralLink(user?.id || '123456');
-      navigator.clipboard?.writeText(refLink).catch(() => {});
-      showToast(t().toastRefCopied);
-    }
-
-    function shareRefLink() {
-      const tr = t();
-      const refLink = buildReferralLink(user?.id || '123456');
-      const text = encodeURIComponent(`${tr.toastShareText}\n${INVITE_PREVIEW_IMAGE}`);
-      const url = encodeURIComponent(refLink);
-      window.open(`https://t.me/share/url?url=${url}&text=${text}`, '_blank');
-    }
-
-    async function connectWallet() {
-      const tr = t();
-      if (!tonConnectUI) {
-        showToast(tr.toastOpenInTg);
-        return;
-      }
-      if (tonConnectUI.account) {
-        await tonConnectUI.disconnect();
-        state.walletAddress = null;
-        syncWalletLabels();
-      } else {
-        await tonConnectUI.openModal();
-      }
-    }
-
-    function switchTab(tabName, navEl) {
-      document.querySelectorAll('.tab-view').forEach(tab => tab.classList.remove('active'));
-      document.getElementById(`tab-${tabName}`).classList.add('active');
-
-      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
-      const targetNav = navEl || document.querySelector(`.nav-item[data-tab="${tabName}"]`);
-      if (targetNav) targetNav.classList.add('active');
-
-      if (tabName === 'bonus') {
-        syncBonusState(Date.now(), 'tab');
-        syncAdFlockCooldown(Date.now());
-        syncBonus50FeedFromFirebase();
-      } else if (tabName === 'invite') {
-        syncReferralsFromFirebase(user);
-      }
-
-      updateUI();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function scrollToBoosts() {
-      switchTab('home');
-      setTimeout(() => {
-        document.getElementById('boostsSection')?.scrollIntoView({ behavior: 'smooth' });
-      }, 80);
-    }
-
-    function refreshMarket(showFeedback = false) {
-      fetchLiveTokenPrice(showFeedback);
-    }
-
+    initBlurrySnow();
     applyStaticTranslations();
     renderTokenMarket();
-    fetchLiveTokenPrice(false);
-    initBlurrySnow();
     updateUI();
+    fetchLiveTokenPrice(false);
 
     setInterval(() => {
-      const now = Date.now();
-      syncBonusState(now, 'tick');
-      syncAdFlockCooldown(now);
+      syncBonusState(Date.now(), 'tick');
       updateUI();
     }, 1000);
-
+    setInterval(() => fetchLiveTokenPrice(false), 30000);
     setInterval(() => {
-      triggerBarrelDuckDrop();
-    }, 2000);
-
-    setInterval(() => {
-      fetchLiveTokenPrice(false);
       syncReferralsFromFirebase(user);
       syncBonus50FeedFromFirebase();
       registerAndSyncTotalUsers(user);
-    }, 30000);
+    }, 15000);
   </script>
 </body>
 </html>
