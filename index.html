@@ -19,6 +19,7 @@
   <meta name="twitter:image" content="https://malabrat327-cmd.github.io/utya-ton-mine/1796191153925.jpg">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <style>
     :root {
       --bg-pure: #000000;
@@ -74,15 +75,9 @@
     }
 
     @keyframes snowFall {
-      0% {
-        transform: translate3d(0, -16px, 0);
-      }
-      50% {
-        transform: translate3d(var(--flake-drift, 14px), 52vh, 0);
-      }
-      100% {
-        transform: translate3d(calc(var(--flake-drift, 14px) * -0.4), 108vh, 0);
-      }
+      0% { transform: translate3d(0, -16px, 0); }
+      50% { transform: translate3d(var(--flake-drift, 14px), 52vh, 0); }
+      100% { transform: translate3d(calc(var(--flake-drift, 14px) * -0.4), 108vh, 0); }
     }
 
     .header {
@@ -129,9 +124,7 @@
       display: none;
     }
 
-    .avatar-photo.visible {
-      display: block;
-    }
+    .avatar-photo.visible { display: block; }
 
     .avatar-fallback {
       display: flex;
@@ -142,9 +135,7 @@
       color: var(--ink-primary);
     }
 
-    .avatar-fallback.hidden {
-      display: none;
-    }
+    .avatar-fallback.hidden { display: none; }
 
     .user-name {
       font-weight: 700;
@@ -286,9 +277,7 @@
       animation: fadeIn 0.2s ease;
     }
 
-    .tab-view.active {
-      display: block;
-    }
+    .tab-view.active { display: block; }
 
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
@@ -386,22 +375,10 @@
     }
 
     @keyframes duckDropIntoBarrel {
-      0% {
-        opacity: 0;
-        transform: translateY(-6px) scale(0.75) rotate(-14deg);
-      }
-      18% {
-        opacity: 1;
-        transform: translateY(2px) scale(1) rotate(-6deg);
-      }
-      72% {
-        opacity: 1;
-        transform: translateY(24px) scale(0.95) rotate(8deg);
-      }
-      100% {
-        opacity: 0;
-        transform: translateY(34px) scale(0.65) rotate(14deg);
-      }
+      0% { opacity: 0; transform: translateY(-6px) scale(0.75) rotate(-14deg); }
+      18% { opacity: 1; transform: translateY(2px) scale(1) rotate(-6deg); }
+      72% { opacity: 1; transform: translateY(24px) scale(0.95) rotate(8deg); }
+      100% { opacity: 0; transform: translateY(34px) scale(0.65) rotate(14deg); }
     }
 
     .barrel-box {
@@ -415,9 +392,7 @@
       z-index: 2;
     }
 
-    .barrel-box.is-shaking {
-      animation: barrelShake 0.42s ease-in-out;
-    }
+    .barrel-box.is-shaking { animation: barrelShake 0.42s ease-in-out; }
 
     @keyframes barrelShake {
       0% { transform: rotate(0deg) scale(1); }
@@ -752,9 +727,7 @@
       line-height: 1.45;
     }
 
-    .plan-details b {
-      color: var(--ink-primary);
-    }
+    .plan-details b { color: var(--ink-primary); }
 
     .plan-right {
       display: flex;
@@ -815,9 +788,7 @@
       pointer-events: none;
     }
 
-    .plan-price-btn:active {
-      transform: scale(0.96);
-    }
+    .plan-price-btn:active { transform: scale(0.96); }
 
     .plan-card.active-plan .plan-price-btn {
       border-color: var(--ink-bright);
@@ -827,26 +798,14 @@
     }
 
     @keyframes silverShimmer {
-      0%, 100% {
-        background-position: 90% 0;
-      }
-      50% {
-        background-position: 10% 0;
-      }
+      0%, 100% { background-position: 90% 0; }
+      50% { background-position: 10% 0; }
     }
 
     @keyframes silverSweep {
-      0%, 100% {
-        left: -65%;
-        opacity: 0;
-      }
-      45% {
-        opacity: 0.9;
-      }
-      80% {
-        left: 135%;
-        opacity: 0;
-      }
+      0%, 100% { left: -65%; opacity: 0; }
+      45% { opacity: 0.9; }
+      80% { left: 135%; opacity: 0; }
     }
 
     .plan-roi {
@@ -859,7 +818,7 @@
       border-radius: 6px;
     }
 
-    /* Bonus 50-cell grid styles */
+    /* Bonus 50-cell grid + 15-duck AdsGram card */
     .bonus-top-header {
       display: flex;
       justify-content: space-between;
@@ -974,9 +933,7 @@
       transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
-    .bonus-cell:active:not(:disabled) {
-      transform: scale(0.94);
-    }
+    .bonus-cell:active:not(:disabled) { transform: scale(0.94); }
 
     .bonus-cell.unopened-ready {
       background: var(--surface-2);
@@ -1017,9 +974,7 @@
     }
 
     .bonus-cell.unopened-locked .bonus-cell-num,
-    .bonus-cell.opened-bomb .bonus-cell-num {
-      color: var(--ink-muted);
-    }
+    .bonus-cell.opened-bomb .bonus-cell-num { color: var(--ink-muted); }
 
     .bonus-cell-icon {
       font-size: 14px;
@@ -1053,12 +1008,84 @@
       gap: 6px;
     }
 
-    .bonus-legend-item b {
-      color: var(--ink-primary);
+    .bonus-legend-item b { color: var(--ink-primary); }
+
+    .ad-flock-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
     }
 
-    .watch-earn-card {
-      display: none !important;
+    .ad-flock-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink-bright);
+    }
+
+    .ad-flock-sub {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+      margin-top: 3px;
+    }
+
+    .ad-flock-counter {
+      flex-shrink: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-bright);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ad-ducks-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .ad-duck-slot {
+      height: 44px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 800;
+      transition: all 0.2s ease;
+    }
+
+    .ad-duck-slot.watched {
+      background: var(--surface-active);
+      border-color: var(--border-bright);
+      color: var(--ink-bright);
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.14);
+    }
+
+    .ad-flock-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      font-weight: 700;
+    }
+
+    .ad-flock-timer {
+      color: var(--ink-bright);
+      font-variant-numeric: tabular-nums;
     }
 
     .checkin-card-header {
@@ -1092,9 +1119,7 @@
       color: var(--ink-primary);
     }
 
-    .checkin-day-box.claimed .checkin-day-reward {
-      color: var(--ink-primary);
-    }
+    .checkin-day-box.claimed .checkin-day-reward { color: var(--ink-primary); }
 
     .checkin-day-box.current {
       background: var(--surface-active);
@@ -1107,9 +1132,7 @@
       opacity: 1;
     }
 
-    .checkin-day-box.current .checkin-day-reward {
-      color: var(--ink-bright);
-    }
+    .checkin-day-box.current .checkin-day-reward { color: var(--ink-bright); }
 
     .checkin-day-num {
       font-size: 10px;
@@ -1172,9 +1195,7 @@
       transition: background 0.25s ease;
     }
 
-    .streak-step-seg.filled {
-      background: var(--ink-primary);
-    }
+    .streak-step-seg.filled { background: var(--ink-primary); }
 
     .btn-small {
       padding: 8px 14px;
@@ -1235,13 +1256,8 @@
       cursor: pointer;
     }
 
-    .milestone-item {
-      margin-bottom: 12px;
-    }
-
-    .milestone-item:last-child {
-      margin-bottom: 0;
-    }
+    .milestone-item { margin-bottom: 12px; }
+    .milestone-item:last-child { margin-bottom: 0; }
 
     .milestone-bar {
       width: 100%;
@@ -1270,9 +1286,7 @@
       margin-bottom: 8px;
     }
 
-    .ref-item-row:last-child {
-      margin-bottom: 0;
-    }
+    .ref-item-row:last-child { margin-bottom: 0; }
 
     .ref-item-main {
       min-width: 0;
@@ -1490,9 +1504,7 @@
       text-align: center;
     }
 
-    .toast.show {
-      opacity: 1;
-    }
+    .toast.show { opacity: 1; }
 
     .pay-modal {
       display: none;
@@ -1505,9 +1517,7 @@
       padding: 16px;
     }
 
-    .pay-modal.open {
-      display: flex;
-    }
+    .pay-modal.open { display: flex; }
 
     .pay-sheet {
       width: 100%;
@@ -1862,8 +1872,6 @@
     </section>
 
     <section id="tab-earn" class="tab-view">
-      <div class="card watch-earn-card" id="watchEarnCard" style="display: none;" aria-hidden="true"></div>
-
       <div class="card">
         <div class="checkin-card-header">
           <div>
@@ -1967,6 +1975,27 @@
     </section>
 
     <section id="tab-bonus" class="tab-view">
+      <div class="card" style="margin-bottom: 12px;">
+        <div class="ad-flock-header">
+          <div>
+            <div class="ad-flock-title" id="adFlockTitle">15 утёнков за рекламу</div>
+            <div class="ad-flock-sub" id="adFlockSubtitle">Посмотрите 15 реклам AdsGram и заберите 100 UTYA. Следующий круг откроется через 3 часа.</div>
+          </div>
+          <div class="ad-flock-counter" id="adFlockCounter">0 / 15</div>
+        </div>
+
+        <div class="ad-ducks-grid" id="adDucksGrid"></div>
+
+        <div class="ad-flock-footer">
+          <span id="adFlockRewardHint">Награда за 15 просмотров: <b>100 UTYA</b></span>
+          <span class="ad-flock-timer" id="adFlockCooldownText"></span>
+        </div>
+
+        <button class="btn-primary" id="adFlockActionBtn" type="button" onclick="handleAdFlockAction()">
+          СМОТРЕТЬ РЕКЛАМУ (0/15)
+        </button>
+      </div>
+
       <div class="card" style="margin-bottom: 12px;">
         <div class="bonus-top-header">
           <div>
@@ -2311,7 +2340,10 @@
     const MIN_WITHDRAW_UTYA = 2000;
     const REFERRAL_REWARD_UTYA = 75;
     const FIREBASE_DB_URL = 'https://utya-ton-mine-default-rtdb.europe-west1.firebasedatabase.app';
-    const ADS_DISABLED = true;
+    const ADSGRAM_BLOCK_ID = '63669';
+    const AD_FLOCK_TARGET = 15;
+    const AD_FLOCK_REWARD_UTYA = 100;
+    const AD_FLOCK_COOLDOWN_MS = 3 * 60 * 60 * 1000;
     const CHECKIN_MAX_DAYS = 30;
     const CHECKIN_STEP_UTYA = 5;
     const CHECKIN_COOLDOWN_MS = 24 * 60 * 60 * 1000;
@@ -2321,10 +2353,13 @@
     const BONUS_CELLS_COUNT = 50;
     const BONUS_ATTEMPT_COOLDOWN_MS = 30 * 60 * 1000;
     const BONUS_MISSED_EXPIRE_MS = 2 * 60 * 60 * 1000;
-    const STORAGE_KEY = 'utya_ton_mine_state_v8';
+    const STORAGE_KEY = 'utya_ton_mine_state_v9';
     const TOTAL_USERS_CACHE_KEY = 'utya_total_users_cache_v2';
     const ACTIVE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
     const LANG_KEY = 'utya_lang_v1';
+
+    let adsgramController = null;
+    let isAdShowing = false;
 
     let firebaseReferralSummary = {
       active: 0,
@@ -2748,6 +2783,19 @@
         navBonus: 'Бонус',
         navInvite: 'Друзья',
         navWallet: 'Кошелёк',
+        adFlockTitle: '15 утёнков за рекламу',
+        adFlockSubtitle: 'Посмотрите 15 реклам AdsGram и заберите 100 UTYA. Следующий круг откроется через 3 часа.',
+        adFlockRewardHintHtml: 'Награда за 15 просмотров: <b>100 UTYA</b>',
+        adFlockNextInPrefix: 'Следующий круг через:',
+        adFlockReadyText: 'Готово к просмотру',
+        adFlockWatchBtn: (cur, target) => `СМОТРЕТЬ РЕКЛАМУ (${cur}/${target})`,
+        adFlockClaimBtn: (reward) => `ЗАБРАТЬ +${reward} UTYA`,
+        adFlockCooldownBtn: (clock) => `ЧЕРЕЗ ${clock}`,
+        toastAdStepDone: (cur, target) => `Просмотр засчитан! Утёнок ${cur}/${target}`,
+        toastAdRewardClaimed: (reward) => `+${reward} UTYA зачислено! Следующий круг через 3 часа.`,
+        toastAdCooldown: 'Следующий круг рекламы откроется через 3 часа',
+        toastAdNotCompleted: 'Реклама не досмотрена до конца',
+        toastAdUnavailable: 'Реклама AdsGram сейчас недоступна, попробуйте позже',
         bonusTabTitle: 'Бонусное поле',
         bonusTabSubtitle: '50 ячеек (5 в ряд). Попытка каждые 30 мин. Пропуск 2 ч или новый день — сброс и перемешивание.',
         bonusAttemptLabel: 'ПОПЫТКА',
@@ -2904,6 +2952,19 @@
         navBonus: 'Bonus',
         navInvite: 'Invite',
         navWallet: 'Wallet',
+        adFlockTitle: '15 Ducks for Ads',
+        adFlockSubtitle: 'Watch 15 AdsGram ads and claim 100 UTYA. Next round unlocks in 3 hours.',
+        adFlockRewardHintHtml: 'Reward for 15 views: <b>100 UTYA</b>',
+        adFlockNextInPrefix: 'Next round in:',
+        adFlockReadyText: 'Ready to watch',
+        adFlockWatchBtn: (cur, target) => `WATCH AD (${cur}/${target})`,
+        adFlockClaimBtn: (reward) => `CLAIM +${reward} UTYA`,
+        adFlockCooldownBtn: (clock) => `IN ${clock}`,
+        toastAdStepDone: (cur, target) => `Ad counted! Duck ${cur}/${target}`,
+        toastAdRewardClaimed: (reward) => `+${reward} UTYA claimed! Next round in 3 hours.`,
+        toastAdCooldown: 'Next ad round unlocks in 3 hours',
+        toastAdNotCompleted: 'Ad was not completed',
+        toastAdUnavailable: 'AdsGram ad is unavailable right now, try again later',
         bonusTabTitle: 'Bonus Grid',
         bonusTabSubtitle: '50 cells (5 per row). 1 attempt every 30m. Miss for 2h or new day — full reshuffle.',
         bonusAttemptLabel: 'ATTEMPT',
@@ -3027,6 +3088,8 @@
       claimedBonusFromRefs: {},
       adWatchedCount: 0,
       adEarnedUtya: 0,
+      adFlockProgress: 0,
+      adFlockCooldownUntil: null,
       withdrawals: [],
       paidPlans: {},
       boostPurchasesCount: 0,
@@ -3040,6 +3103,153 @@
       bonusTempBoostUntil: null,
       bonusTempBoostLabel: null
     };
+
+    function initAdsgram() {
+      try {
+        if (window.Adsgram && typeof window.Adsgram.init === 'function' && ADSGRAM_BLOCK_ID) {
+          adsgramController = window.Adsgram.init({ blockId: String(ADSGRAM_BLOCK_ID) });
+        }
+      } catch (e) {
+        adsgramController = null;
+      }
+    }
+
+    function syncAdFlockCooldown(now = Date.now()) {
+      const until = Number(state.adFlockCooldownUntil || 0);
+      if (until > 0 && now >= until) {
+        state.adFlockCooldownUntil = null;
+        state.adFlockProgress = 0;
+        saveState();
+        return { coolingDown: false, msLeft: 0 };
+      }
+      if (until > now) {
+        return { coolingDown: true, msLeft: until - now };
+      }
+      return { coolingDown: false, msLeft: 0 };
+    }
+
+    function renderAdFlockUI() {
+      const tr = t();
+      const now = Date.now();
+      const cd = syncAdFlockCooldown(now);
+      const cur = Math.max(0, Math.min(AD_FLOCK_TARGET, Number(state.adFlockProgress || 0)));
+      const completed15 = !cd.coolingDown && cur >= AD_FLOCK_TARGET;
+
+      const titleEl = document.getElementById('adFlockTitle');
+      const subEl = document.getElementById('adFlockSubtitle');
+      const counterEl = document.getElementById('adFlockCounter');
+      const hintEl = document.getElementById('adFlockRewardHint');
+      const timerEl = document.getElementById('adFlockCooldownText');
+      const gridEl = document.getElementById('adDucksGrid');
+      const btnEl = document.getElementById('adFlockActionBtn');
+
+      if (titleEl) titleEl.innerText = tr.adFlockTitle;
+      if (subEl) subEl.innerText = tr.adFlockSubtitle;
+      if (counterEl) counterEl.innerText = `${cur} / ${AD_FLOCK_TARGET}`;
+      if (hintEl) hintEl.innerHTML = tr.adFlockRewardHintHtml;
+
+      if (timerEl) {
+        if (cd.coolingDown) {
+          timerEl.innerText = `${tr.adFlockNextInPrefix} ${formatDurationClock(cd.msLeft)}`;
+        } else {
+          timerEl.innerText = tr.adFlockReadyText;
+        }
+      }
+
+      if (gridEl) {
+        let html = '';
+        for (let i = 1; i <= AD_FLOCK_TARGET; i++) {
+          const isLit = i <= cur;
+          html += `
+            <div class="ad-duck-slot ${isLit ? 'watched' : ''}" title="${i}/${AD_FLOCK_TARGET}">
+              <svg width="16" height="16" aria-hidden="true"><use href="#utya-duck"/></svg>
+              <span>${i}</span>
+            </div>
+          `;
+        }
+        gridEl.innerHTML = html;
+      }
+
+      if (btnEl) {
+        if (isAdShowing) {
+          btnEl.disabled = true;
+          btnEl.innerText = tr.adFlockWatchBtn(cur, AD_FLOCK_TARGET);
+        } else if (cd.coolingDown) {
+          btnEl.disabled = true;
+          btnEl.innerText = tr.adFlockCooldownBtn(formatDurationClock(cd.msLeft));
+        } else if (completed15) {
+          btnEl.disabled = false;
+          btnEl.innerText = tr.adFlockClaimBtn(AD_FLOCK_REWARD_UTYA);
+        } else {
+          btnEl.disabled = false;
+          btnEl.innerText = tr.adFlockWatchBtn(cur, AD_FLOCK_TARGET);
+        }
+      }
+    }
+
+    function claimAdFlockReward() {
+      const tr = t();
+      const now = Date.now();
+      const cd = syncAdFlockCooldown(now);
+      const cur = Number(state.adFlockProgress || 0);
+      if (cd.coolingDown || cur < AD_FLOCK_TARGET) return;
+
+      state.balance += AD_FLOCK_REWARD_UTYA;
+      state.adEarnedUtya = Number(state.adEarnedUtya || 0) + AD_FLOCK_REWARD_UTYA;
+      state.adFlockProgress = 0;
+      state.adFlockCooldownUntil = now + AD_FLOCK_COOLDOWN_MS;
+      saveState();
+
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      showToast(tr.toastAdRewardClaimed(AD_FLOCK_REWARD_UTYA));
+      updateUI();
+    }
+
+    async function handleAdFlockAction() {
+      const tr = t();
+      const now = Date.now();
+      const cd = syncAdFlockCooldown(now);
+      if (cd.coolingDown) {
+        showToast(tr.toastAdCooldown);
+        renderAdFlockUI();
+        return;
+      }
+
+      const cur = Number(state.adFlockProgress || 0);
+      if (cur >= AD_FLOCK_TARGET) {
+        claimAdFlockReward();
+        return;
+      }
+
+      if (isAdShowing) return;
+
+      if (!adsgramController) {
+        initAdsgram();
+      }
+      if (!adsgramController || typeof adsgramController.show !== 'function') {
+        showToast(tr.toastAdUnavailable);
+        return;
+      }
+
+      isAdShowing = true;
+      renderAdFlockUI();
+
+      try {
+        await adsgramController.show();
+        const nextCount = Math.min(AD_FLOCK_TARGET, Number(state.adFlockProgress || 0) + 1);
+        state.adFlockProgress = nextCount;
+        state.adWatchedCount = Number(state.adWatchedCount || 0) + 1;
+        saveState();
+
+        if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+        showToast(tr.toastAdStepDone(nextCount, AD_FLOCK_TARGET));
+      } catch (err) {
+        showToast(tr.toastAdNotCompleted);
+      } finally {
+        isAdShowing = false;
+        updateUI();
+      }
+    }
 
     function createShuffledBonusGrid() {
       const items = [
@@ -3388,14 +3598,6 @@
       }
 
       return { ready: false, msLeft: CHECKIN_COOLDOWN_MS - elapsed };
-    }
-
-    function syncAdsHiddenState() {
-      const adCard = document.getElementById('watchEarnCard');
-      if (adCard) {
-        adCard.style.display = 'none';
-        adCard.setAttribute('aria-hidden', 'true');
-      }
     }
 
     function toggleCheckinCollapse() {
@@ -4134,6 +4336,7 @@
     function loadSavedState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('utya_ton_mine_state_v8')
           || localStorage.getItem('utya_ton_mine_state_v7')
           || localStorage.getItem('utya_ton_mine_state_v6')
           || localStorage.getItem('utya_ton_mine_state_v5')
@@ -4157,7 +4360,10 @@
           claimStreak: Number(parsed.claimStreak || 0),
           claimStreakReady: Boolean(parsed.claimStreakReady),
           claimedBonusFromRefs: parsed.claimedBonusFromRefs || {},
-          adWatchedCount: 0,
+          adWatchedCount: Number(parsed.adWatchedCount || 0),
+          adEarnedUtya: Number(parsed.adEarnedUtya || 0),
+          adFlockProgress: Math.max(0, Math.min(AD_FLOCK_TARGET, Number(parsed.adFlockProgress || 0))),
+          adFlockCooldownUntil: Number(parsed.adFlockCooldownUntil || 0) || null,
           withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
           paidPlans,
           boostPurchasesCount: derivedPurchases,
@@ -4204,6 +4410,8 @@
           claimedBonusFromRefs: state.claimedBonusFromRefs,
           adWatchedCount: state.adWatchedCount,
           adEarnedUtya: state.adEarnedUtya,
+          adFlockProgress: state.adFlockProgress,
+          adFlockCooldownUntil: state.adFlockCooldownUntil,
           withdrawals: state.withdrawals,
           paidPlans: state.paidPlans,
           boostPurchasesCount: state.boostPurchasesCount,
@@ -4224,6 +4432,8 @@
 
     loadSavedState();
     syncBonusState(Date.now(), null);
+    syncAdFlockCooldown(Date.now());
+    initAdsgram();
 
     const user = tg.initDataUnsafe?.user;
     applyUserProfile(user);
@@ -4354,13 +4564,13 @@
       const tr = t();
       const now = Date.now();
       syncBonusState(now, null);
+      syncAdFlockCooldown(now);
       const effectiveMult = getEffectiveMiningMultiplier(now);
       const effectivePlan = getEffectivePlanLabel(now);
       const claimReward = BASE_REWARD * effectiveMult;
       const hourlyRate = Number((claimReward / 3).toFixed(1));
 
       syncDailyCheckinCooldown();
-      syncAdsHiddenState();
 
       document.getElementById('headerBalance').innerText = state.balance.toLocaleString('ru-RU');
       document.getElementById('headerUsd').innerText = formatUsdAmount(state.balance);
@@ -4399,6 +4609,7 @@
         if (oilFill) oilFill.style.width = `${Math.round(timerState.progress * 100)}%`;
       }
 
+      renderAdFlockUI();
       renderBonusGridUI();
       renderCheckinUI();
       renderClaimStreakUI();
@@ -4696,6 +4907,8 @@
       }
       if (tabName === 'bonus') {
         syncBonusState(Date.now(), 'tab');
+        syncAdFlockCooldown(Date.now());
+        renderAdFlockUI();
         renderBonusGridUI();
       } else if (tabName === 'invite') {
         syncReferralsFromFirebase(user);
@@ -4741,16 +4954,21 @@
     }
 
     setInterval(() => {
+      const now = Date.now();
       const wasCheckedIn = state.dailyCheckedIn;
       const cooldown = syncDailyCheckinCooldown();
       const prevTempUntil = Number(state.bonusTempBoostUntil || 0);
-      syncBonusState(Date.now(), 'tick');
+      const prevAdCooldown = Number(state.adFlockCooldownUntil || 0);
+      syncBonusState(now, 'tick');
+      syncAdFlockCooldown(now);
       const tempChanged = prevTempUntil > 0 && !state.bonusTempBoostUntil;
+      const adCooldownEnded = prevAdCooldown > 0 && !state.adFlockCooldownUntil;
 
-      if ((!state.readyToClaim && state.cycleEndTime) || (wasCheckedIn && cooldown.ready) || tempChanged) {
+      if ((!state.readyToClaim && state.cycleEndTime) || (wasCheckedIn && cooldown.ready) || tempChanged || adCooldownEnded) {
         updateUI();
       } else {
         renderBonusGridUI();
+        renderAdFlockUI();
       }
     }, 1000);
 
@@ -4768,7 +4986,6 @@
     }, 20000);
 
     initBlurrySnow();
-    syncAdsHiddenState();
     applyStaticTranslations();
     renderTokenMarket();
     updateUI();
