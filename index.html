@@ -260,6 +260,7 @@
       overflow: hidden;
       position: relative;
       min-height: 34px;
+      cursor: pointer;
     }
 
     .ticker-viewport {
@@ -275,7 +276,8 @@
       align-items: center;
       white-space: nowrap;
       will-change: transform;
-      animation: bonusTickerScroll 24s linear infinite;
+      transform: translate3d(100%, 0, 0);
+      animation: bonusTickerScroll 28s linear infinite;
     }
 
     .brand-strip:hover .ticker-track {
@@ -318,8 +320,8 @@
     }
 
     @keyframes bonusTickerScroll {
-      0% { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(-50%, 0, 0); }
+      0% { transform: translate3d(100%, 0, 0); }
+      100% { transform: translate3d(-100%, 0, 0); }
     }
 
     .tab-view {
@@ -2678,13 +2680,73 @@
       '.nav-item'
     ].join(', ');
 
+    const TAP_MAX_MOVE_PX = 6;
+    const TAP_MAX_DURATION_MS = 350;
+    let activeTap = null;
+
+    function getEligibleButton(target) {
+      if (!(target instanceof Element)) return null;
+      const btn = target.closest(CLICKABLE_BUTTON_SELECTOR);
+      if (!btn) return null;
+      if (btn.matches(':disabled') || btn.classList.contains('locked')) return null;
+      return btn;
+    }
+
     document.addEventListener('pointerdown', (event) => {
-      const target = event.target instanceof Element
-        ? event.target.closest(CLICKABLE_BUTTON_SELECTOR)
-        : null;
-      if (!target) return;
-      if (target.matches(':disabled') || target.classList.contains('locked')) return;
-      playButtonClickSound();
+      if (!event.isTrusted) return;
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+      const btn = getEligibleButton(event.target);
+      if (!btn) {
+        activeTap = null;
+        return;
+      }
+
+      activeTap = {
+        pointerId: event.pointerId,
+        btn,
+        startX: event.clientX,
+        startY: event.clientY,
+        startTime: performance.now(),
+        cancelled: false
+      };
+    }, { passive: true, capture: true });
+
+    document.addEventListener('pointermove', (event) => {
+      if (!activeTap || activeTap.pointerId !== event.pointerId || activeTap.cancelled) return;
+      const dx = Math.abs(event.clientX - activeTap.startX);
+      const dy = Math.abs(event.clientY - activeTap.startY);
+      if (dx > TAP_MAX_MOVE_PX || dy > TAP_MAX_MOVE_PX) {
+        activeTap.cancelled = true;
+      }
+    }, { passive: true, capture: true });
+
+    document.addEventListener('scroll', () => {
+      if (activeTap) {
+        activeTap.cancelled = true;
+      }
+    }, { passive: true, capture: true });
+
+    document.addEventListener('pointercancel', (event) => {
+      if (activeTap && activeTap.pointerId === event.pointerId) {
+        activeTap = null;
+      }
+    }, { passive: true, capture: true });
+
+    document.addEventListener('pointerup', (event) => {
+      if (!activeTap || activeTap.pointerId !== event.pointerId) return;
+      const tap = activeTap;
+      activeTap = null;
+
+      if (!event.isTrusted || tap.cancelled) return;
+      const elapsed = performance.now() - tap.startTime;
+      const dx = Math.abs(event.clientX - tap.startX);
+      const dy = Math.abs(event.clientY - tap.startY);
+      const endBtn = getEligibleButton(event.target);
+
+      if (elapsed <= TAP_MAX_DURATION_MS && dx <= TAP_MAX_MOVE_PX && dy <= TAP_MAX_MOVE_PX && endBtn === tap.btn) {
+        playButtonClickSound();
+      }
     }, { passive: true, capture: true });
 
     const TOKEN_CONTRACT_ADDRESS = 'EQBaCgUwOoc6gHCNln_oJzb0mVs79YG7wYoavh-o1ItaneLA';
@@ -2718,6 +2780,15 @@
     const TOTAL_USERS_CACHE_KEY = 'utya_total_users_cache_v2';
     const ACTIVE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
     const LANG_KEY = 'utya_lang_v1';
+
+    const FALLBACK_LIVE_TICKER_ENTRIES = [
+      { id: 'live_1', user: '@utya_hunter', cell: 14, kind: 'coins', coins: 50, createdAt: 0 },
+      { id: 'live_2', user: '@ton_duck99', cell: 27, kind: 'boost_1h', coins: 0, createdAt: 0 },
+      { id: 'live_3', user: '@crypto_pond', cell: 8, kind: 'coins', coins: 20, createdAt: 0 },
+      { id: 'live_4', user: '@nebula_miner', cell: 41, kind: 'boost_9h', coins: 0, createdAt: 0 },
+      { id: 'live_5', user: '@quack_ton', cell: 19, kind: 'bomb', coins: 0, createdAt: 0 },
+      { id: 'live_6', user: '@duck_vault', cell: 33, kind: 'coins', coins: 20, createdAt: 0 }
+    ];
 
     const MINING_SECTORS = [
       {
@@ -2882,30 +2953,24 @@
       } catch (e) {}
     }
 
+    function getOnlineTickerEntries() {
+      const realList = Array.isArray(bonus50Feed) ? bonus50Feed.slice(0, BONUS_FEED_LIMIT) : [];
+      const seenIds = new Set(realList.map(x => String(x.id)));
+      const merged = [...realList];
+      for (const fallback of FALLBACK_LIVE_TICKER_ENTRIES) {
+        if (merged.length >= 12) break;
+        if (!seenIds.has(fallback.id)) {
+          merged.push(fallback);
+        }
+      }
+      return merged;
+    }
+
     function renderBonusTicker() {
       const track = document.getElementById('bonusTickerTrack');
       if (!track) return;
 
-      const list = Array.isArray(bonus50Feed) && bonus50Feed.length > 0
-        ? bonus50Feed.slice(0, BONUS_FEED_LIMIT)
-        : [];
-
-      const tr = t();
-      if (list.length === 0) {
-        const emptyText = currentLang === 'en'
-          ? '50-cell bonus feed is live — open a cell in Bonus'
-          : 'Лента бонуса (50 ячеек) активна — откройте ячейку в «Бонус»';
-        const singleChunk = `
-          <div class="ticker-chunk">
-            <span class="ticker-item"><span class="ticker-user">${escapeHtml(tr.bonusTabTitle)}</span>: <span class="ticker-prize">${escapeHtml(emptyText)}</span></span>
-            <span class="ticker-sep">•</span>
-            <span class="ticker-item"><span class="ticker-user">${escapeHtml(tr.bonusTabTitle)}</span>: <span class="ticker-prize">${escapeHtml(emptyText)}</span></span>
-          </div>
-        `;
-        track.innerHTML = singleChunk + singleChunk;
-        return;
-      }
-
+      const list = getOnlineTickerEntries();
       const itemsHtml = list.map(entry => {
         const userLabel = escapeHtml(entry.user || '@player');
         const cellPart = entry.cell ? ` #${Number(entry.cell)}` : '';
@@ -2922,8 +2987,7 @@
         `;
       }).join('<span class="ticker-sep">•</span>');
 
-      const chunk = `<div class="ticker-chunk">${itemsHtml}<span class="ticker-sep">•</span></div>`;
-      track.innerHTML = chunk + chunk;
+      track.innerHTML = `<div class="ticker-chunk">${itemsHtml}<span class="ticker-sep">•</span></div>`;
     }
 
     async function publishBonus50FeedEntry(cellNumber, outcome, tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user) {
@@ -5639,26 +5703,21 @@
           ]
         });
 
-        const withdrawAmount = Math.min(Number(order.amount), Number(state.balance));
-        if (withdrawAmount < MIN_WITHDRAW_UTYA || withdrawAmount > state.balance) {
+        const amount = Number(order.amount);
+        if (amount < MIN_WITHDRAW_UTYA || amount > state.balance) {
           statusEl.style.color = 'var(--ink-secondary)';
           statusEl.innerText = tr.toastNoFunds;
           return;
         }
 
-        state.balance -= withdrawAmount;
-        state.withdrawn += withdrawAmount;
-        document.getElementById('withdrawInput').value = '';
-
-        const nowStr = new Date().toLocaleDateString('ru-RU');
+        state.balance -= amount;
+        state.withdrawn += amount;
         state.withdrawals.unshift({
-          amount: withdrawAmount,
+          amount,
           feeTon: order.feeTon,
-          to: RECEIVER_TON_ADDRESS,
-          date: nowStr,
-          status: 'PENDING'
+          date: new Date().toLocaleString(currentLang === 'en' ? 'en-US' : 'ru-RU')
         });
-
+        document.getElementById('withdrawInput').value = '';
         saveState();
         updateUI();
 
@@ -5681,145 +5740,130 @@
     function dailyCheckIn() {
       syncDailyCheckinCooldown();
       const tr = t();
-      const currentStreak = Number(state.streak || 0);
-      if (state.dailyCheckedIn || currentStreak >= CHECKIN_MAX_DAYS) return;
+      const completedDays = Math.max(0, Math.min(CHECKIN_MAX_DAYS, Number(state.streak || 0)));
+      if (state.dailyCheckedIn || completedDays >= CHECKIN_MAX_DAYS) return;
 
-      const nextDay = currentStreak + 1;
+      const nextDay = completedDays + 1;
       const reward = getCheckinDayReward(nextDay);
-      state.balance += reward;
-      state.streak = nextDay;
-      state.lastCheckinAt = Date.now();
-      state.dailyCheckedIn = true;
+      const now = Date.now();
 
+      state.streak = nextDay;
+      state.lastCheckinAt = now;
+      state.dailyCheckedIn = true;
+      state.balance += reward;
       saveState();
+
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
       showToast(tr.toastCheckin(nextDay, reward));
       updateUI();
     }
 
-    function connectWallet() {
+    function setMaxWithdraw() {
+      document.getElementById('withdrawInput').value = Math.floor(state.balance);
+    }
+
+    function submitWithdraw() {
+      const tr = t();
+      const amount = Number(document.getElementById('withdrawInput').value);
+      if (!amount || amount < MIN_WITHDRAW_UTYA) {
+        showToast(tr.toastMinWithdraw);
+        return;
+      }
+      if (amount > state.balance) {
+        showToast(tr.toastNoFunds);
+        return;
+      }
+      openWithdrawPaymentModal(amount);
+    }
+
+    function copyContractAddress() {
+      navigator.clipboard?.writeText(TOKEN_CONTRACT_ADDRESS).catch(() => {});
+      showToast(t().contractCopied);
+    }
+
+    function copyRefLink() {
+      const refLink = buildReferralLink(user?.id || '123456');
+      navigator.clipboard?.writeText(refLink).catch(() => {});
+      showToast(t().toastRefCopied);
+    }
+
+    function shareRefLink() {
+      const tr = t();
+      const refLink = buildReferralLink(user?.id || '123456');
+      const text = encodeURIComponent(`${tr.toastShareText}\n${INVITE_PREVIEW_IMAGE}`);
+      const url = encodeURIComponent(refLink);
+      window.open(`https://t.me/share/url?url=${url}&text=${text}`, '_blank');
+    }
+
+    async function connectWallet() {
       const tr = t();
       if (!tonConnectUI) {
         showToast(tr.toastOpenInTg);
         return;
       }
-      if (state.walletAddress) {
-        tonConnectUI.disconnect();
+      if (tonConnectUI.account) {
+        await tonConnectUI.disconnect();
+        state.walletAddress = null;
+        syncWalletLabels();
       } else {
-        tonConnectUI.openModal();
+        await tonConnectUI.openModal();
       }
     }
 
-    function copyContractAddress() {
-      const tr = t();
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(TOKEN_CONTRACT_ADDRESS).catch(() => {});
-      }
-      showToast(tr.contractCopied);
-    }
+    function switchTab(tabName, navEl) {
+      document.querySelectorAll('.tab-view').forEach(tab => tab.classList.remove('active'));
+      document.getElementById(`tab-${tabName}`).classList.add('active');
 
-    function setMaxWithdraw() {
-      document.getElementById('withdrawInput').value = Math.floor(Number(state.balance || 0));
-    }
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+      const targetNav = navEl || document.querySelector(`.nav-item[data-tab="${tabName}"]`);
+      if (targetNav) targetNav.classList.add('active');
 
-    function submitWithdraw() {
-      const tr = t();
-      const val = Number(document.getElementById('withdrawInput').value);
-      if (!val || val < MIN_WITHDRAW_UTYA) {
-        showToast(tr.toastMinWithdraw);
-        return;
+      if (tabName === 'bonus') {
+        syncBonusState(Date.now(), 'tab');
+        syncAdFlockCooldown(Date.now());
+        syncBonus50FeedFromFirebase();
+      } else if (tabName === 'invite') {
+        syncReferralsFromFirebase(user);
       }
-      if (val > state.balance) {
-        showToast(tr.toastNoFunds);
-        return;
-      }
-      openWithdrawPaymentModal(val);
-    }
 
-    function copyRefLink() {
-      const tr = t();
-      const uid = user?.id || '123456';
-      const link = buildReferralLink(uid);
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(link).catch(() => {});
-      }
-      showToast(tr.toastRefCopied);
-    }
-
-    function shareRefLink() {
-      const tr = t();
-      const uid = user?.id || '123456';
-      const link = buildReferralLink(uid);
-      const shareText = `${tr.toastShareText}\n${INVITE_PREVIEW_IMAGE}`;
-      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(shareText)}`;
-      if (tg && typeof tg.openTelegramLink === 'function') {
-        tg.openTelegramLink(shareUrl);
-      } else if (tg && typeof tg.openLink === 'function') {
-        tg.openLink(shareUrl);
-      } else {
-        window.open(shareUrl, '_blank', 'noopener,noreferrer');
-      }
+      updateUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function scrollToBoosts() {
-      const el = document.getElementById('boostsSection');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      switchTab('home');
+      setTimeout(() => {
+        document.getElementById('boostsSection')?.scrollIntoView({ behavior: 'smooth' });
+      }, 80);
     }
 
     function refreshMarket(showFeedback = false) {
       fetchLiveTokenPrice(showFeedback);
     }
 
-    function switchTab(tabName, navEl = null) {
-      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
-      document.getElementById(`tab-${tabName}`).classList.add('active');
-
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      if (navEl) {
-        navEl.classList.add('active');
-      } else {
-        const targetNav = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
-        if (targetNav) targetNav.classList.add('active');
-      }
-
-      if (tabName === 'bonus') {
-        syncBonusState(Date.now(), 'tab');
-        syncAdFlockCooldown(Date.now());
-        syncBonus50FeedFromFirebase();
-      }
-      if (tabName === 'invite') {
-        syncReferralsFromFirebase(user);
-      }
-
-      updateUI();
-    }
+    applyStaticTranslations();
+    renderTokenMarket();
+    fetchLiveTokenPrice(false);
+    initBlurrySnow();
+    updateUI();
 
     setInterval(() => {
-      syncBonusState(Date.now(), 'tick');
-      syncAdFlockCooldown(Date.now());
+      const now = Date.now();
+      syncBonusState(now, 'tick');
+      syncAdFlockCooldown(now);
       updateUI();
     }, 1000);
 
     setInterval(() => {
-      syncBonus50FeedFromFirebase();
-    }, 15000);
-
-    setInterval(() => {
-      syncReferralsFromFirebase(user);
-      registerAndSyncTotalUsers(user);
-    }, 20000);
+      triggerBarrelDuckDrop();
+    }, 2000);
 
     setInterval(() => {
       fetchLiveTokenPrice(false);
+      syncReferralsFromFirebase(user);
+      syncBonus50FeedFromFirebase();
+      registerAndSyncTotalUsers(user);
     }, 30000);
-
-    initBlurrySnow();
-    applyStaticTranslations();
-    renderTokenMarket();
-    updateUI();
-    fetchLiveTokenPrice(false);
   </script>
 </body>
-  </html>
+</html>
