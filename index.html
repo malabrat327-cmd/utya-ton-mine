@@ -274,10 +274,11 @@
     .ticker-track {
       display: inline-flex;
       align-items: center;
+      width: max-content;
       white-space: nowrap;
       will-change: transform;
-      transform: translate3d(100%, 0, 0);
-      animation: bonusTickerScroll 28s linear infinite;
+      transform: translate3d(0, 0, 0);
+      animation: bonusTickerScroll var(--ticker-duration, 28s) linear infinite;
     }
 
     .brand-strip:hover .ticker-track {
@@ -287,8 +288,7 @@
     .ticker-chunk {
       display: inline-flex;
       align-items: center;
-      gap: 14px;
-      padding-right: 14px;
+      flex-shrink: 0;
     }
 
     .ticker-item {
@@ -312,11 +312,12 @@
     .ticker-sep {
       color: var(--ink-muted);
       font-weight: 700;
+      margin: 0 12px;
     }
 
     @keyframes bonusTickerScroll {
-      0% { transform: translate3d(100%, 0, 0); }
-      100% { transform: translate3d(-100%, 0, 0); }
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
     }
 
     .tab-view {
@@ -2981,8 +2982,13 @@
       const track = document.getElementById('bonusTickerTrack');
       if (!track) return;
 
-      const list = getOnlineTickerEntries();
-      const itemsHtml = list.map(entry => {
+      const baseList = getOnlineTickerEntries();
+      const expandedList = [];
+      while (expandedList.length < Math.max(8, baseList.length)) {
+        expandedList.push(...baseList);
+      }
+
+      const itemsHtml = expandedList.map(entry => {
         const userLabel = escapeHtml(entry.user || '@player');
         const cellPart = entry.cell ? ` #${Number(entry.cell)}` : '';
         const outcomeText = escapeHtml(
@@ -2993,10 +2999,17 @@
             <span class="ticker-user">${userLabel}</span>${escapeHtml(cellPart)}
             <span class="ticker-prize">${outcomeText}</span>
           </span>
+          <span class="ticker-sep">•</span>
         `;
-      }).join('<span class="ticker-sep">•</span>');
+      }).join('');
 
-      track.innerHTML = `<div class="ticker-chunk">${itemsHtml}<span class="ticker-sep">•</span></div>`;
+      track.innerHTML = `
+        <div class="ticker-chunk">${itemsHtml}</div>
+        <div class="ticker-chunk" aria-hidden="true">${itemsHtml}</div>
+      `;
+
+      const durationSec = Math.max(18, expandedList.length * 4);
+      track.style.setProperty('--ticker-duration', `${durationSec}s`);
     }
 
     async function publishBonus50FeedEntry(cellNumber, outcome, tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user) {
@@ -5717,22 +5730,19 @@
           ]
         });
 
-        const amount = Number(order.amount);
-        if (amount < MIN_WITHDRAW_UTYA || amount > state.balance) {
+        const amountToWithdraw = Number(order.amount);
+        if (amountToWithdraw < MIN_WITHDRAW_UTYA || amountToWithdraw > state.balance) {
           statusEl.style.color = 'var(--ink-secondary)';
           statusEl.innerText = tr.toastNoFunds;
           return;
         }
 
-        state.balance -= amount;
-        state.withdrawn += amount;
+        state.balance -= amountToWithdraw;
+        state.withdrawn = Number(state.withdrawn || 0) + amountToWithdraw;
         state.withdrawals.unshift({
-          amount,
-          feeTon: order.feeTon,
-          date: new Date().toLocaleString(currentLang === 'en' ? 'en-US' : 'ru-RU'),
-          status: 'PENDING'
+          amount: amountToWithdraw,
+          date: new Date().toLocaleString('ru-RU')
         });
-
         document.getElementById('withdrawInput').value = '';
         saveState();
         updateUI();
@@ -5753,91 +5763,47 @@
       }
     }
 
+    function scrollToBoosts() {
+      switchTab('home', document.querySelector('.nav-item[data-tab="home"]'));
+      document.getElementById('boostsSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
     function dailyCheckIn() {
       const tr = t();
       syncDailyCheckinCooldown();
-      const completedDays = Math.max(0, Math.min(CHECKIN_MAX_DAYS, Number(state.streak || 0)));
-      if (state.dailyCheckedIn || completedDays >= CHECKIN_MAX_DAYS) return;
+      if (state.dailyCheckedIn) return;
+      const currentCompleted = Math.max(0, Math.min(CHECKIN_MAX_DAYS, Number(state.streak || 0)));
+      if (currentCompleted >= CHECKIN_MAX_DAYS) return;
 
-      const nextDay = completedDays + 1;
+      const nextDay = currentCompleted + 1;
       const reward = getCheckinDayReward(nextDay);
       state.streak = nextDay;
+      state.balance += reward;
       state.dailyCheckedIn = true;
       state.lastCheckinAt = Date.now();
-      state.balance += reward;
       saveState();
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
       showToast(tr.toastCheckin(nextDay, reward));
       updateUI();
     }
 
-    function switchTab(tabName, el) {
-      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+    function switchTab(tabName, navEl) {
+      document.querySelectorAll('.tab-view').forEach(tab => tab.classList.remove('active'));
       document.getElementById(`tab-${tabName}`).classList.add('active');
-
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      if (el) {
-        el.classList.add('active');
-      } else {
-        const matchingNav = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
-        if (matchingNav) matchingNav.classList.add('active');
-      }
-
-      if (tabName === 'invite') {
-        syncReferralsFromFirebase(user);
-      } else if (tabName === 'bonus') {
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+      const targetNav = navEl || document.querySelector(`.nav-item[data-tab="${tabName}"]`);
+      if (targetNav) targetNav.classList.add('active');
+      if (tabName === 'bonus') {
         syncBonusState(Date.now(), 'tab');
+        syncAdFlockCooldown(Date.now());
         syncBonus50FeedFromFirebase();
-        updateUI();
+        renderBonusTicker();
+        renderBonusGridUI();
+        renderAdFlockUI();
       } else if (tabName === 'home') {
         triggerBarrelDuckDrop();
-      }
-      registerAndSyncTotalUsers(user);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function scrollToBoosts() {
-      const homeTab = document.getElementById('tab-home');
-      if (homeTab && !homeTab.classList.contains('active')) {
-        switchTab('home');
-        setTimeout(() => {
-          document.getElementById('boostsSection')?.scrollIntoView({ behavior: 'smooth' });
-        }, 120);
-        return;
-      }
-      document.getElementById('boostsSection')?.scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function refreshMarket(showFeedback = false) {
-      fetchLiveTokenPrice(showFeedback);
-    }
-
-    function copyContractAddress() {
-      if (navigator.clipboard) navigator.clipboard.writeText(TOKEN_CONTRACT_ADDRESS);
-      showToast(t().contractCopied);
-    }
-
-    function getShareLink() {
-      return buildReferralLink(user?.id || '123456');
-    }
-
-    function copyRefLink() {
-      const link = getShareLink();
-      if (navigator.clipboard) navigator.clipboard.writeText(link);
-      showToast(t().toastRefCopied);
-    }
-
-    function shareRefLink() {
-      const tr = t();
-      const link = getShareLink();
-      const text = encodeURIComponent(`${tr.toastShareText}\n${INVITE_PREVIEW_IMAGE}`);
-      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${text}`;
-      if (tg.openTelegramLink) {
-        tg.openTelegramLink(shareUrl);
-      } else if (tg.openLink) {
-        tg.openLink(shareUrl);
-      } else {
-        window.open(shareUrl, '_blank', 'noopener,noreferrer');
+      } else if (tabName === 'invite') {
+        syncReferralsFromFirebase(user);
       }
     }
 
@@ -5847,21 +5813,40 @@
         showToast(tr.toastOpenInTg);
         return;
       }
-      if (state.walletAddress) {
-        await tonConnectUI.disconnect();
-      } else {
-        await tonConnectUI.openModal();
+      try {
+        if (tonConnectUI.account) {
+          await tonConnectUI.disconnect();
+          state.walletAddress = null;
+          syncWalletLabels();
+        } else {
+          await tonConnectUI.openModal();
+        }
+      } catch (e) {
+        console.log('Wallet modal closed or cancelled');
       }
     }
 
+    function copyContractAddress() {
+      const tr = t();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(TOKEN_CONTRACT_ADDRESS).catch(() => {});
+      }
+      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+      showToast(tr.contractCopied);
+    }
+
+    function refreshMarket(showFeedback = false) {
+      fetchLiveTokenPrice(showFeedback);
+    }
+
     function setMaxWithdraw() {
-      const maxInt = Math.floor(Number(state.balance || 0));
-      document.getElementById('withdrawInput').value = maxInt > 0 ? maxInt : '';
+      document.getElementById('withdrawInput').value = Math.floor(Number(state.balance || 0));
     }
 
     function submitWithdraw() {
       const tr = t();
-      const amount = Number(document.getElementById('withdrawInput').value);
+      const input = document.getElementById('withdrawInput');
+      const amount = Number(input.value);
       if (!amount || amount < MIN_WITHDRAW_UTYA) {
         showToast(tr.toastMinWithdraw);
         return;
@@ -5873,8 +5858,35 @@
       openWithdrawPaymentModal(amount);
     }
 
-    initBlurrySnow();
+    function getReferralLink() {
+      const uid = user?.id || '123456';
+      return buildReferralLink(uid);
+    }
+
+    function copyRefLink() {
+      const tr = t();
+      const link = getReferralLink();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).catch(() => {});
+      }
+      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+      showToast(tr.toastRefCopied);
+    }
+
+    function shareRefLink() {
+      const tr = t();
+      const link = getReferralLink();
+      const shareText = `${tr.toastShareText}\n${INVITE_PREVIEW_IMAGE}`;
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(shareText)}`;
+      if (tg.openTelegramLink) {
+        tg.openTelegramLink(shareUrl);
+      } else {
+        window.open(shareUrl, '_blank');
+      }
+    }
+
     applyStaticTranslations();
+    initBlurrySnow();
     renderTokenMarket();
     updateUI();
     fetchLiveTokenPrice(false);
@@ -5883,12 +5895,17 @@
       syncBonusState(Date.now(), 'tick');
       updateUI();
     }, 1000);
-    setInterval(() => fetchLiveTokenPrice(false), 30000);
+
     setInterval(() => {
+      triggerBarrelDuckDrop();
+    }, 2000);
+
+    setInterval(() => {
+      fetchLiveTokenPrice(false);
       syncReferralsFromFirebase(user);
       syncBonus50FeedFromFirebase();
       registerAndSyncTotalUsers(user);
-    }, 15000);
+    }, 60000);
   </script>
 </body>
 </html>
